@@ -144,6 +144,13 @@ OpenSearch), then `node scripts/seed.mjs` and
   fallbacks. Schema: `db/schema.sql`; seed/index: `scripts/`; local stack:
   `docker-compose.yml`; design + licence corrections: `docs/ARCHITECTURE.md`;
   CDC future: `docs/cdc.md`
+- **Single-function API (v7.1 deploy fix):** Vercel Hobby allows max 12
+  Serverless Functions per deployment; the first deploy failed with 16
+  `api/*.js` files. The whole API is now ONE catch-all function
+  (`api/[...path].js`) routing through `lib/router.js` to the same
+  `lib/auth.js` / `lib/backend.js` handlers — every `/api/*` URL, method,
+  auth/role check and response shape is unchanged, and `server.js` uses the
+  same router locally. `tests/router.test.js` guards the function count.
 - SEO/meta: title, description, Open Graph, canonical, JSON-LD Store schema,
   original SVG logo/favicon, apple-touch + OG PNG, `robots.txt`, `sitemap.xml`
 

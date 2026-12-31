@@ -110,3 +110,13 @@ Postgres/OpenSearch/Valkey in this session.
 - OpenSearch/Kafka Apache-2.0, PostGIS: https://databaseradar.com/trackers/license-changes/
 - Debezium Apache-2.0: https://debezium.io/license/
 - npm registry (version/licence/engines): google-auth-library, ioredis, pg, nodemailer
+
+## Deployment shape (Vercel Hobby)
+
+One Serverless Function total: `api/[...path].js` -> `lib/router.js` ->
+`lib/auth.js` / `lib/backend.js` handlers. Vercel Hobby caps a deployment at
+12 functions; the original 16 per-endpoint files failed the first deploy
+("No more than 12 Serverless Functions can be added to a Deployment on the
+Hobby plan"). Endpoint URLs are unchanged. Static files are served from the
+repo root; product photos fall back to the Pexels CDN until the binary
+assets are uploaded to GitHub.

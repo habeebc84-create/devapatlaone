@@ -13,26 +13,7 @@ try {
   }
 } catch { /* no .env — demo mode */ }
 
-const { handler } = require("./lib/auth");
-const backend = require("./lib/backend");
-const api = {
-  "/api/auth/request-otp": handler("request-otp"),
-  "/api/auth/verify-otp": handler("verify-otp"),
-  "/api/auth/google": handler("google"),
-  "/api/auth/demo-google": handler("demo-google"),
-  "/api/auth/config": handler("config"),
-  "/api/auth/me": handler("me"),
-  "/api/auth/logout": handler("logout"),
-  "/api/admin/riders": handler("admin-riders"),
-  "/api/catalog": backend.handler("catalog"),
-  "/api/search": backend.handler("search"),
-  "/api/orders": backend.handler("orders"),
-  "/api/orders/mine": backend.handler("orders-mine"),
-  "/api/admin/orders": backend.handler("admin-orders"),
-  "/api/rider/orders": backend.handler("rider-orders"),
-  "/api/dispatch/eta": backend.handler("dispatch-eta"),
-  "/api/system/status": backend.handler("system-status"),
-};
+const apiRouter = require("./lib/router").handler;
 const MIME = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript",
   ".json": "application/json", ".svg": "image/svg+xml", ".jpg": "image/jpeg", ".png": "image/png",
   ".webp": "image/webp", ".pdf": "application/pdf", ".md": "text/markdown; charset=utf-8",
@@ -41,11 +22,7 @@ const root = __dirname;
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
-  if (api[url.pathname]) return api[url.pathname](req, res);
-  if (url.pathname.startsWith("/api/")) {
-    res.writeHead(404, { "Content-Type": "application/json" });
-    return res.end(JSON.stringify({ ok: false, error: "Not found." }));
-  }
+  if (url.pathname.startsWith("/api/")) return apiRouter(req, res);
   let file = path.normalize(path.join(root, decodeURIComponent(url.pathname)));
   if (url.pathname === "/") file = path.join(root, "index.html");
   // Never serve secrets, deps or server code.

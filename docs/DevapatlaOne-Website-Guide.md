@@ -1,6 +1,6 @@
 # DevapatlaOne — Website Guide
 
-*Demo quick-commerce storefront for Devapatla · v7, 31 Dec 2026 · GitHub: habeebc84-create/devapatlaone · Not deployed/hosted yet*
+*Demo quick-commerce storefront for Devapatla · v7, 31 Dec 2026 · GitHub: habeebc84-create/devapatlaone · Deployed on Vercel Hobby (single-function API)*
 
 ![DevapatlaOne logo](../assets/logo.svg)
 
