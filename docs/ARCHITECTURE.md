@@ -113,7 +113,7 @@ Postgres/OpenSearch/Valkey in this session.
 
 ## Deployment shape (Vercel Hobby)
 
-One Serverless Function total: `api/[...path].js` -> `lib/router.js` ->
+One Serverless Function total: `api/index.js` -> `lib/router.js` ->
 `lib/auth.js` / `lib/backend.js` handlers. Vercel Hobby caps a deployment at
 12 functions; the original 16 per-endpoint files failed the first deploy
 ("No more than 12 Serverless Functions can be added to a Deployment on the

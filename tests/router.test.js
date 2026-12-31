@@ -27,8 +27,13 @@ function apiFiles(dir) {
 t("api/ has exactly one serverless function file (Hobby limit 12)", () => {
   const files = apiFiles(path.join(__dirname, "..", "api"))
     .map(f => path.relative(path.join(__dirname, ".."), f));
-  assert.deepStrictEqual(files, [path.join("api", "[...path].js")]);
+  assert.deepStrictEqual(files, [path.join("api", "index.js")]);
   assert.ok(files.length <= 12);
+});
+
+t("vercel.json rewrites /api/* to the single function (nested paths)", () => {
+  const v = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "vercel.json"), "utf8"));
+  assert.deepStrictEqual(v.rewrites, [{ source: "/api/:path*", destination: "/api/index.js?path=:path*" }]);
 });
 
 t("route table covers all 16 previous endpoints, no extras lost", () => {

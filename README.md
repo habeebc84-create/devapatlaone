@@ -146,8 +146,8 @@ OpenSearch), then `node scripts/seed.mjs` and
   CDC future: `docs/cdc.md`
 - **Single-function API (v7.1 deploy fix):** Vercel Hobby allows max 12
   Serverless Functions per deployment; the first deploy failed with 16
-  `api/*.js` files. The whole API is now ONE catch-all function
-  (`api/[...path].js`) routing through `lib/router.js` to the same
+  `api/*.js` files. The whole API is now ONE function
+  (`api/index.js`) routing through `lib/router.js` to the same
   `lib/auth.js` / `lib/backend.js` handlers — every `/api/*` URL, method,
   auth/role check and response shape is unchanged, and `server.js` uses the
   same router locally. `tests/router.test.js` guards the function count.
