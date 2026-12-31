@@ -115,14 +115,8 @@ OpenSearch), then `node scripts/seed.mjs` and
   Logged-in header/account, logout, checkout email prefilled, and
   cart/wishlist/orders/addresses namespaced per email in localStorage
   (guest cart/wishlist merge into the account on first login)
-- **Themes:** **Fresh** (deep-green header, warm cream background, lime
-  cart/accent, own logo — default for new visitors, matching the v4 look),
-  Village Market (tomato-red + marigold), Dark, Sunny (classic yellow),
-  Ocean (teal). Switch from the header ◐ menu or Settings → Appearance; a
-  saved choice is always respected, choice persists in localStorage,
-  applies before first paint (no flash), first visit follows
-  prefers-color-scheme (dark device → Dark, otherwise Fresh)
-- **Settings page (v4):** Appearance (theme swatches, comfortable/compact
+- **Theme:** one clean white + green Market theme only (v0.7.8); no switcher, old saved themes ignored.
+- **Settings page (v4):** Display (comfortable/compact
   density, reduce-motion), Account (email, login/logout, name/phone profile,
   address shortcut), Notifications (order/offer toggles, local-only labelled),
   Delivery preferences (preferred area + ETA, delivery instructions shown at
@@ -143,7 +137,7 @@ OpenSearch), then `node scripts/seed.mjs` and
   applies immediately. Customers keep email-OTP (Google also works, as
   customer). Admin APIs are server-protected (401 guest / 403 non-admin).
 - **Custom 404 + private staff access (v0.7.5):** unknown paths serve
-  `404.html` (Fresh theme, search + popular categories); unknown
+  `404.html` (Market theme, search + popular categories); unknown
   `/api/*` still returns JSON 404. The main website shows no admin or
   delivery-partner links, buttons or emails — customers see only the
   shop and customer login. Staff access is private/direct only:
@@ -320,4 +314,5 @@ no hotlinked images.
 
 - **v0.7.6 UI + errors + COD + app:** full UI/error audit fixes (tablet header overflow, mobile catalog grid, location truncation, tap targets), Cash on Delivery ONLY (UPI/card later, not selectable; server enforces COD), installable PWA (manifest + service worker + icons, API network-only), entry splash animation (own logo, ~1.2s, tap-skip, once/session, reduced-motion off) with staggered hero/category entrance.
 - **v0.7.7 phone dock:** floating bottom dock on phones (≤768px) — Home / Categories / Search / Cart with count badge / Account, own SVG icons, active state, safe-area aware, hides on checkout, cart drawer, modals and while typing; sticky cart bar sits above it. Desktop unchanged.
-- **v0.7.7 open login + live wording + top dock:** customer login is OPEN (Google or email OTP, no invite needed; admin customer list/invite mail optional, deactivation still blocks that customer). Admin still one Google email; delivery riders only when admin adds them. Demo banner/wording removed from customer UI — live Cash on Delivery wording. Sticky top header dock polished (desktop + mobile, no overflow).
+- **v0.7.7 open login + live wording + top dock:** customer login is OPEN (Google or email OTP, no invite needed; admin customer list/invite mail optional, deactivation still blocks that customer). Admin still one Google email; delivery riders only when admin adds them. Demo banner/wording removed from customer UI — live Cash on Delivery wording. Sticky top header dock polished (desktop + mobile, no overflow). Cart animations: fly-to-cart image, badge pop, drawer slide-in, stepper pop, total count-up, empty-cart float (reduced-motion off).
+- **v0.7.8 single Market theme:** theme switcher and Settings theme section removed; Fresh/Dark/Sunny/Ocean/Village gone. One clean white + green Market look (reference-inspired layout only, own branding/products).

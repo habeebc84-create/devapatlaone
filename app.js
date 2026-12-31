@@ -117,19 +117,13 @@ function validPincode(v) { return /^\d{6}$/.test(String(v || "").trim()); }
 
 
 /* ----- v4 themes, settings, i18n (pure, unit-tested) ----- */
-const THEMES = [
-  { id: "village", name: "Village Market", desc: "Marigold + tomato market", colors: ["#9e2a1b", "#fff6e8", "#ffc233"], meta: "#9e2a1b" },
-  { id: "fresh", name: "Fresh", desc: "Deep green + cream (default)", colors: ["#0b3d1e", "#fbf7ea", "#c8f169"], meta: "#0b3d1e" },
-  { id: "dark", name: "Dark", desc: "Dark green, easy at night", colors: ["#0d1710", "#101812", "#c8f169"], meta: "#0d1710" },
-  { id: "sunny", name: "Sunny", desc: "Classic yellow grocery look", colors: ["#f7c948", "#fbfbf8", "#0c831f"], meta: "#f7c948" },
-  { id: "ocean", name: "Ocean", desc: "Teal + fresh white", colors: ["#075e63", "#f2f8f7", "#f7c948"], meta: "#075e63" },
-];
+const THEMES = [{ id: "market", name: "Market", desc: "Clean white + green market", colors: ["#177245", "#ffffff", "#f59e0b"], meta: "#177245" }];
 const LANGUAGES = ["en", "te", "hi"];
 function normalizeSettings(input, opts) {
   const o = (input && typeof input === "object") ? input : {};
   const pref = opts || {};
   return {
-    theme: THEMES.some(t => t.id === o.theme) ? o.theme : (pref.prefersDark ? "dark" : "fresh"),
+    theme: "market", // one Market theme only; old saved themes are ignored
     density: o.density === "compact" ? "compact" : "comfortable",
     reduceMotion: typeof o.reduceMotion === "boolean" ? o.reduceMotion : Boolean(pref.prefersReducedMotion),
     language: LANGUAGES.includes(o.language) ? o.language : "en",
@@ -145,7 +139,7 @@ const I18N = {
     searchPh:'Search "milk", "banana", "rice"…',deliveryIn:"Delivery in {eta} mins",shopByCategory:"Shop by category",
     bestsellers:"Bestsellers near you",bigDiscounts:"Today's big discounts",freshRail:"Fresh fruits, veg & dairy",snackRail:"Snacks & cold drinks",
     howWorks:"How DevapatlaOne works",yourWishlist:"Your wishlist",yourOrders:"Your orders",checkout:"Checkout",accountHelp:"Account & help",
-    appearance:"Appearance",themeHint:"Pick a theme. It applies everywhere and is remembered on this device.",density:"Display density",
+    appearance:"Display",density:"Display density",
     densityHint:"Compact fits more products on screen.",reduceMotion:"Reduce motion",reduceMotionHint:"Turns off animations and smooth scrolling.",
     language:"Language",languageHint:"Main labels change; product names stay in English.",account:"Account",yourName:"Your name",phone:"Phone",
     saveProfile:"Save profile",deliveryAddress:"Delivery address",notifications:"Notifications",
@@ -160,7 +154,7 @@ const I18N = {
     searchPh:'"పాలు", "అరటి", "బియ్యం" వెతకండి…',deliveryIn:"{eta} నిమిషాల్లో డెలివరీ",shopByCategory:"కేటగిరీ ద్వారా కొనండి",
     bestsellers:"మీ దగ్గర బెస్ట్‌సెల్లర్లు",bigDiscounts:"ఈరోజు పెద్ద డిస్కౌంట్లు",freshRail:"తాజా పండ్లు, కూరగాయలు & పాలు",snackRail:"స్నాక్స్ & కోల్డ్ డ్రింక్స్",
     howWorks:"DevapatlaOne ఎలా పనిచేస్తుంది",yourWishlist:"మీ విష్‌లిస్ట్",yourOrders:"మీ ఆర్డర్లు",checkout:"చెకౌట్",accountHelp:"ఖాతా & సహాయం",
-    appearance:"రూపం",themeHint:"థీమ్ ఎంచుకోండి. అన్నిచోట్లా వర్తించి ఈ పరికరంలో గుర్తుంటుంది.",density:"డిస్ప్లే సాంద్రత",
+    appearance:"డిస్ప్లే",density:"డిస్ప్లే సాంద్రత",
     densityHint:"కాంపాక్ట్‌లో ఎక్కువ ఉత్పత్తులు కనిపిస్తాయి.",reduceMotion:"కదలిక తగ్గించండి",reduceMotionHint:"యానిమేషన్లు, స్మూత్ స్క్రోలింగ్ ఆపేస్తుంది.",
     language:"భాష",languageHint:"ప్రధాన లేబుళ్లు మారుతాయి; ఉత్పత్తి పేర్లు ఇంగ్లీష్‌లోనే ఉంటాయి.",account:"ఖాతా",yourName:"మీ పేరు",phone:"ఫోన్",
     saveProfile:"ప్రొఫైల్ సేవ్ చేయండి",deliveryAddress:"డెలివరీ చిరునామా",notifications:"నోటిఫికేషన్లు",
@@ -175,7 +169,7 @@ const I18N = {
     searchPh:'"दूध", "केला", "चावल" खोजें…',deliveryIn:"{eta} मिनट में डिलीवरी",shopByCategory:"श्रेणी से खरीदें",
     bestsellers:"आपके पास बेस्टसेलर",bigDiscounts:"आज की बड़ी छूट",freshRail:"ताज़े फल, सब्ज़ी और डेयरी",snackRail:"स्नैक्स और कोल्ड ड्रिंक्स",
     howWorks:"DevapatlaOne कैसे काम करता है",yourWishlist:"आपकी विशलिस्ट",yourOrders:"आपके ऑर्डर",checkout:"चेकआउट",accountHelp:"खाता और मदद",
-    appearance:"रूप",themeHint:"थीम चुनें। यह हर जगह लागू होगी और इस डिवाइस पर याद रहेगी।",density:"डिस्प्ले घनत्व",
+    appearance:"डिस्प्ले",density:"डिस्प्ले घनत्व",
     densityHint:"कॉम्पैक्ट में ज़्यादा उत्पाद दिखते हैं।",reduceMotion:"मोशन कम करें",reduceMotionHint:"एनिमेशन और स्मूथ स्क्रॉलिंग बंद करता है।",
     language:"भाषा",languageHint:"मुख्य लेबल बदलेंगे; उत्पादों के नाम अंग्रेज़ी में रहेंगे।",account:"खाता",yourName:"आपका नाम",phone:"फ़ोन",
     saveProfile:"प्रोफ़ाइल सहेजें",deliveryAddress:"डिलीवरी पता",notifications:"सूचनाएँ",
@@ -216,8 +210,6 @@ const settings = normalizeSettings(savedSettings, {
   prefersDark: window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches,
   prefersReducedMotion: window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches,
 });
-try { const qt = new URLSearchParams(location.search).get("theme");
-  if (THEMES.some(t => t.id === qt)) settings.theme = qt; } catch {}
 const t = key => (I18N[settings.language] && I18N[settings.language][key]) || I18N.en[key] || key;
 const state = {
   view: "home", cat: "all", query: "", sort: "pop", vegOnly: settings.vegOnlyDefault, stockOnly: false,
@@ -295,7 +287,7 @@ function addControl(p) {
   if (stock <= 0) return `<span class="oos">Out of stock</span>`;
   if (!q) return `<button class="add-btn" data-add="${p.id}" aria-label="Add ${esc(p.name)} to cart">ADD</button>`;
   return `<span class="stepper" role="group" aria-label="Quantity of ${esc(p.name)}">
-    <button data-dec="${p.id}" aria-label="Decrease quantity">−</button><span>${q}</span>
+    <button data-dec="${p.id}" aria-label="Decrease quantity">−</button><span class="qty-num">${q}</span>
     <button data-inc="${p.id}" aria-label="Increase quantity" ${q >= Math.min(MAX_QTY, stock) ? "disabled" : ""}>+</button></span>`;
 }
 function productCard(p) {
@@ -314,11 +306,56 @@ function productCard(p) {
 const railInto = (sel, list) => { $(sel).innerHTML = list.map(productCard).join(""); };
 
 /* ----- render: chrome ----- */
+let prevCartCount = null, prevCartTotal = null;
+const motionOff = () => settings.reduceMotion ||
+  (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+function popEl(el) { if (!el || motionOff()) return;
+  el.classList.remove("pop-anim"); void el.offsetWidth; el.classList.add("pop-anim"); }
+function countUp(el, from, to, fmt) {
+  if (!el) return;
+  if (motionOff() || from === null || from === to) { el.textContent = fmt(to); return; }
+  const t0 = performance.now(), dur = 450;
+  const tick = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = fmt(Math.round(from + (to - from) * e));
+    if (k < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+function flyToCart(sourceEl) {
+  if (!sourceEl || motionOff() || !document.body.animate) return;
+  const card = sourceEl.closest(".p-card, .cart-line, .modal-card");
+  const img = card && card.querySelector("img");
+  const dockCart = document.querySelector('.dock [data-nav="cart"]');
+  const target = (dockCart && getComputedStyle(dockCart).display !== "none" &&
+    dockCart.getBoundingClientRect().width > 0 && innerWidth <= 768) ? dockCart : $("#cartBtn");
+  if (!target) return;
+  const from = (img || sourceEl).getBoundingClientRect(), to = target.getBoundingClientRect();
+  const ghost = document.createElement(img ? "img" : "div");
+  if (img) ghost.src = img.currentSrc || img.src; else ghost.textContent = "🛒";
+  ghost.className = "fly-ghost"; ghost.setAttribute("aria-hidden", "true");
+  Object.assign(ghost.style, { left: from.left + "px", top: from.top + "px",
+    width: Math.min(from.width, 110) + "px", height: Math.min(from.height, 84) + "px" });
+  document.body.appendChild(ghost);
+  const dx = to.left + to.width / 2 - (from.left + Math.min(from.width, 110) / 2);
+  const dy = to.top + to.height / 2 - (from.top + Math.min(from.height, 84) / 2);
+  ghost.animate([
+    { transform: "translate(0,0) scale(1)", opacity: 1, borderRadius: "14px" },
+    { transform: `translate(${dx * .55}px,${dy - 90}px) scale(.55)`, opacity: .95, offset: .55 },
+    { transform: `translate(${dx}px,${dy}px) scale(.12)`, opacity: .35, borderRadius: "50%" },
+  ], { duration: 680, easing: "cubic-bezier(.25,.7,.3,1)" })
+  .onfinish = () => { ghost.remove(); popEl(target); popEl($("#bottomCartCount")); };
+  setTimeout(() => ghost.remove(), 900);
+}
 function renderChrome() {
   const b = bill();
   $("#cartBtnText").textContent = b.itemCount ? `${b.itemCount} item${b.itemCount > 1 ? "s" : ""} · ${money(b.grandTotal)}` : t("myCart");
   const bc = $("#bottomCartCount"); bc.hidden = !b.itemCount; bc.textContent = b.itemCount;
-  const bar = $("#cartBar"); if (bar) { bar.hidden = !b.itemCount; $("#cartBarText").textContent = `${b.itemCount} item${b.itemCount > 1 ? "s" : ""} · ${money(b.grandTotal)} — View cart`; }
+  if (prevCartCount !== null && b.itemCount > prevCartCount) { popEl(bc); popEl($("#cartBtn")); }
+  prevCartCount = b.itemCount;
+  const bar = $("#cartBar");
+  if (bar) { bar.hidden = !b.itemCount;
+    countUp($("#cartBarText"), prevCartTotal, b.grandTotal,
+      v => `${b.itemCount} item${b.itemCount > 1 ? "s" : ""} · ${money(v)} — View cart`); }
+  prevCartTotal = b.grandTotal;
   const ab = $("#accountBtnText");
   if (ab) ab.textContent = state.user ? (state.profile.name || state.user.name || state.user.email).split(/[\s@]/)[0] : t("login");
   const adminBtn = $("#adminBtn"), riderBtn = $("#riderBtn");
@@ -389,8 +426,9 @@ function billHtml(b) {
     <div class="bill-row"><span>Delivery fee</span><span>${b.deliveryFee ? money(b.deliveryFee) : '<span class="save">FREE</span>'}</span></div>
     <div class="bill-row"><span>Handling fee</span><span>${b.handlingFee ? money(b.handlingFee) : '<span class="save">FREE</span>'}</span></div>
     <div class="bill-row"><span>You save</span><span class="save">${money(b.savings)}</span></div>
-    <div class="bill-row total"><span>To pay on delivery (COD)</span><span>${money(b.grandTotal)}</span></div>`;
+    <div class="bill-row total"><span>To pay on delivery (COD)</span><span class="bill-total" data-total="${b.grandTotal}">${money(b.grandTotal)}</span></div>`;
 }
+let prevBillTotal = null;
 function renderCart() {
   const items = cartItems(), b = bill();
   $("#cartItems").innerHTML = items.length ? items.map(({ product: p, qty }) => `
@@ -401,7 +439,7 @@ function renderCart() {
       ${addControl(p)}
       <strong>${money(p.price * qty)}</strong>
     </div>`).join("")
-    : `<div class="empty"><p aria-hidden="true">🛒</p><h3>Your cart is empty</h3><p>Add fresh groceries and they will show up here.</p></div>`;
+    : `<div class="empty empty-cart"><svg class="empty-cart-art" viewBox="0 0 120 96" aria-hidden="true"><path d="M18 22h10l8 44a8 8 0 0 0 8 6h44a8 8 0 0 0 8-6l6-30H34" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="86" r="6" fill="currentColor"/><circle cx="86" cy="86" r="6" fill="currentColor"/><path d="M52 40c4-8 12-12 20-10-2 8-8 13-16 14" fill="currentColor" opacity=".55"/></svg><h3>Your cart is empty</h3><p>Add fresh groceries and they will show up here.</p></div>`;
   const left = FREE_DELIVERY_ABOVE - b.subtotal;
   $("#freeProgress").innerHTML = b.subtotal >= FREE_DELIVERY_ABOVE
     ? `🎉 You unlocked <strong>FREE delivery</strong>.`
@@ -411,6 +449,9 @@ function renderCart() {
   $("#couponInput").value = state.coupon;
   $("#couponMsg").textContent = state.coupon ? b.couponMsg : "Try FIRST50, FREEDEL or FRESH20.";
   $("#checkoutBtn").disabled = !items.length;
+  document.querySelectorAll(".bill-total").forEach(el =>
+    countUp(el, prevBillTotal, Number(el.dataset.total), v => money(v)));
+  prevBillTotal = b.grandTotal;
   $("#checkoutBill").innerHTML = billHtml(b) +
     (items.length ? `<p class="muted small">${items.map(i => esc(i.product.name) + " × " + i.qty).join("<br>")}</p>` : "");
   const ci = $("#checkoutInstructions");
@@ -693,8 +734,8 @@ document.addEventListener("click", e => {
   const t = e.target.closest("[data-add],[data-inc],[data-dec],[data-wish],[data-open],[data-goto-cat],[data-coupon],[data-nav],[data-help],[data-remove],[data-track],[data-reorder],[data-advance],[data-loc],[data-stock-inc],[data-stock-dec],[data-stock-toggle],[data-close-modal],[data-admin-tab],[data-assign],[data-rider-toggle],[data-rider-remove],[data-rider-act],[data-customer-toggle],[data-customer-remove],[data-customer-resend]");
   if (!t) return;
   const d = t.dataset;
-  if (d.add) { setQty(d.add, (state.cart[d.add] || 0) + 1); pushRecent(d.add); save(); toast(BY_ID[d.add].name + " added to cart"); if (!$("#productModal").hidden) openProduct(d.add); }
-  else if (d.inc) { setQty(d.inc, (state.cart[d.inc] || 0) + 1); if (!$("#productModal").hidden) openProduct(d.inc); }
+  if (d.add) { flyToCart(t); setQty(d.add, (state.cart[d.add] || 0) + 1); pushRecent(d.add); save(); toast(BY_ID[d.add].name + " added to cart"); if (!$("#productModal").hidden) openProduct(d.add); }
+  else if (d.inc) { flyToCart(t); setQty(d.inc, (state.cart[d.inc] || 0) + 1); if (!$("#productModal").hidden) openProduct(d.inc); }
   else if (d.dec) { setQty(d.dec, (state.cart[d.dec] || 0) - 1); if (!$("#productModal").hidden) openProduct(d.dec); }
   else if (d.wish) { const i = state.wishlist.indexOf(d.wish);
     if (i >= 0) { state.wishlist.splice(i, 1); toast("Removed from wishlist"); } else { state.wishlist.push(d.wish); toast("Saved to wishlist ♥"); }
@@ -967,28 +1008,9 @@ function applySettings() {
   if (meta) meta.setAttribute("content", theme.meta);
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
-  renderThemePickers(); renderChrome();
-}
-function themePickerHtml() {
-  return THEMES.map(th => `<button type="button" role="menuitemradio" aria-checked="${settings.theme === th.id}" data-theme-pick="${th.id}">
-    <span class="theme-dot" style="background:linear-gradient(135deg,${th.colors[0]} 50%,${th.colors[2]} 50%)" aria-hidden="true"></span>${th.name}</button>`).join("");
-}
-function renderThemePickers() {
-  const menu = $("#themeMenu"); if (menu) menu.innerHTML = themePickerHtml();
-  const sw = $("#themeSwatches");
-  if (sw) sw.innerHTML = THEMES.map(th => `<button type="button" class="swatch" role="radio" aria-checked="${settings.theme === th.id}" data-theme-pick="${th.id}">
-    <span class="sw-preview" aria-hidden="true">${th.colors.map(c => `<i style="background:${c}"></i>`).join("")}</span>
-    ${th.name}<small>${th.desc}</small></button>`).join("");
-}
-function setTheme(id) {
-  if (!THEMES.some(x => x.id === id)) return;
-  settings.theme = id; saveSettings(); applySettings();
-  const menu = $("#themeMenu"); if (menu) menu.hidden = true;
-  const btn = $("#themeBtn"); if (btn) btn.setAttribute("aria-expanded", "false");
-  toast(THEMES.find(x => x.id === id).name + " theme applied");
+  renderChrome();
 }
 function renderSettings() {
-  renderThemePickers();
   $("#densitySel").value = settings.density;
   $("#reduceMotionToggle").checked = settings.reduceMotion;
   $("#langSel").value = settings.language;
@@ -1041,7 +1063,7 @@ function clearScope(scope) {
   toast("Cleared: " + (labels[scope] || scope));
 }
 function exportMyData() {
-  const data = { app: "DevapatlaOne", version: "0.7.7", exportedAt: new Date().toISOString(),
+  const data = { app: "DevapatlaOne", version: "0.7.8", exportedAt: new Date().toISOString(),
     user: state.user ? state.user.email : null, settings: { ...settings }, profile: state.profile,
     area: state.area, cart: state.cart, wishlist: state.wishlist, orders: state.orders, addresses: state.addresses };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -1051,21 +1073,9 @@ function exportMyData() {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   toast("Your data file downloaded");
 }
-$("#themeBtn").addEventListener("click", e => {
-  e.stopPropagation();
-  const menu = $("#themeMenu"), open = menu.hidden;
-  renderThemePickers(); menu.hidden = !open;
-  $("#themeBtn").setAttribute("aria-expanded", String(open));
-});
 document.addEventListener("click", e => {
-  const pick = e.target.closest("[data-theme-pick]");
-  if (pick) { setTheme(pick.dataset.themePick); return; }
   const clear = e.target.closest("[data-clear]");
   if (clear) { clearScope(clear.dataset.clear); return; }
-  if (!e.target.closest(".theme-menu-wrap")) {
-    const menu = $("#themeMenu"); if (menu) menu.hidden = true;
-    const btn = $("#themeBtn"); if (btn) btn.setAttribute("aria-expanded", "false");
-  }
 });
 $("#settingsBtn").addEventListener("click", () => showView("settings"));
 $("#footSettingsBtn").addEventListener("click", () => showView("settings"));

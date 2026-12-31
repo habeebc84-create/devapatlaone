@@ -101,7 +101,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
       POSTGRES_URL: "postgres://u:secretpw@invalid-host.invalid/db",
       RESEND_API_KEY: "re_secretvalue", AUTH_SECRET: "topsecretvalue",
     });
-    assert.strictEqual(r.json.version, "0.7.7");
+    assert.strictEqual(r.json.version, "0.7.8");
     assert.strictEqual(r.json.databaseConfigured, true);
     assert.strictEqual(r.json.databaseEnvKey, "POSTGRES_URL");
     assert.strictEqual(r.json.databaseSchema, "devapatlaone");
@@ -259,6 +259,12 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     for (const bad of ["Demo storefront", "invite-only", "Place demo order", "no real payment"])
       assert.ok(!home.includes(bad), "customer copy still has: " + bad);
     assert.ok(home.includes("Cash on Delivery") && home.includes("no invite needed"));
+    assert.ok(app.includes("flyToCart") && app.includes("countUp") && app.includes("empty-cart-art"), "cart animations");
+    assert.ok(css.includes("fly-ghost") && css.includes("popAnim") && css.includes("drawerIn"));
+    // single Market theme: no switcher, no other themes
+    assert.ok(!home.includes("themeBtn") && !home.includes("themeSwatches"), "no theme switcher");
+    assert.ok(!css.includes('data-theme="dark"') && !css.includes('data-theme="village"'), "one theme in css");
+    assert.ok(home.includes('dataset.theme="market"'));
   });
   console.log(`\n${passed} prod tests passed`);
 })().catch(e => { console.error(e); process.exit(1); });

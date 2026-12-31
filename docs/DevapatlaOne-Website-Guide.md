@@ -20,7 +20,7 @@ DevapatlaOne is an original Blinkit-**style** grocery website: deep-green Fresh 
 - **Orders:** confirmation, 5-stage simulated tracking, order history, reorder, wishlist.
 - **Email OTP login:** tap **Login** (or checkout prompts you) → enter email → 6-digit code boxes with paste/auto-advance, 30-second resend cooldown, clear wrong/expired/too-many-attempts errors. Guests can browse and fill the cart; login is required to place an order. After login the header/account show your email, checkout email is prefilled, and cart/wishlist/orders/addresses are saved per email on the device (guest cart/wishlist merge in on first login). Logout is in Account.
 - **Own logo (v4):** original hand-coded SVG mark — lime tile, grocery bag, leaf and speed ticks — in the header, login, footer, favicon, apple-touch icon, OG image and this guide. Files: `assets/logo.svg`, `logo-light.svg`, `logo-dark.svg`, `logo-mark.svg`.
-- **Themes (v7):** **Fresh** (deep-green header, warm cream background, lime cart/accent — default for new visitors), Village Market (tomato-red + marigold), Dark, Sunny (classic yellow) and Ocean (teal). Switch from the header ◐ menu or Settings → Appearance. A saved choice is always respected; the choice is remembered on the device, applies before first paint, and a first visit follows the device light/dark preference (dark device → Dark, otherwise Fresh).
+- **Theme:** one clean white + green Market theme only (v0.7.8). No theme switcher.
 - **Settings (v4):** Appearance (theme, density, reduce motion), Account (login/logout, profile, address), Notifications (local-only toggles), Delivery preferences (preferred area/ETA, delivery instructions, veg-only default), Language (English/Telugu/Hindi main labels; product names stay English), Privacy & data (export JSON, clear cart/wishlist/orders/settings/all), About. Everything saves on the device and actually applies.
 - **Google admin + riders (v5):** Admin is restricted to Google sign-in with **exactly one email** (`ADMIN_EMAIL`, default `ch4225519@gmail.com`) — no admin list, and email-OTP login never grants admin. Admin panel tabs: Overview & orders (assign riders), **Riders & access** (grant/deactivate/remove rider access by Google email), Inventory, System. Riders sign in with Google and get a dashboard (assigned deliveries, accept/decline, picked/out-for-delivery, delivered — reflected in customer tracking) only while admin-granted access is active; revocation applies immediately. Customers keep email OTP (Google also works, as customer). Roles are resolved on the server for every request; admin APIs return 401/403 to everyone else.
 - **Backend stack (v6):** optional PostgreSQL (orders/catalog/inventory, ACID + transactional outbox), OpenSearch/Typesense/pg_trgm search, Valkey/Redis/Upstash hot cache, PostGIS dispatch ETA — each with an honest labelled fallback so the site works with zero services configured. Admin → System shows each component's mode. Design, corrected licences and free-tier plan: `docs/ARCHITECTURE.md`; CDC future: `docs/cdc.md`.
@@ -62,7 +62,7 @@ DevapatlaOne is an original Blinkit-**style** grocery website: deep-green Fresh 
 
 ## Custom 404 + private staff access (v0.7.5)
 
-Unknown paths serve `404.html` (Fresh theme, search + popular categories); unknown `/api/*` still returns JSON 404. The main website shows no admin or delivery-partner links, buttons or emails — customers see only the shop and customer login. Staff access is private/direct only: `https://devapatlaone.vercel.app/#admin` (admin Google account) or `https://devapatlaone.vercel.app/#rider` (granted delivery partner), or the role buttons shown only after that role signs in.
+Unknown paths serve `404.html` (Market theme, search + popular categories); unknown `/api/*` still returns JSON 404. The main website shows no admin or delivery-partner links, buttons or emails — customers see only the shop and customer login. Staff access is private/direct only: `https://devapatlaone.vercel.app/#admin` (admin Google account) or `https://devapatlaone.vercel.app/#rider` (granted delivery partner), or the role buttons shown only after that role signs in.
 
 ## Backend stack — Blinkit-style components, free/open-source (v6)
 
@@ -111,3 +111,7 @@ Tablet/mobile overflow and catalog-grid fixes, bigger tap targets. Payment is **
 On phones the site now has a floating bottom dock like a phone app: Home, Categories, Search, Cart (with item-count badge) and Account. It highlights where you are, respects the phone safe area, and hides during checkout, in the cart drawer/modals and while the keyboard is open. The green View-cart bar sits above the dock. Desktop is unchanged.
 
 Customer login is open — anyone can sign up with Google or email OTP, no invite needed. Delivery riders can sign in only after admin adds their Google email. Payment is Cash on Delivery.
+
+## v0.7.8 — One Market theme
+
+The site now has a single clean white + green Market theme. The theme switcher is removed.

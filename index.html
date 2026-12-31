@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DevapatlaOne — Groceries &amp; Daily Essentials, Delivered Fast</title>
 <meta name="description" content="DevapatlaOne — groceries delivered fast in Devapatla: fresh vegetables, dairy, snacks, drinks and household essentials. Cash on Delivery, live cart, coupons and order tracking.">
-<meta name="theme-color" content="#0b3d1e">
+<meta name="theme-color" content="#177245">
 <link rel="canonical" href="https://devapatlaone.vercel.app/">
 <meta property="og:url" content="https://devapatlaone.vercel.app/">
 <meta property="og:type" content="website">
@@ -23,18 +23,13 @@
 <meta name="apple-mobile-web-app-title" content="DevapatlaOne">
 <link rel="preconnect" href="https://images.pexels.com" crossorigin>
 <script>
-/* Apply saved theme/settings before first paint (no flash). */
+/* Single Market theme; apply saved settings before first paint. */
 (function(){try{var st=JSON.parse(localStorage.getItem("d1_settings")||"{}");
-var themes=["village","fresh","dark","sunny","ocean"];
-var theme=themes.indexOf(st.theme)>=0?st.theme:(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"fresh");
-var q=new URLSearchParams(location.search);if(themes.indexOf(q.get("theme"))>=0)theme=q.get("theme");
-var d=document.documentElement;d.dataset.theme=theme;
+var d=document.documentElement;d.dataset.theme="market";
 d.dataset.density=st.density==="compact"?"compact":"comfortable";
 d.dataset.reduceMotion=(st.reduceMotion===true||(st.reduceMotion==null&&window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))?"true":"false";
 d.lang=["en","te","hi"].indexOf(st.language)>=0?st.language:"en";
-var colors={village:"#9e2a1b",fresh:"#0b3d1e",dark:"#0d1710",sunny:"#f7c948",ocean:"#075e63"};
-var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",colors[theme]);
-}catch(e){document.documentElement.dataset.theme="fresh";}})();
+}catch(e){document.documentElement.dataset.theme="market";}})();
 </script>
 <link rel="stylesheet" href="styles.css">
 <script src="photo-fallback.js"></script>
@@ -66,9 +61,6 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
       <button id="accountBtn" class="head-btn">◉ <span id="accountBtnText">Login</span></button>
       <button id="riderBtn" class="head-btn" hidden>🛵 <span>Rider</span></button>
       <button id="adminBtn" class="head-btn admin-link" hidden>▦ <span>Admin</span></button>
-      <span class="theme-menu-wrap">
-        <button id="themeBtn" class="head-btn icon-head" aria-haspopup="menu" aria-expanded="false" aria-label="Change theme" title="Change theme">◐</button>
-        <span id="themeMenu" class="theme-menu" role="menu" aria-label="Theme" hidden></span>
       </span>
       <button id="settingsBtn" class="head-btn icon-head" aria-label="Settings" title="Settings">⚙</button>
     </nav>
@@ -255,12 +247,10 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
 
   <!-- SETTINGS -->
   <section id="view-settings" class="view" hidden>
-    <div class="sec-head"><h2 data-i18n="settings">Settings</h2><span class="pill">v0.7.7 · saved on this device</span></div>
+    <div class="sec-head"><h2 data-i18n="settings">Settings</h2><span class="pill">v0.7.8 · saved on this device</span></div>
     <div class="settings-grid">
       <div class="card-box">
-        <h3 data-i18n="appearance">Appearance</h3>
-        <p class="muted small" data-i18n="themeHint">Pick a theme. It applies everywhere and is remembered on this device.</p>
-        <div id="themeSwatches" class="theme-swatches" role="radiogroup" aria-label="Theme"></div>
+        <h3 data-i18n="appearance">Display</h3>
         <label class="set-row"><span><strong data-i18n="density">Display density</strong><small data-i18n="densityHint">Compact fits more products on screen.</small></span>
           <select id="densitySel"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>
         <label class="set-row check-row"><span><strong data-i18n="reduceMotion">Reduce motion</strong><small data-i18n="reduceMotionHint">Turns off animations and smooth scrolling.</small></span>
@@ -318,7 +308,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
         <h3 data-i18n="about">About</h3>
         <p><img src="assets/logo.svg" alt="DevapatlaOne logo" width="220" height="47" class="about-logo about-logo-light">
            <img src="assets/logo-light.svg" alt="" width="220" height="47" class="about-logo about-logo-dark" aria-hidden="true"></p>
-        <p class="muted small">DevapatlaOne v0.7.7 — groceries delivered fast in Devapatla. Cash on Delivery; UPI/card coming later.</p>
+        <p class="muted small">DevapatlaOne v0.7.8 — groceries delivered fast in Devapatla. Cash on Delivery; UPI/card coming later.</p>
         <div class="btn-stack">
           <a class="btn outline" href="docs/DevapatlaOne-Website-Guide.html">Website guide</a> <a class="btn outline" href="docs/DevapatlaOne-Website-Guide.pdf">Guide PDF</a>
           <a class="btn outline" href="docs/IMAGE-CREDITS.md">Photo credits</a>
@@ -434,7 +424,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
       <button id="footAboutBtn">About DevapatlaOne</button>
       <button id="footAccountBtn">My account</button><button id="footSettingsBtn">⚙ Settings</button><a class="foot-link" href="docs/DevapatlaOne-Website-Guide.html">Website guide</a><a class="foot-link" href="docs/DevapatlaOne-Website-Guide.pdf">Guide PDF</a><a class="foot-link" href="docs/IMAGE-CREDITS.md">Photo credits</a></nav>
   </div>
-  <p class="copy">© 2026 DevapatlaOne v0.7.7. Product photos are sample photos from Pexels — see <a href="docs/IMAGE-CREDITS.md">photo credits</a>. Cash on Delivery in Devapatla areas.</p>
+  <p class="copy">© 2026 DevapatlaOne v0.7.8. Product photos are sample photos from Pexels — see <a href="docs/IMAGE-CREDITS.md">photo credits</a>. Cash on Delivery in Devapatla areas.</p>
 </footer>
 
 <nav class="bottom-nav dock" aria-label="Phone">
