@@ -101,7 +101,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
       POSTGRES_URL: "postgres://u:secretpw@invalid-host.invalid/db",
       RESEND_API_KEY: "re_secretvalue", AUTH_SECRET: "topsecretvalue",
     });
-    assert.strictEqual(r.json.version, "0.7.3");
+    assert.strictEqual(r.json.version, "0.7.4");
     assert.strictEqual(r.json.databaseConfigured, true);
     assert.strictEqual(r.json.databaseEnvKey, "POSTGRES_URL");
     assert.strictEqual(r.json.databaseSchema, "devapatlaone");
@@ -143,7 +143,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     assert.ok(blocked.json.error.includes("not invited"));
     assert.strictEqual((await svc.googleLogin("stranger@example.com", "9.9.9.9")).status, 403);
     // admin invites -> mail sent with login link
-    const adminReq = req("habeebc84@gmail.com");
+    const adminReq = req("ch4225519@gmail.com");
     const inv = await svc.adminInviteCustomer(adminReq,
       { email: "Customer@Example.com", name: "Cust" });
     assert.strictEqual(inv.status, 200);
@@ -175,17 +175,17 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
       { email: "customer@example.com" })).status, 200);
     assert.strictEqual((await svc.requestOtp("customer@example.com", "9.9.9.6")).status, 403);
     // admin email OTP allowed as customer, never admin
-    assert.strictEqual((await svc.requestOtp("habeebc84@gmail.com", "9.9.9.5")).status, 200);
-    const adminOtp = await svc.verifyOtp("habeebc84@gmail.com", "135790");
+    assert.strictEqual((await svc.requestOtp("ch4225519@gmail.com", "9.9.9.5")).status, 200);
+    const adminOtp = await svc.verifyOtp("ch4225519@gmail.com", "135790");
     assert.strictEqual(adminOtp.json.user.role, "customer");
   });
   await t("invite without mail provider: saved, honest mailSent=false", async () => {
     const svc = auth.createAuthService({ env: {}, isProd: false,
       store: auth.memoryStore(), mailer: null, mailSender: null });
     const adminReq = { headers: { cookie: "d1_session=" +
-      auth.signSession("x", "habeebc84@gmail.com", Date.now(), { provider: "demo-google" }) } };
+      auth.signSession("x", "ch4225519@gmail.com", Date.now(), { provider: "demo-google" }) } };
     // demo service secret is random; use demo-google login for a real session
-    const login = await svc.demoGoogleLogin("habeebc84@gmail.com", "Admin");
+    const login = await svc.demoGoogleLogin("ch4225519@gmail.com", "Admin");
     const cookie = login.headers["Set-Cookie"].split(";")[0];
     const inv = await svc.adminInviteCustomer({ headers: { cookie } },
       { email: "local@example.com" });

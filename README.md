@@ -133,7 +133,7 @@ OpenSearch), then `node scripts/seed.mjs` and
   on-device; no fake buttons
 - **Google admin + riders (v5):** Admin panel is restricted to Google
   sign-in with **exactly one email** (`ADMIN_EMAIL`, default
-  `habeebc84@gmail.com`); no admin list, OTP login never grants admin.
+  `ch4225519@gmail.com`); no admin list, OTP login never grants admin.
   Admin → **Riders & access**: grant/deactivate/remove rider access by the
   rider's Google email (stored in Postgres `d1_rider_access` when
   `DATABASE_URL` is set, else in-memory demo store), assign riders to
@@ -233,7 +233,7 @@ but not these Node API routes as-is, so Vercel is the recommended host.
    (`smtp.resend.com:587`, user `resend`, password = Resend API key).
 Leave `DEMO_OTP` unset/false in production.
 
-**Invite-only customers (v0.7.3):** in production with a database
+**Invite-only customers (v0.7.4):** in production with a database
 connected, only customer emails the admin has invited can log in (OTP
 or Google). Admin → **Customers & invites**: invite by email (+name),
 resend invite, deactivate/reactivate/remove — deactivation applies
@@ -259,7 +259,7 @@ only, never values.
    is needed for the Google Identity Services ID-token flow used here.
 3. In Vercel env vars set `GOOGLE_CLIENT_ID` (the client ID — public, not
    a secret; no client secret is needed) and `ADMIN_EMAIL` (the ONE admin
-   Google email; default in code is `habeebc84@gmail.com`).
+   Google email; default in code is `ch4225519@gmail.com`).
 4. Sign in with that Google account → Admin → Riders & access → grant each
    rider by their Google email. Riders then sign in with Google.
 

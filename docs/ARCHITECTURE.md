@@ -18,7 +18,7 @@ the **corrected licences** (checked 31 Dec 2026 — sources at the end).
 
 Auth sits across all of it (v5): customers = email OTP (Nodemailer) or
 Google; **admin = Google sign-in with exactly one email** (`ADMIN_EMAIL`,
-default `habeebc84@gmail.com`); **riders = Google sign-in + active
+default `ch4225519@gmail.com`); **riders = Google sign-in + active
 rider-access record granted by admin** (`d1_rider_access`,
 `/api/admin/riders`). Roles are resolved server-side on every request.
 
@@ -145,7 +145,7 @@ Checked live via the GitHub connector (repo search + LICENSE/package.json
 Only free/open-source code is depended on; Neon/Resend free tiers are
 hosted services and are labelled as such.
 
-## Invite-only customer access (v0.7.3)
+## Invite-only customer access (v0.7.4)
 
 `devapatlaone.d1_customer_access` (email, name, status
 invited/active/deactivated, invited_by, timestamps). Admin (one Google
