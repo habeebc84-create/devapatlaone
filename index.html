@@ -65,13 +65,15 @@ d.lang=["en","te","hi"].indexOf(st.language)>=0?st.language:"en";
   <div class="header-in">
     <button class="logo" id="logoBtn" aria-label="DevapatlaOne home"><img class="logo-mark" src="assets/logo-mark.svg" alt="" width="40" height="40"><span class="logo-word">devapatla<span>one</span></span></button>
     <button class="loc" id="locBtn" aria-haspopup="dialog">
-      <strong id="etaText" data-i18n="deliveryIn">Delivery in 12 mins</strong>
-      <span id="locText">Devapatla Main Road ▾</span>
+      <span class="brand-in">DevapatlaOne in</span>
+      <strong id="etaText">12 minutes</strong>
+      <span id="locText">HOME - Devapatla Main Road ▾</span>
     </button>
     <div class="search-wrap">
       <label class="sr" for="searchInput">Search products</label>
       <span class="search-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg></span>
       <input id="searchInput" type="search" placeholder='Search "milk", "banana", "rice"…' data-i18n-ph="searchPh" autocomplete="off" aria-expanded="false" aria-controls="suggestBox">
+      <button id="micBtn" class="mic-btn" type="button" aria-label="Voice search" title="Voice search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       <div id="suggestBox" class="suggest" role="listbox" hidden></div>
     </div>
     <nav class="head-nav" aria-label="Account">
@@ -82,6 +84,7 @@ d.lang=["en","te","hi"].indexOf(st.language)>=0?st.language:"en";
       <button id="adminBtn" class="head-btn admin-link" hidden>▦ <span>Admin</span></button>
       <button id="settingsBtn" class="head-btn icon-head" aria-label="Settings" title="Settings">⚙</button>
     </nav>
+    <button class="acct-circle" data-nav="account" aria-label="Account"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6z"/></svg></button>
     <button id="cartBtn" class="cart-btn" aria-haspopup="dialog">🛒 <span id="cartBtnText">My Cart</span></button>
   </div>
   <div class="cat-strip" id="catStrip" role="navigation" aria-label="Categories"></div>
@@ -91,6 +94,17 @@ d.lang=["en","te","hi"].indexOf(st.language)>=0?st.language:"en";
   <!-- HOME -->
   <section id="view-home" class="view">
     <h1 class="sr">DevapatlaOne — groceries and daily essentials delivered fast in Devapatla</h1>
+    <section class="fest" aria-label="New Year deals">
+      <div class="fest-banner"><span class="fest-spark s1">✦</span><span class="fest-spark s2">✦</span><h2>NEW YEAR <span>DEALS</span></h2><p>Fresh savings for your home · Cash on Delivery</p></div>
+      <button class="launch-strip" data-goto-cat="drinks"><span class="launch-tag">NEW<br>LAUNCH</span><span class="launch-text">Cold coffee &amp; juices — chilled, ready in minutes</span><span aria-hidden="true">›</span></button>
+      <div class="fest-grid" id="festGrid"></div>
+      <div class="party-strip" aria-label="Party specials">
+        <button data-goto-cat="snacks"><strong>PARTY SPECIALS</strong><span>Snacks for every celebration</span></button>
+        <button data-goto-cat="drinks"><strong>CHILLED DRINKS</strong><span>Juices &amp; cold coffee</span></button>
+        <button data-goto-cat="personal-care"><strong>GET READY</strong><span>Care essentials for the day</span></button>
+      </div>
+      <p class="fest-foot">— CELEBRATE YOUR WAY TO 2027 —</p>
+    </section>
     <div class="hero-row">
       <article class="hero hero-a">
         <div><p class="hero-kicker">Fresh every morning</p><h2>Vegetables &amp; fruits from nearby farms</h2><p>Up to 40% off today. Picked after you order.</p>
@@ -150,7 +164,7 @@ d.lang=["en","te","hi"].indexOf(st.language)>=0?st.language:"en";
         <li><strong>2 · We pack</strong><span>Fresh items are checked and packed in minutes.</span></li>
         <li><strong>3 · Fast delivery</strong><span>Your order reaches your door, fast.</span></li>
       </ol>
-      <p class="muted">This preview simulates that flow end-to-end in your browser. A real launch needs a dark store, inventory system, delivery operations and a payment gateway — see the README.</p>
+      <p class="muted">Cash on Delivery in Devapatla areas — pay when your order arrives.</p>
     </section>
   </section>
 
@@ -265,7 +279,7 @@ d.lang=["en","te","hi"].indexOf(st.language)>=0?st.language:"en";
 
   <!-- SETTINGS -->
   <section id="view-settings" class="view" hidden>
-    <div class="sec-head"><h2 data-i18n="settings">Settings</h2><span class="pill">v0.7.11 · saved on this device</span></div>
+    <div class="sec-head"><h2 data-i18n="settings">Settings</h2><span class="pill">v0.7.12 · saved on this device</span></div>
     <div class="settings-grid">
       <div class="card-box">
         <h3 data-i18n="appearance">Display</h3>
@@ -326,7 +340,7 @@ d.lang=["en","te","hi"].indexOf(st.language)>=0?st.language:"en";
         <h3 data-i18n="about">About</h3>
         <p><img src="assets/logo.svg" alt="DevapatlaOne logo" width="220" height="47" class="about-logo about-logo-light">
            <img src="assets/logo-light.svg" alt="" width="220" height="47" class="about-logo about-logo-dark" aria-hidden="true"></p>
-        <p class="muted small">DevapatlaOne v0.7.11 — groceries delivered fast in Devapatla. Cash on Delivery; UPI/card coming later.</p>
+        <p class="muted small">DevapatlaOne v0.7.12 — groceries delivered fast in Devapatla. Cash on Delivery; UPI/card coming later.</p>
         <div class="btn-stack">
           <a class="btn outline" href="#terms">Terms &amp; Conditions</a> <a class="btn outline" href="#privacy">Privacy Policy</a>
           <a class="btn outline" href="#refunds">Refund &amp; Cancellation</a> <a class="btn outline" href="#delivery">Delivery Policy</a>
@@ -496,13 +510,13 @@ d.lang=["en","te","hi"].indexOf(st.language)>=0?st.language:"en";
     <nav aria-label="Footer legal"><h3>Legal</h3>
       <a class="foot-link" href="#terms">Terms &amp; Conditions</a><a class="foot-link" href="#privacy">Privacy Policy</a><a class="foot-link" href="#refunds">Refund &amp; Cancellation</a><a class="foot-link" href="#delivery">Delivery Policy</a><a class="foot-link" href="#contact">Contact &amp; Grievance</a></nav>
   </div>
-  <p class="copy">© 2026 DevapatlaOne v0.7.11. Product photos are sample photos from Pexels — see <a href="docs/IMAGE-CREDITS.md">photo credits</a>. Cash on Delivery in Devapatla areas.</p>
+  <p class="copy">© 2026 DevapatlaOne v0.7.12. Product photos are sample photos from Pexels — see <a href="docs/IMAGE-CREDITS.md">photo credits</a>. Cash on Delivery in Devapatla areas.</p>
 </footer>
 
 <nav class="bottom-nav dock" aria-label="Phone">
   <button data-nav="home" class="active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5 12 4l8 7.5M6.5 9.5V20h11V9.5M10 20v-5h4v5"/></svg><span data-i18n="home">Home</span></button>
   <button data-nav="catalog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span data-i18n="categories">Categories</span></button>
-  <button data-nav="search"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.5 15.5 21 21"/></svg><span data-i18n="search">Search</span></button>
+  <button data-nav="orders"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 8h14l-1.2 12H6.2L5 8ZM9 8a3 3 0 0 1 6 0M12 17.5s-2.6-1.6-2.6-3.2c0-.9.7-1.5 1.4-1.5.5 0 .9.3 1.2.7.3-.4.7-.7 1.2-.7.7 0 1.4.6 1.4 1.5 0 1.6-2.6 3.2-2.6 3.2Z"/></svg><span>Order Again</span></button>
   <button data-nav="cart"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h2.2l2.3 11.2a1.8 1.8 0 0 0 1.8 1.4h7.9a1.8 1.8 0 0 0 1.8-1.4L20.5 8H6M9.5 20.2h.01M17.5 20.2h.01"/></svg><span data-i18n="cart">Cart</span><em id="bottomCartCount" hidden>0</em></button>
   <button data-nav="account"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 11a3.8 3.8 0 1 0 0-7.6 3.8 3.8 0 0 0 0 7.6ZM5 20.5c.8-3.4 3.6-5 7-5s6.2 1.6 7 5"/></svg><span data-i18n="account">Account</span></button>
 </nav>

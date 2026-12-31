@@ -745,9 +745,85 @@ body{background:#f6f8f6}
 .bottom-nav.dock button.active{color:#14532d;background:#e8f5ec}
 @media (max-width:768px){.cat-strip{border-radius:0;margin:0;padding:6px 12px}}
 
-/* v0.7.11 legal pages */
+/* v0.7.12 legal pages */
 .legal-view{max-width:860px;margin:0 auto;padding:8px 4px 24px}
 .legal{line-height:1.65}.legal h2{margin-top:0}.legal h3{margin:20px 0 6px}.legal p{margin:6px 0}
 .legal-links{margin-top:24px;padding-top:14px;border-top:1px solid var(--line)}
 .legal-links a{color:var(--green-dark);font-weight:600}
 @media(max-width:768px){.legal-view{padding-bottom:110px}.footer-in{padding-bottom:110px}}
+
+/* --- v0.7.12 festive home (original, screenshot-inspired layout) --- */
+body{background:#fdf6ec}
+.live-strip{background:#1d050c;color:#ffd9a8}
+.header{background:linear-gradient(180deg,#4a0e1e,#2a0712);border-bottom:0;color:#fff;box-shadow:0 6px 24px rgba(42,7,18,.35)}
+.logo-word{color:#fff}.logo-word span{color:#c8f169}
+.loc{color:#fff}.loc .brand-in{display:block;font-size:.82rem;font-weight:700;opacity:.92}
+.loc strong{color:#fff;font-size:1.9rem;font-weight:900;letter-spacing:-.5px;line-height:1.05}
+.loc span#locText{color:#ffe9d6;font-size:.92rem;font-weight:700}
+.loc:hover{background:rgba(255,255,255,.08)}
+.head-btn{color:#ffe9d6}.head-btn:hover{background:rgba(255,255,255,.12);color:#fff}
+.search-wrap input{background:#2e2e35;border:2px solid #2e2e35;color:#fff;border-radius:16px;padding-right:52px}
+.search-wrap input::placeholder{color:#c9c9d1}
+.search-wrap input:focus{border-color:#c8f169;outline:3px solid rgba(200,241,105,.35)}
+.search-ico{color:#fff}
+.mic-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff}
+.mic-btn:hover{background:rgba(255,255,255,.14)}
+.mic-btn.listening{background:#c81e1e;animation:popAnim .6s ease infinite}
+.acct-circle{display:none}
+.cat-strip{background:transparent;border-radius:0;margin-bottom:4px;padding:4px 20px 8px;gap:6px}
+.cat-strip button{display:flex;flex-direction:column;align-items:center;gap:2px;color:#ffe9d6;border-radius:14px;padding:8px 14px;min-width:78px;border-bottom:3px solid transparent}
+.cat-strip .tab-ico{font-size:1.55rem;line-height:1}
+.cat-strip .tab-name{font-size:.85rem;font-weight:700}
+.cat-strip button:hover{background:rgba(255,255,255,.1);color:#fff}
+.cat-strip button.active{background:transparent;color:#fff;border-bottom-color:#fff}
+.fest{background:linear-gradient(180deg,#3d0a18,#5c1220);border-radius:22px;padding:22px 18px 14px;margin-bottom:18px;color:#fff;overflow:hidden}
+.fest-banner{text-align:center;position:relative;padding:6px 0 14px}
+.fest-banner h2{margin:0;font-size:2.6rem;font-weight:900;letter-spacing:1px;color:#ffe3b3;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.fest-banner h2 span{color:#ff9ec4}
+.fest-banner p{margin:4px 0 0;color:#ffd9a8;font-weight:600}
+.fest-spark{position:absolute;color:#ffe3b3;font-size:1.3rem}
+.fest-spark.s1{left:6%;top:8px}.fest-spark.s2{right:6%;bottom:8px}
+.launch-strip{display:flex;align-items:center;gap:12px;width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,217,168,.4);color:#fff;border-radius:14px;padding:8px 14px;text-align:left;margin-bottom:14px}
+.launch-tag{color:#ffd9a8;font-weight:900;font-size:.72rem;line-height:1.15;letter-spacing:.06em}
+.launch-text{flex:1;font-weight:700}
+.fest-grid{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:12px}
+.fest-card{background:linear-gradient(180deg,#7a1e30,#5c1220);border:1px solid rgba(255,217,168,.35);border-radius:18px;color:#fff;padding:14px 10px 0;display:flex;flex-direction:column;align-items:center;gap:6px;overflow:hidden;text-align:center}
+.fest-card:hover{border-color:#ffd9a8}
+.fest-card img{width:100%;height:118px;object-fit:cover;border-radius:12px 12px 0 0;margin-top:auto}
+.fest-top{grid-row:span 2}
+.fest-top img{height:190px}
+.fest-off{font-size:.82rem}.fest-off b{background:#ffe3b3;color:#4a0e1e;border-radius:6px;padding:2px 7px}
+.fest-label{font-weight:900;font-size:1.12rem;line-height:1.15}
+.fest-mrp{text-decoration:line-through;background:#2a0712;border-radius:8px;padding:2px 12px;font-weight:800}
+.fest-price{background:#ffe3b3;color:#2a0712;border-radius:10px;padding:4px 18px;font-weight:900;font-size:1.35rem}
+.fest-name{font-weight:700}
+.party-strip{display:flex;gap:12px;overflow-x:auto;padding:14px 2px 4px;scrollbar-width:none}
+.party-strip::-webkit-scrollbar{display:none}
+.party-strip button{flex:1 0 240px;background:linear-gradient(90deg,#b3543f,#d97b54);color:#fff;border-radius:14px;padding:14px 18px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.party-strip strong{letter-spacing:.04em}.party-strip span{opacity:.92;font-size:.9rem}
+.fest-foot{text-align:center;color:#ffd9a8;font-weight:900;letter-spacing:.14em;margin:12px 0 2px;font-size:.85rem}
+@media(max-width:768px){
+  .header-in{padding:10px 14px 6px}
+  .logo{order:1}.acct-circle{order:2;margin-left:auto;display:flex;width:46px;height:46px;border-radius:50%;background:#1d1d22;color:#fff;align-items:center;justify-content:center}
+  .cart-btn{order:3}
+  .loc{order:4;flex:1 1 100%;padding:2px 2px 0}
+  .loc strong{font-size:2.15rem}
+  .search-wrap{order:5}
+  .search-wrap input{height:54px;font-size:1rem}
+  .cat-strip{padding:2px 8px 8px}
+  .cat-strip button{min-width:70px;padding:7px 8px}
+  .fest{border-radius:0;margin:0 -20px 16px;padding:18px 14px 12px}
+  .fest-banner h2{font-size:2rem}
+  .fest-grid{grid-template-columns:1.1fr 1fr 1fr;gap:9px}
+  .fest-card{padding:10px 6px 0;border-radius:16px}
+  .fest-card img{height:82px}.fest-top img{height:150px}
+  .fest-label{font-size:.95rem}.fest-price{font-size:1.1rem;padding:3px 12px}
+  .fest-off{font-size:.72rem}
+  .bottom-nav.dock{background:#1d1d22;border-color:#33333c;color:#fff}
+  .bottom-nav.dock button{color:#c9c9d1}
+  .bottom-nav.dock button.active{color:#f7c948;background:rgba(255,255,255,.1)}
+  .bottom-nav.dock em{border-color:#1d1d22}
+}
+@media(max-width:430px){.logo-word{display:inline;font-size:.95rem}.fest-grid{grid-template-columns:1.05fr 1fr 1fr}.fest-label{font-size:.85rem}}
+
+.loc .brand-in{color:#ffe9d6}

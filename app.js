@@ -136,7 +136,7 @@ function normalizeSettings(input, opts) {
 }
 const I18N = {
   en: { wishlist:"Wishlist",orders:"Orders",settings:"Settings",home:"Home",categories:"Categories",search:"Search",shop:"Shop",cart:"Cart",myCart:"My Cart",login:"Login",
-    searchPh:'Search "milk", "banana", "rice"…',deliveryIn:"Delivery in {eta} mins",shopByCategory:"Shop by category",
+    searchPh:'Search "milk", "banana", "rice"…',deliveryIn:"{eta} minutes",shopByCategory:"Shop by category",
     bestsellers:"Bestsellers near you",bigDiscounts:"Today's big discounts",freshRail:"Fresh fruits, veg & dairy",snackRail:"Snacks & cold drinks",
     howWorks:"How DevapatlaOne works",yourWishlist:"Your wishlist",yourOrders:"Your orders",checkout:"Checkout",accountHelp:"Account & help",
     appearance:"Display",density:"Display density",
@@ -368,9 +368,9 @@ function renderChrome() {
   if (riderBtn) riderBtn.hidden = !(roleOf() === "rider" || roleOf() === "admin");
   const clb = $("#checkoutLoginBox"); if (clb) clb.hidden = Boolean(state.user);
   $("#etaText").textContent = t("deliveryIn").replace("{eta}", state.area.eta);
-  $("#locText").textContent = state.area.name + " ▾";
+  $("#locText").textContent = "HOME - " + state.area.name + " ▾";
   document.body.classList.toggle("has-cart", Boolean(b.itemCount));
-  const dockActive = { home:"home", catalog:"catalog", account:"account", orders:"account", tracking:"account",
+  const dockActive = { home:"home", catalog:"catalog", account:"account", orders:"orders", tracking:"orders",
     wishlist:"account", settings:"account" }[state.view] || "";
   document.querySelectorAll(".bottom-nav button").forEach(btn => {
     const on = btn.dataset.nav === dockActive;
@@ -380,8 +380,11 @@ function renderChrome() {
 }
 function renderCats() {
   const all = [{ id: "all", name: "All", icon: "▦" }, ...CATEGORIES];
-  $("#catStrip").innerHTML = all.map(c =>
-    `<button data-goto-cat="${c.id}" class="${state.cat === c.id && state.view === "catalog" ? "active" : ""}">${c.icon} ${esc(c.name)}</button>`).join("");
+  $("#catStrip").innerHTML = all.map(c => {
+    const short = { all:"All", "fruits-veg":"Fresh", "dairy-bakery":"Dairy", staples:"Staples", snacks:"Snacks", drinks:"Drinks", household:"Home", "personal-care":"Beauty", breakfast:"Breakfast" }[c.id] || c.name;
+    const ico = c.id === "all" ? "🛍️" : c.icon;
+    return `<button data-goto-cat="${c.id}" class="${state.cat === c.id && state.view === "catalog" ? "active" : ""}" aria-label="${esc(c.name)}"><span class="tab-ico" aria-hidden="true">${ico}</span><span class="tab-name">${short}</span></button>`;
+  }).join("");
   $("#catGrid").innerHTML = CATEGORIES.map(c => {
     const n = PRODUCTS.filter(p => p.cat === c.id).length;
     return `<button class="cat-card" data-goto-cat="${c.id}" style="background:${c.bg}"><img class="cat-img" src="${typeof photoSrc === "function" ? photoSrc(c.img) : c.img}" alt="${esc(c.name)} — sample photo" width="400" height="300" loading="lazy" decoding="async" data-icon="${c.icon}" onerror="photoFallback(this)"><span class="cat-name">${esc(c.name)}</span><small>${n} items</small></button>`;
@@ -390,7 +393,17 @@ function renderCats() {
     `<button data-goto-cat="${c.id}" class="${state.cat === c.id ? "active" : ""}"><span>${c.img ? `<img class="side-thumb" src="${typeof photoSrc === "function" ? photoSrc(c.img) : c.img}" alt="" width="64" height="48" loading="lazy" data-icon="${c.icon}" onerror="photoFallback(this)">` : c.icon} ${esc(c.name)}</span></button>`).join("");
   $("#footCats").innerHTML = CATEGORIES.map(c => `<button data-goto-cat="${c.id}">${esc(c.name)}</button>`).join("");
 }
-function renderHome() {
+function renderFest() {
+  const el = $("#festGrid"); if (!el) return;
+  const img = p => typeof photoSrc === "function" ? photoSrc(p) : p;
+  const top = [...PRODUCTS].filter(p => stockOf(p) > 0).sort((a, b) => discountPct(b) - discountPct(a))[0];
+  const cards = [["snacks","Snacks Corner"],["drinks","Drinks & Juices"],["personal-care","Get Ready"],["household","Home Party"]]
+    .map(([id, label]) => { const c = CATEGORIES.find(x => x.id === id);
+      const off = Math.max(...PRODUCTS.filter(p => p.cat === id).map(discountPct));
+      return `<button class="fest-card" data-goto-cat="${id}"><span class="fest-off">Up to <b>${off}% OFF</b></span><span class="fest-label">${label}</span><img src="${img(c.img)}" alt="${esc(c.name)} — sample photo" width="400" height="300" loading="lazy" decoding="async" data-icon="${c.icon}" onerror="photoFallback(this)"></button>`; }).join("");
+  el.innerHTML = `<button class="fest-card fest-top" data-open="${top.id}"><span class="fest-label">TOP DEALS</span><span class="fest-mrp">${money(top.mrp)}</span><span class="fest-price">${money(top.price)}</span><span class="fest-name">${esc(top.name)}</span><img src="${img(PRODUCT_IMG[top.id] || "assets/categories/hero-veg.jpg")}" alt="${esc(top.name)} — sample photo" width="400" height="300" loading="lazy" decoding="async" data-icon="${top.icon}" onerror="photoFallback(this)"></button>` + cards;
+}
+function renderHome() { renderFest();
   railInto("#bestRail", [...PRODUCTS].sort((a, b) => b.rating - a.rating).slice(0, 12));
   railInto("#dealRail", [...PRODUCTS].sort((a, b) => discountPct(b) - discountPct(a)).slice(0, 12));
   railInto("#freshRail", PRODUCTS.filter(p => ["fruits-veg","dairy-bakery"].includes(p.cat)));
@@ -866,6 +879,18 @@ document.addEventListener("focusout", () => setTimeout(() => {
 
 /* search */
 const searchInput = $("#searchInput"), suggestBox = $("#suggestBox");
+const micBtn = $("#micBtn");
+if (micBtn) micBtn.addEventListener("click", () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast("Voice search is not supported on this browser — type to search"); searchInput.focus(); return; }
+  const rec = new SR(); rec.lang = "en-IN"; rec.interimResults = false;
+  micBtn.classList.add("listening"); toast("Listening… say a product name");
+  rec.onresult = e => { const q = e.results[0][0].transcript.trim();
+    searchInput.value = q; state.query = q; state.cat = "all"; showView("catalog"); };
+  rec.onerror = () => toast("Could not hear that — try typing");
+  rec.onend = () => micBtn.classList.remove("listening");
+  try { rec.start(); } catch { micBtn.classList.remove("listening"); }
+});
 searchInput.addEventListener("input", () => {
   const q = searchInput.value.trim().toLowerCase();
   if (!q) { suggestBox.hidden = true; searchInput.setAttribute("aria-expanded", "false"); return; }
@@ -1074,7 +1099,7 @@ function clearScope(scope) {
   toast("Cleared: " + (labels[scope] || scope));
 }
 function exportMyData() {
-  const data = { app: "DevapatlaOne", version: "0.7.11", exportedAt: new Date().toISOString(),
+  const data = { app: "DevapatlaOne", version: "0.7.12", exportedAt: new Date().toISOString(),
     user: state.user ? state.user.email : null, settings: { ...settings }, profile: state.profile,
     area: state.area, cart: state.cart, wishlist: state.wishlist, orders: state.orders, addresses: state.addresses };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });

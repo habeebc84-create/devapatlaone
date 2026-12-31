@@ -101,7 +101,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
       POSTGRES_URL: "postgres://u:secretpw@invalid-host.invalid/db",
       RESEND_API_KEY: "re_secretvalue", AUTH_SECRET: "topsecretvalue",
     });
-    assert.strictEqual(r.json.version, "0.7.11");
+    assert.strictEqual(r.json.version, "0.7.12");
     assert.strictEqual(r.json.databaseConfigured, true);
     assert.strictEqual(r.json.databaseEnvKey, "POSTGRES_URL");
     assert.strictEqual(r.json.databaseSchema, "devapatlaone");
@@ -246,7 +246,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
   await t("v0.7.7: phone bottom dock", () => {
     const root = path.join(__dirname, "..");
     const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
-    for (const nav of ["home", "catalog", "search", "cart", "account"])
+    for (const nav of ["home", "catalog", "orders", "cart", "account"])
       assert.ok(home.includes(`data-nav="${nav}"`), "dock " + nav);
     assert.ok(home.includes('class="bottom-nav dock"') && home.includes('id="bottomCartCount"'));
     assert.ok(!home.includes('data-nav="wishlist"') && !home.includes('data-nav="settings"'), "dock is 5 items");
@@ -254,7 +254,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     assert.ok(css.includes("@media (max-width:768px)") && css.includes("safe-area-inset-bottom"));
     assert.ok(css.includes('body[data-view="checkout"] .bottom-nav'), "dock hides on checkout");
     const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
-    assert.ok(app.includes('d.nav === "search"') && app.includes("kb-open") && app.includes("has-cart"));
+    assert.ok(app.includes("kb-open") && app.includes("has-cart"));
     // live wording: no demo/invite-only customer copy
     for (const bad of ["Demo storefront", "invite-only", "Place demo order", "no real payment"])
       assert.ok(!home.includes(bad), "customer copy still has: " + bad);
@@ -298,7 +298,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     assert.ok(app.includes("navigator.vibrate") && app.includes("haptic([12, 40, 18])"), "haptic on ADD");
     assert.ok(app.includes("d1_splash"), "once per session");
   });
-  await t("v0.7.11: legal pages, no website guide in app", () => {
+  await t("v0.7.12: legal pages, no website guide in app", () => {
     const root = path.join(__dirname, "..");
     const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
     const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
@@ -311,6 +311,18 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     assert.ok(home.includes("Cash on Delivery (COD) only"));
     assert.ok(!/Website guide|Guide PDF/.test(home), "no guide links in app");
     assert.ok(!/Website Guide/.test(app), "no guide mention in app.js");
+  });
+  await t("v0.7.12: festive home, voice search, dark dock", () => {
+    const root = path.join(__dirname, "..");
+    const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
+    const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
+    const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
+    assert.ok(home.includes("NEW YEAR") && home.includes('id="festGrid"') && home.includes("PARTY SPECIALS"));
+    assert.ok(home.includes('id="micBtn"') && app.includes("SpeechRecognition"), "voice search");
+    assert.ok(home.includes("DevapatlaOne in") && home.includes("Order Again"));
+    assert.ok(app.includes("renderFest") && app.includes("HOME - "));
+    assert.ok(css.includes(".fest-grid") && css.includes("#1d1d22"), "festive + dark dock css");
+    assert.ok(!/blinkit/i.test(home) && !/blinkit/i.test(app), "no copied branding");
   });
   console.log(`\n${passed} prod tests passed`);
 })().catch(e => { console.error(e); process.exit(1); });
