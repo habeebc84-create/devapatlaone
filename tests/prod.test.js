@@ -101,7 +101,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
       POSTGRES_URL: "postgres://u:secretpw@invalid-host.invalid/db",
       RESEND_API_KEY: "re_secretvalue", AUTH_SECRET: "topsecretvalue",
     });
-    assert.strictEqual(r.json.version, "0.7.9");
+    assert.strictEqual(r.json.version, "0.7.10");
     assert.strictEqual(r.json.databaseConfigured, true);
     assert.strictEqual(r.json.databaseEnvKey, "POSTGRES_URL");
     assert.strictEqual(r.json.databaseSchema, "devapatlaone");
@@ -286,6 +286,17 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     assert.ok(cat.json.categories.every(c => !c.img || c.img.startsWith("https://")), "category imgs are CDN URLs");
     const s = await backend.searchApi("milk", {});
     assert.ok(s.json.results.every(p => !p.img || p.img.startsWith("https://")), "search imgs are CDN URLs");
+  });
+  await t("v0.7.10: animated splash + haptic", () => {
+    const root = path.join(__dirname, "..");
+    const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
+    assert.ok(home.includes("splash-logo") && home.includes("sl-tick") && home.includes("sw-l"), "animated logo + letters");
+    const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
+    for (const k of ["logoBounce","tickDraw","leafSway","letterIn","barFill","splash-blob"])
+      assert.ok(css.includes(k), "splash css " + k);
+    const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
+    assert.ok(app.includes("navigator.vibrate") && app.includes("haptic([12, 40, 18])"), "haptic on ADD");
+    assert.ok(app.includes("d1_splash"), "once per session");
   });
   console.log(`\n${passed} prod tests passed`);
 })().catch(e => { console.error(e); process.exit(1); });

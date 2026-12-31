@@ -189,6 +189,11 @@ if (typeof module !== "undefined" && module.exports) {
 /* ---------------- Browser app ---------------- */
 if (typeof document !== "undefined") {
 const $ = s => document.querySelector(s);
+/* Haptic feedback where supported (phones); silent no-op elsewhere.
+   Only ever called from real user taps, never on page load. */
+function haptic(pattern) {
+  try { if (navigator.vibrate && !settings.reduceMotion) navigator.vibrate(pattern || 10); } catch (e) {}
+}
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const imgTag = (p, cls, eager) => PRODUCT_IMG[p.id] ? `<img class="${cls}" src="${typeof photoSrc === "function" ? photoSrc(PRODUCT_IMG[p.id]) : PRODUCT_IMG[p.id]}" alt="${esc(p.name)} — sample photo" width="480" height="360" loading="${eager ? "eager" : "lazy"}" decoding="async" data-icon="${p.icon}" onerror="photoFallback(this)">` : `<span class="${cls} img-fallback" aria-hidden="true">${p.icon}</span>`;
 /* Per-user local data: guest keys are d1_<key> (legacy), logged-in keys are
@@ -740,8 +745,8 @@ document.addEventListener("click", e => {
   const t = e.target.closest("[data-add],[data-inc],[data-dec],[data-wish],[data-open],[data-goto-cat],[data-coupon],[data-nav],[data-help],[data-remove],[data-track],[data-reorder],[data-advance],[data-loc],[data-stock-inc],[data-stock-dec],[data-stock-toggle],[data-close-modal],[data-admin-tab],[data-assign],[data-rider-toggle],[data-rider-remove],[data-rider-act],[data-customer-toggle],[data-customer-remove],[data-customer-resend]");
   if (!t) return;
   const d = t.dataset;
-  if (d.add) { flyToCart(t); setQty(d.add, (state.cart[d.add] || 0) + 1); pushRecent(d.add); save(); toast(BY_ID[d.add].name + " added to cart"); if (!$("#productModal").hidden) openProduct(d.add); }
-  else if (d.inc) { flyToCart(t); setQty(d.inc, (state.cart[d.inc] || 0) + 1); if (!$("#productModal").hidden) openProduct(d.inc); }
+  if (d.add) { haptic([12, 40, 18]); flyToCart(t); setQty(d.add, (state.cart[d.add] || 0) + 1); pushRecent(d.add); save(); toast(BY_ID[d.add].name + " added to cart"); if (!$("#productModal").hidden) openProduct(d.add); }
+  else if (d.inc) { haptic(10); flyToCart(t); setQty(d.inc, (state.cart[d.inc] || 0) + 1); if (!$("#productModal").hidden) openProduct(d.inc); }
   else if (d.dec) { setQty(d.dec, (state.cart[d.dec] || 0) - 1); if (!$("#productModal").hidden) openProduct(d.dec); }
   else if (d.wish) { const i = state.wishlist.indexOf(d.wish);
     if (i >= 0) { state.wishlist.splice(i, 1); toast("Removed from wishlist"); } else { state.wishlist.push(d.wish); toast("Saved to wishlist ♥"); }
@@ -749,7 +754,7 @@ document.addEventListener("click", e => {
   else if (d.open) openProduct(d.open);
   else if (d.gotoCat) { state.cat = d.gotoCat; state.query = ""; $("#searchInput").value = ""; closeCart(); showView("catalog"); }
   else if (d.coupon) { state.coupon = d.coupon; save(); openCart(); toast(d.coupon + " applied in cart — check the bill"); }
-  else if (d.nav) {
+  else if (d.nav) { haptic(8);
     if (d.nav === "cart") openCart();
     else if (d.nav === "catalog") { state.cat = "all"; showView("catalog"); }
     else if (d.nav === "search") { if (state.view !== "home" && state.view !== "catalog") showView("home");
@@ -1069,7 +1074,7 @@ function clearScope(scope) {
   toast("Cleared: " + (labels[scope] || scope));
 }
 function exportMyData() {
-  const data = { app: "DevapatlaOne", version: "0.7.9", exportedAt: new Date().toISOString(),
+  const data = { app: "DevapatlaOne", version: "0.7.10", exportedAt: new Date().toISOString(),
     user: state.user ? state.user.email : null, settings: { ...settings }, profile: state.profile,
     area: state.area, cart: state.cart, wishlist: state.wishlist, orders: state.orders, addresses: state.addresses };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -1476,6 +1481,6 @@ if (typeof navigator !== "undefined" && "serviceWorker" in navigator && (locatio
   document.body.classList.add("enter");
   var done = false;
   var hide = function () { if (done) return; done = true; splash.classList.add("hide"); setTimeout(function () { splash.remove(); }, 420); };
-  splash.addEventListener("click", hide);
-  setTimeout(hide, 1200);
+  splash.addEventListener("click", function () { try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {} hide(); });
+  setTimeout(hide, 1450);
 })();
