@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DevapatlaOne — Groceries &amp; Daily Essentials, Delivered Fast</title>
-<meta name="description" content="DevapatlaOne is a demo quick-commerce store for Devapatla: fresh vegetables, dairy, snacks, drinks and household essentials with fast local delivery, live cart, coupons and order tracking.">
+<meta name="description" content="DevapatlaOne — groceries delivered fast in Devapatla: fresh vegetables, dairy, snacks, drinks and household essentials. Cash on Delivery, live cart, coupons and order tracking.">
 <meta name="theme-color" content="#0b3d1e">
 <link rel="canonical" href="https://devapatlaone.vercel.app/">
 <meta property="og:url" content="https://devapatlaone.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="DevapatlaOne — Groceries delivered fast in Devapatla">
-<meta property="og:description" content="Fresh groceries, dairy, snacks and daily essentials. Demo storefront with cart, coupons, checkout and order tracking.">
+<meta property="og:description" content="Fresh groceries, dairy, snacks and daily essentials delivered in Devapatla. Cash on Delivery — cart, coupons, checkout and order tracking.">
 <meta property="og:image" content="https://devapatlaone.vercel.app/assets/og-image.png">
 <meta name="twitter:image" content="https://devapatlaone.vercel.app/assets/og-image.png">
 <meta name="twitter:card" content="summary">
@@ -39,13 +39,13 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
 <link rel="stylesheet" href="styles.css">
 <script src="photo-fallback.js"></script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Store","name":"DevapatlaOne","description":"Demo quick-commerce grocery storefront for Devapatla.","areaServed":"Devapatla"}
+{"@context":"https://schema.org","@type":"Store","name":"DevapatlaOne","description":"Quick-commerce grocery store for Devapatla. Cash on Delivery.","areaServed":"Devapatla"}
 </script>
 </head>
 <body>
 <div id="splash" role="presentation" aria-hidden="true"><div class="splash-in"><img src="assets/logo-mark.svg" alt="" width="84" height="84"><p class="splash-word">devapatla<span>one</span></p><p class="splash-tag">Groceries, delivered fast</p></div></div>
 <a class="skip" href="#main">Skip to products</a>
-<div class="demo-strip">Demo storefront — no real payment or delivery yet. Prices and orders stay in your browser.</div>
+<div class="live-strip">Cash on Delivery · Fast delivery in Devapatla areas</div>
 
 <header class="header">
   <div class="header-in">
@@ -183,7 +183,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
   <section id="view-orders" class="view" hidden>
     <div class="sec-head"><h2 data-i18n="yourOrders">Your orders</h2></div>
     <div id="ordersList"></div>
-    <div class="empty" id="ordersEmpty" hidden><p aria-hidden="true">▤</p><h3>No orders yet</h3><p>Your demo orders will appear here with tracking and reorder.</p><button class="btn green" data-goto-cat="all">Order something</button></div>
+    <div class="empty" id="ordersEmpty" hidden><p aria-hidden="true">▤</p><h3>No orders yet</h3><p>Your orders will appear here with tracking and reorder.</p><button class="btn green" data-goto-cat="all">Order something</button></div>
   </section>
 
   <!-- TRACKING -->
@@ -194,7 +194,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
 
   <!-- CHECKOUT -->
   <section id="view-checkout" class="view" hidden>
-    <div class="sec-head"><h2 data-i18n="checkout">Checkout</h2><span class="pill">Demo — no real payment</span></div>
+    <div class="sec-head"><h2 data-i18n="checkout">Checkout</h2><span class="pill">Cash on Delivery</span></div>
     <div id="checkoutLoginBox" class="login-banner" hidden>
       <p><strong>Login to place your order</strong><br><span class="muted">We email you a 6-digit code — no password needed. Browsing and cart stay open to guests.</span></p>
       <button class="btn green" id="checkoutLoginBtn" type="button">Login with email OTP</button>
@@ -223,8 +223,8 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
       </div>
       <aside class="bill-card" aria-label="Bill summary">
         <h3>Bill details</h3><div id="checkoutBill"></div>
-        <button class="btn green big" id="placeOrderBtn">Place demo order →</button>
-        <p class="muted small" id="checkoutInstructions" hidden></p><p class="muted small">Placing an order only creates a local demo order with simulated tracking. Nothing is charged or delivered.</p>
+        <button class="btn green big" id="placeOrderBtn">Place order →</button>
+        <p class="muted small" id="checkoutInstructions" hidden></p><p class="muted small">Pay in cash when your order arrives. We deliver in Devapatla areas — keep your phone reachable.</p>
       </aside>
     </div>
   </section>
@@ -243,10 +243,10 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
       </form>
       <div class="card-box" id="helpBox">
         <h3>Help</h3>
-        <details><summary>How fast is delivery?</summary><p>In this demo, the ETA depends on the area you pick in the location menu. A real store would confirm live ETAs from its dark store.</p></details>
-        <details><summary>Is payment real?</summary><p>No. Checkout is a labelled demo — no money moves and no order is delivered.</p></details>
-        <details><summary>Where is my data stored?</summary><p>Cart, wishlist, addresses and demo orders live only in your browser's local storage. Clear them any time below.</p></details>
-        <details><summary>Refunds &amp; returns</summary><p>A real launch would publish a returns policy here. In the demo, remove items before placing the order.</p></details>
+        <details><summary>How fast is delivery?</summary><p>ETA depends on the area you pick in the location menu — most Devapatla areas are served in about 12–25 minutes.</p></details>
+        <details><summary>How do I pay?</summary><p>Cash on Delivery — pay in cash when your order arrives. UPI and card payments are coming later.</p></details>
+        <details><summary>Where is my data stored?</summary><p>Cart, wishlist and addresses are saved on this device for faster checkout. Clear them any time below.</p></details>
+        <details><summary>Refunds &amp; returns</summary><p>Check your items at delivery. For damaged or wrong items, contact the store on the same day for a replacement or refund.</p></details>
         <button class="btn outline danger" id="clearDataBtn">Clear all my local data</button>
       </div>
     </div>
@@ -255,7 +255,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
 
   <!-- SETTINGS -->
   <section id="view-settings" class="view" hidden>
-    <div class="sec-head"><h2 data-i18n="settings">Settings</h2><span class="pill">v0.7.6 · saved on this device</span></div>
+    <div class="sec-head"><h2 data-i18n="settings">Settings</h2><span class="pill">v0.7.7 · saved on this device</span></div>
     <div class="settings-grid">
       <div class="card-box">
         <h3 data-i18n="appearance">Appearance</h3>
@@ -283,8 +283,8 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
 
       <div class="card-box">
         <h3 data-i18n="notifications">Notifications</h3>
-        <p class="muted small" data-i18n="notifHint">Local preference only in this demo — no real push notifications are sent.</p>
-        <label class="set-row check-row"><span><strong data-i18n="orderUpdates">Order updates</strong><small data-i18n="orderUpdatesHint">Show a message when your demo order status changes.</small></span>
+        <p class="muted small" data-i18n="notifHint">Notification preferences are saved on this device.</p>
+        <label class="set-row check-row"><span><strong data-i18n="orderUpdates">Order updates</strong><small data-i18n="orderUpdatesHint">Show a message when your order status changes.</small></span>
           <input type="checkbox" id="notifOrderToggle" class="switch"></label>
         <label class="set-row check-row"><span><strong data-i18n="offers">Offers &amp; coupons</strong><small data-i18n="offersHint">Show offer reminders on this device.</small></span>
           <input type="checkbox" id="notifOffersToggle" class="switch"></label>
@@ -318,7 +318,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
         <h3 data-i18n="about">About</h3>
         <p><img src="assets/logo.svg" alt="DevapatlaOne logo" width="220" height="47" class="about-logo about-logo-light">
            <img src="assets/logo-light.svg" alt="" width="220" height="47" class="about-logo about-logo-dark" aria-hidden="true"></p>
-        <p class="muted small">DevapatlaOne v7 (0.7.6) — original demo storefront for Devapatla. No real payment or delivery yet; prices, orders and settings stay in your browser.</p>
+        <p class="muted small">DevapatlaOne v0.7.7 — groceries delivered fast in Devapatla. Cash on Delivery; UPI/card coming later.</p>
         <div class="btn-stack">
           <a class="btn outline" href="docs/DevapatlaOne-Website-Guide.html">Website guide</a> <a class="btn outline" href="docs/DevapatlaOne-Website-Guide.pdf">Guide PDF</a>
           <a class="btn outline" href="docs/IMAGE-CREDITS.md">Photo credits</a>
@@ -343,14 +343,14 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
       <div class="admin-tabs" role="tablist" aria-label="Admin sections">
         <button role="tab" data-admin-tab="overview" aria-selected="true">Overview &amp; orders</button>
         <button role="tab" data-admin-tab="riders" aria-selected="false">🛵 Riders &amp; access</button>
-        <button role="tab" data-admin-tab="customers" aria-selected="false">✉️ Customers &amp; invites</button>
+        <button role="tab" data-admin-tab="customers" aria-selected="false">✉️ Customers</button>
         <button role="tab" data-admin-tab="inventory" aria-selected="false">Inventory</button>
         <button role="tab" data-admin-tab="system" aria-selected="false">System</button>
       </div>
       <div data-admin-pane="overview">
         <div class="stat-grid" id="adminStats"></div>
-        <h3>Orders (this browser — demo data)</h3>
-        <p class="muted small">Assign an active rider to an order; the rider sees it in their dashboard on this device. Orders/payment/delivery are still demo/local.</p>
+        <h3>Orders</h3>
+        <p class="muted small">Assign an active rider to an order; the rider sees it in their dashboard. Riders are added only by admin.</p>
         <div id="adminOrders" class="table-wrap"></div>
       </div>
       <div data-admin-pane="riders" hidden>
@@ -373,7 +373,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
             <div data-admin-pane="customers" hidden>
         <div class="card-box">
           <h3>Invite a customer</h3>
-          <p class="muted small">DevapatlaOne is <strong>invite-only</strong>: only invited customer emails can log in (OTP or Google). Invite by email — we email them the login link when mail is configured.</p>
+          <p class="muted small">Customer login is <strong>open</strong> — anyone can sign up with Google or email OTP. Inviting by email is optional; use it to send a customer the login link, or deactivate a customer to block them.</p>
           <form id="inviteCustomerForm" class="form-grid" novalidate>
             <label>Customer email<input name="email" type="email" required placeholder="customer@gmail.com" autocomplete="off"></label>
             <label>Customer name (optional)<input name="name" placeholder="Customer name" autocomplete="off"></label>
@@ -386,7 +386,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
         <div id="customerAccessList" class="table-wrap"></div>
       </div>
       <div data-admin-pane="inventory" hidden>
-        <div class="sec-head wrap"><h3>Inventory (demo)</h3>
+        <div class="sec-head wrap"><h3>Inventory</h3>
           <label>Search inventory <input id="adminSearch" type="search" placeholder="Product name…"></label></div>
         <p class="muted">Stock changes here reflect immediately in the storefront. Reset restores the original catalogue stock.</p>
         <button class="btn outline" id="resetStockBtn">Reset stock</button>
@@ -394,7 +394,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
       </div>
       <div data-admin-pane="system" hidden>
         <h3>Backend system status</h3>
-        <p class="muted small">Which backend components are configured vs running on honest local/demo fallbacks. No secret values are shown.</p>
+        <p class="muted small">Which backend components are configured vs running on local fallbacks. No secret values are shown.</p>
         <div id="systemStatus" class="table-wrap"><p style="padding:16px" class="muted">Loading…</p></div>
       </div>
     </div>
@@ -413,7 +413,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
     </div>
     <div id="riderPanel" hidden>
       <div class="card-box" id="riderProfile"></div>
-      <h3>Assigned deliveries (demo orders on this device)</h3>
+      <h3>Assigned deliveries</h3>
       <div id="riderOrders"></div>
       <div class="empty" id="riderOrdersEmpty" hidden><p aria-hidden="true">🛵</p><h3>No deliveries assigned yet</h3>
         <p>When the admin assigns you an order (Admin → Overview &amp; orders), it appears here to accept and deliver.</p></div>
@@ -425,25 +425,24 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
   <div class="footer-in">
     <div><p class="logo foot-logo"><img class="logo-mark" src="assets/logo-mark.svg" alt="" width="40" height="40"><span class="logo-word">devapatla<span>one</span></span></p>
       <p>Fresh groceries and daily essentials for Devapatla, packed close to home.</p>
-      <p class="small">Demo storefront built for preview. No real payment, delivery or affiliation with any other quick-commerce brand.</p></div>
+      <p class="small">Groceries delivered fast in Devapatla — Cash on Delivery. No affiliation with any other quick-commerce brand.</p></div>
     <nav aria-label="Footer categories"><h3>Categories</h3><div id="footCats"></div></nav>
     <nav aria-label="Footer help"><h3>Help</h3>
-      <button data-help>Delivery &amp; ETA</button><button data-help>Payments (demo)</button>
+      <button data-help>Delivery &amp; ETA</button><button data-help>Payments — Cash on Delivery</button>
       <button data-help>Refunds &amp; returns</button><button id="footOrdersBtn">Track my order</button></nav>
     <nav aria-label="Footer company"><h3>Company</h3>
       <button id="footAboutBtn">About DevapatlaOne</button>
       <button id="footAccountBtn">My account</button><button id="footSettingsBtn">⚙ Settings</button><a class="foot-link" href="docs/DevapatlaOne-Website-Guide.html">Website guide</a><a class="foot-link" href="docs/DevapatlaOne-Website-Guide.pdf">Guide PDF</a><a class="foot-link" href="docs/IMAGE-CREDITS.md">Photo credits</a></nav>
   </div>
-  <p class="copy">© 2026 DevapatlaOne v0.7.6 (demo). Product photos are sample photos from Pexels — see <a href="docs/IMAGE-CREDITS.md">photo credits</a>. Made for local preview.</p>
+  <p class="copy">© 2026 DevapatlaOne v0.7.7. Product photos are sample photos from Pexels — see <a href="docs/IMAGE-CREDITS.md">photo credits</a>. Cash on Delivery in Devapatla areas.</p>
 </footer>
 
-<nav class="bottom-nav" aria-label="Mobile">
-  <button data-nav="home" class="active">⌂<span data-i18n="home">Home</span></button>
-  <button data-nav="catalog">▦<span data-i18n="shop">Shop</span></button>
-  <button data-nav="wishlist">♥<span data-i18n="wishlist">Wishlist</span></button>
-  <button data-nav="orders">▤<span data-i18n="orders">Orders</span></button>
-  <button data-nav="settings">⚙<span data-i18n="settings">Settings</span></button>
-  <button data-nav="cart">🛒<span data-i18n="cart">Cart</span><em id="bottomCartCount" hidden>0</em></button>
+<nav class="bottom-nav dock" aria-label="Phone">
+  <button data-nav="home" class="active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5 12 4l8 7.5M6.5 9.5V20h11V9.5M10 20v-5h4v5"/></svg><span data-i18n="home">Home</span></button>
+  <button data-nav="catalog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span data-i18n="categories">Categories</span></button>
+  <button data-nav="search"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.5 15.5 21 21"/></svg><span data-i18n="search">Search</span></button>
+  <button data-nav="cart"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h2.2l2.3 11.2a1.8 1.8 0 0 0 1.8 1.4h7.9a1.8 1.8 0 0 0 1.8-1.4L20.5 8H6M9.5 20.2h.01M17.5 20.2h.01"/></svg><span data-i18n="cart">Cart</span><em id="bottomCartCount" hidden>0</em></button>
+  <button data-nav="account"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 11a3.8 3.8 0 1 0 0-7.6 3.8 3.8 0 0 0 0 7.6ZM5 20.5c.8-3.4 3.6-5 7-5s6.2 1.6 7 5"/></svg><span data-i18n="account">Account</span></button>
 </nav>
 
 <button id="cartBar" class="cart-bar" hidden aria-haspopup="dialog"><span id="cartBarText">View cart</span><span aria-hidden="true">→</span></button>
@@ -461,7 +460,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
   <p class="muted small" id="couponMsg" role="status"></p>
   <div class="bill-card flat"><h3>Bill details</h3><div id="cartBill"></div></div>
   <button class="btn green big" id="checkoutBtn">Proceed to checkout →</button>
-  <p class="muted small">Demo checkout — no real payment or delivery.</p>
+  <p class="muted small">Cash on Delivery — pay when your order arrives.</p>
 </aside>
 
 <!-- PRODUCT MODAL -->
@@ -471,7 +470,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
 <!-- LOCATION MODAL -->
 <div class="modal" id="locModal" role="dialog" aria-modal="true" aria-labelledby="locTitle" hidden>
   <div class="modal-card"><button class="icon-btn modal-x" data-close-modal aria-label="Close location picker">✕</button>
-    <h2 id="locTitle">Choose delivery area</h2><p class="muted">Demo areas around Devapatla — ETA updates in the header.</p>
+    <h2 id="locTitle">Choose delivery area</h2><p class="muted">Delivery areas around Devapatla — ETA updates in the header.</p>
     <div id="locList"></div></div>
 </div>
 <!-- LOGIN MODAL (email OTP) -->
@@ -479,13 +478,13 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
   <div class="modal-card login-modal-card"><button class="icon-btn modal-x" data-close-modal aria-label="Close login">✕</button>
     <p class="logo login-logo"><img class="logo-mark" src="assets/logo-mark.svg" alt="" width="40" height="40"><span class="logo-word">devapatla<span>one</span></span></p>
     <h2 id="loginTitle">Login</h2>
-    <p class="muted">Customers are invite-only. If you received an invite email, log in with <strong>Google</strong> or email OTP using that email address.</p>
+    <p class="muted">Login or sign up with <strong>Google</strong> or email OTP — no invite needed.</p>
     <div class="google-btn-wrap" data-google-btn></div>
     <div data-demo-google></div>
     <p class="form-error" data-google-error role="alert"></p>
     <p class="login-divider" aria-hidden="true"><span>or email OTP (customers)</span></p>
     <p class="muted small">No password. We email you a 6-digit code that expires in 5 minutes.</p>
-    <p class="demo-note" id="loginDemoNote" hidden>Demo mode: email sending is not configured on this preview, so your code is shown here on screen. Real email needs SMTP settings on the server.</p>
+    <p class="demo-note" id="loginDemoNote" hidden>Email sending is not configured here, so your code is shown on screen.</p>
     <form id="loginEmailForm" novalidate>
       <label class="login-label">Email address
         <input id="loginEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required></label>
@@ -495,7 +494,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
     <form id="loginOtpForm" novalidate hidden>
       <p>Code sent to <strong id="loginOtpEmail"></strong>
         <button class="link-btn" id="changeEmailBtn" type="button">Change email</button></p>
-      <p class="demo-otp" id="demoOtpBox" hidden>Demo OTP: <strong id="demoOtpValue"></strong></p>
+      <p class="demo-otp" id="demoOtpBox" hidden>Your code: <strong id="demoOtpValue"></strong></p>
       <div class="otp-boxes" id="otpBoxes" role="group" aria-label="6 digit one time code">
         <input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit 1">
         <input inputmode="numeric" maxlength="1" aria-label="Digit 2">
@@ -519,7 +518,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-<noscript><p style="padding:16px">DevapatlaOne needs JavaScript for the catalogue, cart and checkout demo. Please enable JavaScript to shop.</p></noscript>
+<noscript><p style="padding:16px">DevapatlaOne needs JavaScript for the catalogue, cart and checkout. Please enable JavaScript to shop.</p></noscript>
 <script src="app.js" defer></script>
 </body>
 </html>

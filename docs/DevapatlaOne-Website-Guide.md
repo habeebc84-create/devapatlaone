@@ -105,3 +105,9 @@ Prices are always recomputed from the catalogue (never trusted from stored cart 
 ## v0.7.6 — UI fixes, COD only, installable app, entry animation
 
 Tablet/mobile overflow and catalog-grid fixes, bigger tap targets. Payment is **Cash on delivery (COD) only** for now; UPI/card come later and are not selectable. The site is an installable PWA (manifest, icons, service worker; API always network). Opening shows a short own-logo splash (~1.2s, tap to skip, once per session, off with reduced motion) with staggered entrance.
+
+## v0.7.7 — Phone bottom dock
+
+On phones the site now has a floating bottom dock like a phone app: Home, Categories, Search, Cart (with item-count badge) and Account. It highlights where you are, respects the phone safe area, and hides during checkout, in the cart drawer/modals and while the keyboard is open. The green View-cart bar sits above the dock. Desktop is unchanged.
+
+Customer login is open — anyone can sign up with Google or email OTP, no invite needed. Delivery riders can sign in only after admin adds their Google email. Payment is Cash on Delivery.

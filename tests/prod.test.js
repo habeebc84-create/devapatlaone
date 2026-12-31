@@ -101,7 +101,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
       POSTGRES_URL: "postgres://u:secretpw@invalid-host.invalid/db",
       RESEND_API_KEY: "re_secretvalue", AUTH_SECRET: "topsecretvalue",
     });
-    assert.strictEqual(r.json.version, "0.7.6");
+    assert.strictEqual(r.json.version, "0.7.7");
     assert.strictEqual(r.json.databaseConfigured, true);
     assert.strictEqual(r.json.databaseEnvKey, "POSTGRES_URL");
     assert.strictEqual(r.json.databaseSchema, "devapatlaone");
@@ -118,7 +118,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     assert.strictEqual(bare.json.authSecretConfigured, false);
   });
 
-  await t("invite-only: admin invite CRUD authz + mail payload (mock sender)", async () => {
+  await t("open customer login + admin customer list/invite CRUD authz (mock sender)", async () => {
     const sent = [];
     const svc = auth.createAuthService({
       env: { NODE_ENV: "production", AUTH_SECRET: "s".repeat(32),
@@ -129,7 +129,8 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
         iss: "https://accounts.google.com", aud: "cid", exp: Date.now() / 1000 + 600 }),
       googleClientId: "cid",
     });
-    assert.strictEqual(svc.inviteOnly, true);
+    assert.strictEqual(svc.inviteOnly, false);
+    assert.strictEqual(svc.config().json.customerLogin, "open");
     const req = email => ({ headers: { cookie: "d1_session=" +
       auth.signSession("s".repeat(32), email, Date.now(),
         { role: "customer", provider: "google" }) } });
@@ -137,11 +138,18 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     assert.strictEqual((await svc.adminListCustomers({ headers: {} })).status, 401);
     assert.ok([401, 403].includes((await svc.adminInviteCustomer(req("c@example.com"),
       { email: "x@example.com" })).status));
-    // non-invited OTP + Google blocked with clear message
-    const blocked = await svc.requestOtp("stranger@example.com", "9.9.9.9");
-    assert.strictEqual(blocked.status, 403);
-    assert.ok(blocked.json.error.includes("not invited"));
-    assert.strictEqual((await svc.googleLogin("stranger@example.com", "9.9.9.9")).status, 403);
+    // NOT invited: customer login is open (OTP + Google both work)
+    assert.strictEqual((await svc.requestOtp("stranger@example.com", "9.9.9.9")).status, 200);
+    const strangerOtp = await svc.verifyOtp("stranger@example.com", "135790");
+    assert.strictEqual(strangerOtp.status, 200);
+    assert.strictEqual(strangerOtp.json.user.role, "customer");
+    const strangerGoogle = await svc.googleLogin("stranger2@example.com", "9.9.9.9");
+    assert.strictEqual(strangerGoogle.status, 200);
+    assert.strictEqual(strangerGoogle.json.user.role, "customer");
+    // rider NOT granted by admin -> plain customer, no rider/admin access
+    const strangerReq = { headers: { cookie: strangerGoogle.headers["Set-Cookie"].split(";")[0] } };
+    assert.ok([401, 403].includes((await svc.adminListRiders(strangerReq)).status));
+    assert.ok([401, 403].includes((await svc.adminListCustomers(strangerReq)).status));
     // admin invites -> mail sent with login link
     const adminReq = req("ch4225519@gmail.com");
     const inv = await svc.adminInviteCustomer(adminReq,
@@ -173,7 +181,8 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
       { email: "customer@example.com" })).json.mailSent, true);
     assert.strictEqual((await svc.adminRemoveCustomer(adminReq,
       { email: "customer@example.com" })).status, 200);
-    assert.strictEqual((await svc.requestOtp("customer@example.com", "9.9.9.6")).status, 403);
+    // removed from list = back to normal open customer login
+    assert.strictEqual((await svc.requestOtp("customer@example.com", "9.9.9.6")).status, 200);
     // admin email OTP allowed as customer, never admin
     assert.strictEqual((await svc.requestOtp("ch4225519@gmail.com", "9.9.9.5")).status, 200);
     const adminOtp = await svc.verifyOtp("ch4225519@gmail.com", "135790");
@@ -192,7 +201,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     assert.strictEqual(inv.status, 200);
     assert.strictEqual(inv.json.mailSent, false);
     assert.ok(inv.json.note.includes("NOT sent"));
-    assert.strictEqual(svc.inviteOnly, false); // local demo stays open
+    assert.strictEqual(svc.inviteOnly, false); // customer login open everywhere
   });
   await t("api function count stays 1", () => {
     const files = fs.readdirSync(path.join(__dirname, "..", "api"));
@@ -233,6 +242,23 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     assert.ok(app.includes("serviceWorker") && app.includes("d1_splash"));
     const backend = fs.readFileSync(path.join(root, "lib/backend.js"), "utf8");
     assert.ok(backend.includes('["Cash on delivery"]'), "server COD only");
+  });
+  await t("v0.7.7: phone bottom dock", () => {
+    const root = path.join(__dirname, "..");
+    const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
+    for (const nav of ["home", "catalog", "search", "cart", "account"])
+      assert.ok(home.includes(`data-nav="${nav}"`), "dock " + nav);
+    assert.ok(home.includes('class="bottom-nav dock"') && home.includes('id="bottomCartCount"'));
+    assert.ok(!home.includes('data-nav="wishlist"') && !home.includes('data-nav="settings"'), "dock is 5 items");
+    const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
+    assert.ok(css.includes("@media (max-width:768px)") && css.includes("safe-area-inset-bottom"));
+    assert.ok(css.includes('body[data-view="checkout"] .bottom-nav'), "dock hides on checkout");
+    const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
+    assert.ok(app.includes('d.nav === "search"') && app.includes("kb-open") && app.includes("has-cart"));
+    // live wording: no demo/invite-only customer copy
+    for (const bad of ["Demo storefront", "invite-only", "Place demo order", "no real payment"])
+      assert.ok(!home.includes(bad), "customer copy still has: " + bad);
+    assert.ok(home.includes("Cash on Delivery") && home.includes("no invite needed"));
   });
   console.log(`\n${passed} prod tests passed`);
 })().catch(e => { console.error(e); process.exit(1); });

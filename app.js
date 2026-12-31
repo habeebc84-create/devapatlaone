@@ -141,7 +141,7 @@ function normalizeSettings(input, opts) {
   };
 }
 const I18N = {
-  en: { wishlist:"Wishlist",orders:"Orders",settings:"Settings",home:"Home",shop:"Shop",cart:"Cart",myCart:"My Cart",login:"Login",
+  en: { wishlist:"Wishlist",orders:"Orders",settings:"Settings",home:"Home",categories:"Categories",search:"Search",shop:"Shop",cart:"Cart",myCart:"My Cart",login:"Login",
     searchPh:'Search "milk", "banana", "rice"…',deliveryIn:"Delivery in {eta} mins",shopByCategory:"Shop by category",
     bestsellers:"Bestsellers near you",bigDiscounts:"Today's big discounts",freshRail:"Fresh fruits, veg & dairy",snackRail:"Snacks & cold drinks",
     howWorks:"How DevapatlaOne works",yourWishlist:"Your wishlist",yourOrders:"Your orders",checkout:"Checkout",accountHelp:"Account & help",
@@ -149,14 +149,14 @@ const I18N = {
     densityHint:"Compact fits more products on screen.",reduceMotion:"Reduce motion",reduceMotionHint:"Turns off animations and smooth scrolling.",
     language:"Language",languageHint:"Main labels change; product names stay in English.",account:"Account",yourName:"Your name",phone:"Phone",
     saveProfile:"Save profile",deliveryAddress:"Delivery address",notifications:"Notifications",
-    notifHint:"Local preference only in this demo — no real push notifications are sent.",orderUpdates:"Order updates",
-    orderUpdatesHint:"Show a message when your demo order status changes.",offers:"Offers & coupons",offersHint:"Show offer reminders on this device.",
+    notifHint:"Notification preferences are saved on this device.",orderUpdates:"Order updates",
+    orderUpdatesHint:"Show a message when your order status changes.",offers:"Offers & coupons",offersHint:"Show offer reminders on this device.",
     deliveryPrefs:"Delivery preferences",preferredArea:"Preferred delivery area",preferredAreaHint:"Also updates the header ETA.",
     deliveryInstructions:"Delivery instructions",vegDefault:"Veg-only by default",vegDefaultHint:"Catalogue opens with the veg-only filter on.",
     privacyData:"Privacy & data",privacyHint:"Everything below is stored only in this browser.",exportData:"Export my data (JSON)",
     clearCart:"Clear cart",clearWishlist:"Clear wishlist",clearOrders:"Clear orders",resetSettings:"Reset settings",
     clearAll:"Clear all my local data",about:"About",help:"Help" },
-  te: { wishlist:"విష్‌లిస్ట్",orders:"ఆర్డర్లు",settings:"సెట్టింగ్‌లు",home:"హోమ్",shop:"షాప్",cart:"కార్ట్",myCart:"నా కార్ట్",login:"లాగిన్",
+  te: { wishlist:"విష్‌లిస్ట్",orders:"ఆర్డర్లు",settings:"సెట్టింగ్‌లు",home:"హోమ్",categories:"కేటగిరీలు",search:"వెతకండి",shop:"షాప్",cart:"కార్ట్",myCart:"నా కార్ట్",login:"లాగిన్",
     searchPh:'"పాలు", "అరటి", "బియ్యం" వెతకండి…',deliveryIn:"{eta} నిమిషాల్లో డెలివరీ",shopByCategory:"కేటగిరీ ద్వారా కొనండి",
     bestsellers:"మీ దగ్గర బెస్ట్‌సెల్లర్లు",bigDiscounts:"ఈరోజు పెద్ద డిస్కౌంట్లు",freshRail:"తాజా పండ్లు, కూరగాయలు & పాలు",snackRail:"స్నాక్స్ & కోల్డ్ డ్రింక్స్",
     howWorks:"DevapatlaOne ఎలా పనిచేస్తుంది",yourWishlist:"మీ విష్‌లిస్ట్",yourOrders:"మీ ఆర్డర్లు",checkout:"చెకౌట్",accountHelp:"ఖాతా & సహాయం",
@@ -171,7 +171,7 @@ const I18N = {
     privacyData:"గోప్యత & డేటా",privacyHint:"కిందవన్నీ ఈ బ్రౌజర్‌లో మాత్రమే నిల్వ ఉంటాయి.",exportData:"నా డేటా ఎగుమతి (JSON)",
     clearCart:"కార్ట్ ఖాళీ చేయండి",clearWishlist:"విష్‌లిస్ట్ ఖాళీ చేయండి",clearOrders:"ఆర్డర్లు ఖాళీ చేయండి",resetSettings:"సెట్టింగ్‌లు రీసెట్",
     clearAll:"నా స్థానిక డేటా అంతా ఖాళీ చేయండి",about:"గురించి",help:"సహాయం" },
-  hi: { wishlist:"विशलिस्ट",orders:"ऑर्डर",settings:"सेटिंग्स",home:"होम",shop:"दुकान",cart:"कार्ट",myCart:"मेरा कार्ट",login:"लॉगिन",
+  hi: { wishlist:"विशलिस्ट",orders:"ऑर्डर",settings:"सेटिंग्स",home:"होम",categories:"श्रेणियाँ",search:"खोजें",shop:"दुकान",cart:"कार्ट",myCart:"मेरा कार्ट",login:"लॉगिन",
     searchPh:'"दूध", "केला", "चावल" खोजें…',deliveryIn:"{eta} मिनट में डिलीवरी",shopByCategory:"श्रेणी से खरीदें",
     bestsellers:"आपके पास बेस्टसेलर",bigDiscounts:"आज की बड़ी छूट",freshRail:"ताज़े फल, सब्ज़ी और डेयरी",snackRail:"स्नैक्स और कोल्ड ड्रिंक्स",
     howWorks:"DevapatlaOne कैसे काम करता है",yourWishlist:"आपकी विशलिस्ट",yourOrders:"आपके ऑर्डर",checkout:"चेकआउट",accountHelp:"खाता और मदद",
@@ -327,8 +327,14 @@ function renderChrome() {
   const clb = $("#checkoutLoginBox"); if (clb) clb.hidden = Boolean(state.user);
   $("#etaText").textContent = t("deliveryIn").replace("{eta}", state.area.eta);
   $("#locText").textContent = state.area.name + " ▾";
-  document.querySelectorAll(".bottom-nav button").forEach(btn =>
-    btn.classList.toggle("active", btn.dataset.nav === state.view || (btn.dataset.nav === "catalog" && state.view === "catalog")));
+  document.body.classList.toggle("has-cart", Boolean(b.itemCount));
+  const dockActive = { home:"home", catalog:"catalog", account:"account", orders:"account", tracking:"account",
+    wishlist:"account", settings:"account" }[state.view] || "";
+  document.querySelectorAll(".bottom-nav button").forEach(btn => {
+    const on = btn.dataset.nav === dockActive;
+    btn.classList.toggle("active", on);
+    if (on) btn.setAttribute("aria-current", "page"); else btn.removeAttribute("aria-current");
+  });
 }
 function renderCats() {
   const all = [{ id: "all", name: "All", icon: "▦" }, ...CATEGORIES];
@@ -364,7 +370,7 @@ function filteredProducts() {
 function renderCatalog() {
   const list = filteredProducts();
   $("#catalogTitle").textContent = state.query ? `Results for "${state.query}"` : (state.cat === "all" ? "All products" : CAT_NAME[state.cat]);
-  $("#catalogCount").textContent = list.length + " product" + (list.length === 1 ? "" : "s") + " · prices include demo discounts";
+  $("#catalogCount").textContent = list.length + " product" + (list.length === 1 ? "" : "s") + " · prices include discounts";
   $("#productGrid").innerHTML = list.map(productCard).join("");
   $("#catalogEmpty").hidden = list.length > 0;
 }
@@ -415,11 +421,11 @@ function openCart() { renderCart(); $("#overlay").hidden = false; $("#cartDrawer
 function closeCart() { $("#overlay").hidden = true; $("#cartDrawer").hidden = true; }
 /* ----- orders / tracking ----- */
 const STAGES = [
-  { key: "confirmed", label: "Order confirmed", note: "We received your demo order.", icon: "✓" },
+  { key: "confirmed", label: "Order confirmed", note: "We received your order.", icon: "✓" },
   { key: "packing", label: "Packing at the store", note: "Fresh items are being checked and packed.", icon: "🧺" },
   { key: "rider", label: "Out for delivery soon", note: "Your order is being prepared for delivery.", icon: "🛵" },
   { key: "out", label: "Out for delivery", note: "Your order is on the way to your door.", icon: "📍" },
-  { key: "delivered", label: "Delivered", note: "Enjoy! (Demo — nothing was really delivered.)", icon: "🏠" },
+  { key: "delivered", label: "Delivered", note: "Enjoy your groceries!", icon: "🏠" },
 ];
 function stageOf(order) {
   if (order.forceStage != null) return Math.min(order.forceStage, STAGES.length - 1);
@@ -432,7 +438,7 @@ function renderOrders() {
   $("#ordersList").innerHTML = state.orders.map(o => {
     const st = STAGES[stageOf(o)];
     return `<article class="order-card"><div class="top">
-      <div><strong>Order ${esc(o.id)}</strong><br><span class="muted small">${new Date(o.createdAt).toLocaleString("en-IN")} · ${esc(o.area)} · ${esc(o.payment)} (demo)</span></div>
+      <div><strong>Order ${esc(o.id)}</strong><br><span class="muted small">${new Date(o.createdAt).toLocaleString("en-IN")} · ${esc(o.area)} · ${esc(o.payment)}</span></div>
       <span class="status-pill">${st.icon} ${st.label}</span></div>
       <p>${o.items.map(i => esc(i.name) + " × " + i.qty).join(", ")}</p>
       <p><strong>${money(o.total)}</strong> <span class="muted">· saved ${money(o.savings)}</span></p>
@@ -443,12 +449,12 @@ function renderOrders() {
 function renderTracking() {
   syncOrdersFromRegistry();
   const o = state.orders.find(x => x.id === state.trackId) || state.orders[0];
-  if (!o) { $("#trackBody").innerHTML = `<div class="empty"><h3>No order to track</h3><p>Place a demo order first.</p></div>`; return; }
+  if (!o) { $("#trackBody").innerHTML = `<div class="empty"><h3>No order to track</h3><p>Place an order first.</p></div>`; return; }
   const stage = stageOf(o);
   $("#trackTitle").textContent = "Tracking " + o.id;
   $("#trackBody").innerHTML = `<article class="order-card">
     <div class="top"><div><strong>${stage >= 4 ? "Delivered" : "Arriving in about " + Math.max(1, o.eta - stage * 3) + " mins"}</strong>
-    <br><span class="muted small">To: ${esc(o.address.name)}, ${esc(o.address.address)} · ${esc(o.area)} · ${esc(o.payment)} (demo)</span></div>
+    <br><span class="muted small">To: ${esc(o.address.name)}, ${esc(o.address.address)} · ${esc(o.area)} · ${esc(o.payment)}</span></div>
     <span class="status-pill">${STAGES[stage].icon} ${STAGES[stage].label}</span></div>
     <ol class="timeline">${STAGES.map((s, i) => `
       <li class="${i < stage || stage === 4 ? "done" : i === stage ? "now" : ""}">
@@ -456,8 +462,8 @@ function renderTracking() {
         <span><strong>${s.label}</strong><small>${s.note}</small></span></li>`).join("")}</ol>
     ${o.riderEmail ? `<p>🛵 Delivery by <strong>${esc(o.riderName || "DevapatlaOne")}</strong> · ${esc(o.deliveryStatus || "assigned")}</p>` : ""}
     <p>${o.items.map(i => esc(i.name) + " × " + i.qty + " — " + money(i.price * i.qty)).join("<br>")}</p>
-    <p><strong>Total paid (demo): ${money(o.total)}</strong></p>
-    ${stage < 4 ? `<button class="btn outline" data-advance="${esc(o.id)}">Simulate next step (demo)</button>` : ""}
+    <p><strong>Total to pay on delivery: ${money(o.total)}</strong></p>
+    ${stage < 4 ? `<button class="btn outline" data-advance="${esc(o.id)}">Refresh status</button>` : ""}
     <button class="btn green" data-reorder="${esc(o.id)}">Reorder these items</button>
   </article>`;
 }
@@ -514,8 +520,8 @@ function renderAdmin() {
   const low = PRODUCTS.filter(p => stockOf(p) <= 5).length;
   const activeRiders = state.riders.filter(r => r.active).length;
   $("#adminStats").innerHTML = [
-    [PRODUCTS.length, "Products in catalogue"], [orders.length, "Demo orders (this browser)"],
-    [money(revenue), "Demo order value"], [activeRiders, "Active riders"],
+    [PRODUCTS.length, "Products in catalogue"], [orders.length, "Orders"],
+    [money(revenue), "Order value"], [activeRiders, "Active riders"],
     [low, "Low / out-of-stock items"],
   ].map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
   const riderOptions = sel => `<option value="">— no rider —</option>` +
@@ -528,7 +534,7 @@ function renderAdmin() {
       <td>${STAGES[stageOf(o)].label}<br><span class="muted small">${esc(DELIVERY_LABEL[o.deliveryStatus || "unassigned"] || o.deliveryStatus || "")}</span></td>
       <td><span class="assign-ctl"><select data-assign-sel="${esc(o.id)}" aria-label="Rider for order ${esc(o.id)}">${riderOptions(o.riderEmail)}</select>
       <button class="btn outline" data-assign="${esc(o.id)}">Assign</button></span></td></tr>`).join("")}</tbody></table>`
-    : `<p style="padding:16px" class="muted">No demo orders yet in this browser. Place a demo order as a customer, then assign a rider here.</p>`;
+    : `<p style="padding:16px" class="muted">No orders yet. When a customer places an order, assign a rider here.</p>`;
   renderRiderAccessList(); renderCustomerAccessList();
   if (state.adminTab === "system") renderSystemStatus();
   const q = state.adminQuery.toLowerCase();
@@ -568,7 +574,7 @@ function renderCustomerAccessList() {
       <td><span class="assign-ctl"><button class="btn outline" data-customer-resend="${esc(c.email)}">Resend invite</button>
       <button class="btn outline" data-customer-toggle="${esc(c.email)}">${c.status === "deactivated" ? "Reactivate" : "Deactivate"}</button>
       <button class="btn outline danger" data-customer-remove="${esc(c.email)}">Remove</button></span></td></tr>`).join("")}</tbody></table>`
-    : `<p style="padding:16px" class="muted">No customers invited yet. Invite by email above — only invited emails can log in.</p>`;
+    : `<p style="padding:16px" class="muted">No customers listed yet. Customer login is open; invite by email above only if you want to send someone the login link.</p>`;
 }
 async function loadCustomers() {
   if (roleOf() !== "admin") return;
@@ -625,7 +631,7 @@ function renderRider() {
     return "";
   };
   $("#riderOrders").innerHTML = mine.map(o => `<article class="order-card"><div class="top">
-    <div><strong>Order ${esc(o.id)}</strong><br><span class="muted small">${esc(o.address ? o.address.name + ", " + o.address.address : "")} · ${esc(o.area || "")} · ${esc(o.payment || "")} (demo)</span></div>
+    <div><strong>Order ${esc(o.id)}</strong><br><span class="muted small">${esc(o.address ? o.address.name + ", " + o.address.address : "")} · ${esc(o.area || "")} · ${esc(o.payment || "")}</span></div>
     <span class="status-pill">${esc(DELIVERY_LABEL[o.deliveryStatus || "assigned"] || o.deliveryStatus)}</span></div>
     <p>${o.items.map(i => esc(i.name) + " × " + i.qty).join(", ")}</p>
     <p><strong>${money(o.total)}</strong> <span class="muted">· customer ${esc(o.email || "")}</span></p>
@@ -634,6 +640,7 @@ function renderRider() {
 /* ----- views ----- */
 function showView(view) {
   state.view = view;
+  document.body.dataset.view = view;
   ["home", "catalog", "wishlist", "orders", "tracking", "checkout", "account", "admin", "rider", "settings"].forEach(v =>
     $("#view-" + v).hidden = v !== view);
   if (view === "home") renderHome();
@@ -673,7 +680,7 @@ function openProduct(id) {
     <p>${esc(p.desc)}</p>
     <p><span class="p-price" style="font-size:1.3rem">${money(p.price)}</span> <span class="p-mrp">${money(p.mrp)}</span>
        <span class="save" style="color:var(--green-dark);font-weight:700">${discountPct(p)}% off</span></p>
-    <p class="muted small">◷ Delivery in about ${state.area.eta} mins to ${esc(state.area.name)} (demo ETA).</p>
+    <p class="muted small">◷ Delivery in about ${state.area.eta} mins to ${esc(state.area.name)} .</p>
     <div style="display:flex;gap:12px;align-items:center">${addControl(p)}
       <button class="btn outline" data-wish="${p.id}">${state.wishlist.includes(p.id) ? "♥ Wishlisted" : "♡ Add to wishlist"}</button></div>`;
   $("#productModal").hidden = false;
@@ -695,7 +702,15 @@ document.addEventListener("click", e => {
   else if (d.open) openProduct(d.open);
   else if (d.gotoCat) { state.cat = d.gotoCat; state.query = ""; $("#searchInput").value = ""; closeCart(); showView("catalog"); }
   else if (d.coupon) { state.coupon = d.coupon; save(); openCart(); toast(d.coupon + " applied in cart — check the bill"); }
-  else if (d.nav) { if (d.nav === "cart") openCart(); else if (d.nav === "catalog") { state.cat = "all"; showView("catalog"); } else showView(d.nav); }
+  else if (d.nav) {
+    if (d.nav === "cart") openCart();
+    else if (d.nav === "catalog") { state.cat = "all"; showView("catalog"); }
+    else if (d.nav === "search") { if (state.view !== "home" && state.view !== "catalog") showView("home");
+      window.scrollTo({ top: 0, behavior: "auto" });
+      setTimeout(() => $("#searchInput").focus({ preventScroll: true }), 60); }
+    else if (d.nav === "account") { if (state.user) showView("account"); else openLogin(); }
+    else showView(d.nav);
+  }
   else if (d.help !== undefined) showView("account");
   else if (d.remove) setQty(d.remove, 0);
   else if (d.track) { state.trackId = d.track; showView("tracking"); }
@@ -767,8 +782,8 @@ $("#footAccountBtn").addEventListener("click", () => showView("account"));
 $("#footOrdersBtn").addEventListener("click", () => showView("orders"));
 $("#backOrdersBtn").addEventListener("click", () => showView("orders"));
 $("#footAboutBtn").addEventListener("click", () => openInfo("About DevapatlaOne",
-  `<p>DevapatlaOne is an original demo quick-commerce storefront for Devapatla — fresh groceries, dairy, snacks and household essentials, packed close to home.</p>
-   <p>This preview runs fully in your browser: catalogue, cart, coupons, demo checkout, simulated tracking. No real payment or delivery happens here.</p>`));
+  `<p>DevapatlaOne delivers fresh groceries, dairy, snacks and household essentials in Devapatla, packed close to home.</p>
+   <p>Order in minutes and pay Cash on Delivery when your groceries arrive. Delivery in Devapatla areas.</p>`));
 $("#copyCouponBtn").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText("FIRST50"); toast("Code FIRST50 copied"); }
   catch { state.coupon = "FIRST50"; save(); openCart(); }
@@ -787,6 +802,15 @@ $("#locBtn").addEventListener("click", () => {
 document.addEventListener("keydown", e => { if (e.key === "Escape") { closeCart(); closeModals(); $("#suggestBox").hidden = true; } });
 ["#productModal", "#locModal", "#infoModal", "#loginModal"].forEach(s =>
   $(s).addEventListener("click", e => { if (e.target === $(s)) closeModals(); }));
+
+/* phone dock: hide while typing (keyboard open) */
+document.addEventListener("focusin", e => {
+  if (e.target.matches("input, textarea, select")) document.body.classList.add("kb-open");
+});
+document.addEventListener("focusout", () => setTimeout(() => {
+  if (!document.activeElement || !document.activeElement.matches("input, textarea, select"))
+    document.body.classList.remove("kb-open");
+}, 80));
 
 /* search */
 const searchInput = $("#searchInput"), suggestBox = $("#suggestBox");
@@ -853,7 +877,7 @@ $("#placeOrderBtn").addEventListener("click", () => {
   items.forEach(i => { state.stockOverrides[i.product.id] = Math.max(0, stockOf(i.product) - i.qty); });
   state.orders.unshift(order); state.cart = {}; state.coupon = ""; state.trackId = order.id;
   save(); registry.upsert(order); showView("tracking");
-  toast("Demo order placed 🎉 " + order.id);
+  toast("Order placed 🎉 " + order.id);
 });
 /* admin rider-access API */
 async function riderAccessCall(method, body, successMsg) {
@@ -1017,7 +1041,7 @@ function clearScope(scope) {
   toast("Cleared: " + (labels[scope] || scope));
 }
 function exportMyData() {
-  const data = { app: "DevapatlaOne", version: "0.7.6", exportedAt: new Date().toISOString(),
+  const data = { app: "DevapatlaOne", version: "0.7.7", exportedAt: new Date().toISOString(),
     user: state.user ? state.user.email : null, settings: { ...settings }, profile: state.profile,
     area: state.area, cart: state.cart, wishlist: state.wishlist, orders: state.orders, addresses: state.addresses };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -1120,7 +1144,7 @@ function renderAccount() {
   } else {
     box.innerHTML = `<div class="who"><span class="avatar" aria-hidden="true">◉</span>
       <div><strong>Login</strong><br>
-      <span class="muted">Google or email OTP, for invited customers. Needed to place an order; browsing and cart are open to guests.</span></div>
+      <span class="muted">Google or email OTP — open for everyone, no invite needed. Needed to place an order; browsing and cart are open to guests.</span></div>
       <span style="margin-left:auto"><button class="btn green" id="acctLoginBtn" type="button">Login / Sign up</button></span></div>`;
     $("#acctLoginBtn").addEventListener("click", () => openLogin());
   }
@@ -1173,7 +1197,7 @@ async function sendOtp() {
       return false;
     }
     loginEmail = email; showOtpStep(data);
-    toast(data.demo ? "Demo mode — code shown on screen" : "Code sent to " + email);
+    toast(data.demo ? "Code shown on screen" : "Code sent to " + email);
     return true;
   } catch (e) { $("#loginEmailError").textContent = e.message; return false; }
   finally { btn.disabled = false; btn.textContent = "Send OTP →"; }
@@ -1339,7 +1363,7 @@ function demoGoogleHtml() {
     <p class="demo-note"><strong>Demo Google sign-in (local preview only).</strong>
     Real Google needs <code>GOOGLE_CLIENT_ID</code> + authorised origins in Google Cloud Console (see guide).</p>
     ${priv ? row("Admin", admin, "The one admin email") + row("Rider", "demo.rider@example.com", "Works after access is granted") : ""}
-    ${row("Customer", "demo.customer@example.com", "Invited customer")}
+    ${row("Customer", "demo.customer@example.com", "Any customer email")}
   </div>`;
 }
 function renderGoogleAreas() {
