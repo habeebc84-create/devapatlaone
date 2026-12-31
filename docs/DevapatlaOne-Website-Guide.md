@@ -60,6 +60,10 @@ DevapatlaOne is an original Blinkit-**style** grocery website: deep-green Fresh 
 
 ![Admin — Riders & access](img/riders-v5.jpg) ![Rider dashboard](img/rider-v5.jpg)
 
+## Custom 404 + private staff access (v0.7.5)
+
+Unknown paths serve `404.html` (Fresh theme, search + popular categories); unknown `/api/*` still returns JSON 404. The main website shows no admin or delivery-partner links, buttons or emails — customers see only the shop and customer login. Staff access is private/direct only: `https://devapatlaone.vercel.app/#admin` (admin Google account) or `https://devapatlaone.vercel.app/#rider` (granted delivery partner), or the role buttons shown only after that role signs in.
+
 ## Backend stack — Blinkit-style components, free/open-source (v6)
 
 | Component | Implementation | Licence (verified) |

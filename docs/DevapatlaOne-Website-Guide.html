@@ -60,7 +60,7 @@ th{background:#eef6e4}</style></head><body><h1>DevapatlaOne — Website Guide</h
 <li>4. <strong>To turn on real Google after hosting (Habeeb&#x27;s step):</strong> Google Cloud Console → Credentials → Create OAuth client ID → Web application; authorised JavaScript origins <code>http://localhost:8000</code> + the Vercel domain (no redirect URI needed); set <code>GOOGLE_CLIENT_ID</code> (public ID, no client secret needed) and <code>ADMIN_EMAIL</code> in Vercel env vars. Never paste secrets in chat.</li>
 </ul>
 <p><img src="img/riders-v5.jpg" alt="Admin — Riders &amp; access"> <img src="img/rider-v5.jpg" alt="Rider dashboard"></p>
-<h2>Backend stack — Blinkit-style components, free/open-source (v6)</h2>
+<h2>Custom 404 + private staff access (v0.7.5)</h2><p>Unknown paths serve <code>404.html</code>; unknown <code>/api/*</code> returns JSON 404. The main website shows no admin or delivery-partner links or emails. Staff access is private/direct only: <code>https://devapatlaone.vercel.app/#admin</code> or <code>https://devapatlaone.vercel.app/#rider</code>, or role buttons shown only after that role signs in.</p><h2>Backend stack — Blinkit-style components, free/open-source (v6)</h2>
 <table><thead><tr><th>Component</th><th>Implementation</th><th>Licence (verified)</th></tr></thead><tbody>
 <tr><td>PostgreSQL orders/catalog/inventory</td><td><code>db/schema.sql</code>, ACID orders + stock + outbox, <code>scripts/seed.mjs</code></td><td>PostgreSQL License (not MIT)</td></tr>
 <tr><td>Search</td><td>OpenSearch / Typesense REST adapters, pg_trgm + local fallback</td><td>OpenSearch Apache-2.0; Typesense server GPL-3.0 (not MIT)</td></tr>

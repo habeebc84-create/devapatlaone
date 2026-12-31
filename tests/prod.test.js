@@ -101,7 +101,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
       POSTGRES_URL: "postgres://u:secretpw@invalid-host.invalid/db",
       RESEND_API_KEY: "re_secretvalue", AUTH_SECRET: "topsecretvalue",
     });
-    assert.strictEqual(r.json.version, "0.7.4");
+    assert.strictEqual(r.json.version, "0.7.5");
     assert.strictEqual(r.json.databaseConfigured, true);
     assert.strictEqual(r.json.databaseEnvKey, "POSTGRES_URL");
     assert.strictEqual(r.json.databaseSchema, "devapatlaone");
@@ -197,6 +197,26 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
   await t("api function count stays 1", () => {
     const files = fs.readdirSync(path.join(__dirname, "..", "api"));
     assert.deepStrictEqual(files, ["index.js"]);
+  });
+  await t("custom 404 page + guest UI has no staff links/emails (v0.7.5)", () => {
+    const root = path.join(__dirname, "..");
+    const nf = fs.readFileSync(path.join(root, "404.html"), "utf8");
+    assert.ok(nf.includes("Page not found") && nf.includes("logo-mark.svg"));
+    assert.ok(nf.includes('name="q"') && nf.includes("/?cat=fruits-veg#catalog"));
+    assert.ok(!/admin|rider|delivery partner|ch4225519/i.test(nf), "404 clean");
+    const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
+    for (const bad of ["footAdminBtn", "footRiderBtn", "Admin (Google)", "Rider (Google)", "ch4225519@gmail.com"])
+      assert.ok(!home.includes(bad), "guest home: " + bad);
+    const login = home.slice(home.indexOf('id="loginModal"'));
+    assert.ok(!/admin|rider/i.test(login), "login modal clean");
+    const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
+    assert.ok(!app.includes("footAdminBtn") && !app.includes("footRiderBtn"));
+    assert.ok(app.includes('state.view === "admin"'), "private demo gate");
+    const server = fs.readFileSync(path.join(root, "server.js"), "utf8");
+    assert.ok(server.includes('"404.html"') && server.includes("writeHead(404"));
+    const vercel = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
+    assert.deepStrictEqual(vercel.rewrites,
+      [{ source: "/api/:path*", destination: "/api/index.js?path=:path*" }]);
   });
   console.log(`\n${passed} prod tests passed`);
 })().catch(e => { console.error(e); process.exit(1); });

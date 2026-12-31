@@ -417,7 +417,7 @@ function closeCart() { $("#overlay").hidden = true; $("#cartDrawer").hidden = tr
 const STAGES = [
   { key: "confirmed", label: "Order confirmed", note: "We received your demo order.", icon: "✓" },
   { key: "packing", label: "Packing at the store", note: "Fresh items are being checked and packed.", icon: "🧺" },
-  { key: "rider", label: "Rider assigned", note: "A local rider is heading to the store.", icon: "🛵" },
+  { key: "rider", label: "Out for delivery soon", note: "Your order is being prepared for delivery.", icon: "🛵" },
   { key: "out", label: "Out for delivery", note: "Your order is on the way to your door.", icon: "📍" },
   { key: "delivered", label: "Delivered", note: "Enjoy! (Demo — nothing was really delivered.)", icon: "🏠" },
 ];
@@ -454,7 +454,7 @@ function renderTracking() {
       <li class="${i < stage || stage === 4 ? "done" : i === stage ? "now" : ""}">
         <span class="dot" aria-hidden="true">${i < stage || stage === 4 ? "✓" : s.icon}</span>
         <span><strong>${s.label}</strong><small>${s.note}</small></span></li>`).join("")}</ol>
-    ${o.riderEmail ? `<p>🛵 Rider: <strong>${esc(o.riderName || o.riderEmail)}</strong> · ${esc(o.deliveryStatus || "assigned")}</p>` : ""}
+    ${o.riderEmail ? `<p>🛵 Delivery by <strong>${esc(o.riderName || "DevapatlaOne")}</strong> · ${esc(o.deliveryStatus || "assigned")}</p>` : ""}
     <p>${o.items.map(i => esc(i.name) + " × " + i.qty + " — " + money(i.price * i.qty)).join("<br>")}</p>
     <p><strong>Total paid (demo): ${money(o.total)}</strong></p>
     ${stage < 4 ? `<button class="btn outline" data-advance="${esc(o.id)}">Simulate next step (demo)</button>` : ""}
@@ -643,8 +643,8 @@ function showView(view) {
   if (view === "tracking") renderTracking();
   if (view === "checkout") { renderAddresses(); renderCart(); prefillCheckoutEmail(); }
   if (view === "account") renderAccount();
-  if (view === "admin") { renderAdmin(); loadRiders(); }
-  if (view === "rider") renderRider();
+  if (view === "admin") { renderGoogleAreas(); renderAdmin(); loadRiders(); }
+  if (view === "rider") { renderGoogleAreas(); renderRider(); }
   if (view === "settings") renderSettings();
   renderCats(); renderChrome();
   window.scrollTo({ top: 0, behavior: settings.reduceMotion ? "auto" : "smooth" });
@@ -763,14 +763,12 @@ $("#accountBtn").addEventListener("click", () => { if (state.user) showView("acc
 $("#checkoutLoginBtn").addEventListener("click", () => openLogin("checkout"));
 $("#adminBtn").addEventListener("click", () => showView("admin"));
 $("#riderBtn").addEventListener("click", () => showView("rider"));
-$("#footAdminBtn").addEventListener("click", () => showView("admin"));
-$("#footRiderBtn").addEventListener("click", () => showView("rider"));
 $("#footAccountBtn").addEventListener("click", () => showView("account"));
 $("#footOrdersBtn").addEventListener("click", () => showView("orders"));
 $("#backOrdersBtn").addEventListener("click", () => showView("orders"));
 $("#footAboutBtn").addEventListener("click", () => openInfo("About DevapatlaOne",
   `<p>DevapatlaOne is an original demo quick-commerce storefront for Devapatla — fresh groceries, dairy, snacks and household essentials, packed close to home.</p>
-   <p>This preview runs fully in your browser: catalogue, cart, coupons, demo checkout, simulated tracking and a local demo admin. No real payment or delivery happens here.</p>`));
+   <p>This preview runs fully in your browser: catalogue, cart, coupons, demo checkout, simulated tracking. No real payment or delivery happens here.</p>`));
 $("#copyCouponBtn").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText("FIRST50"); toast("Code FIRST50 copied"); }
   catch { state.coupon = "FIRST50"; save(); openCart(); }
@@ -987,7 +985,7 @@ function renderSettings() {
       <button class="btn outline danger" id="setLogoutBtn" type="button" style="margin-left:auto">Logout</button></div>`;
     $("#setLogoutBtn").addEventListener("click", logout);
   } else {
-    box.innerHTML = `<p class="muted">You are browsing as a guest. Login (Google for admin/riders, Google or email OTP for customers) to place orders.</p>
+    box.innerHTML = `<p class="muted">You are browsing as a guest. Login with Google or email OTP to place orders.</p>
       <button class="btn green" id="setLoginBtn" type="button">Login</button>`;
     $("#setLoginBtn").addEventListener("click", () => openLogin());
   }
@@ -1019,7 +1017,7 @@ function clearScope(scope) {
   toast("Cleared: " + (labels[scope] || scope));
 }
 function exportMyData() {
-  const data = { app: "DevapatlaOne", version: "0.7.4", exportedAt: new Date().toISOString(),
+  const data = { app: "DevapatlaOne", version: "0.7.5", exportedAt: new Date().toISOString(),
     user: state.user ? state.user.email : null, settings: { ...settings }, profile: state.profile,
     area: state.area, cart: state.cart, wishlist: state.wishlist, orders: state.orders, addresses: state.addresses };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -1122,7 +1120,7 @@ function renderAccount() {
   } else {
     box.innerHTML = `<div class="who"><span class="avatar" aria-hidden="true">◉</span>
       <div><strong>Login</strong><br>
-      <span class="muted">Google for admin &amp; riders; Google or email OTP for customers. Needed to place an order; browsing and cart are open to guests.</span></div>
+      <span class="muted">Google or email OTP, for invited customers. Needed to place an order; browsing and cart are open to guests.</span></div>
       <span style="margin-left:auto"><button class="btn green" id="acctLoginBtn" type="button">Login / Sign up</button></span></div>`;
     $("#acctLoginBtn").addEventListener("click", () => openLogin());
   }
@@ -1336,13 +1334,12 @@ function demoGoogleHtml() {
     <label><strong>${label}</strong><small>${hint}</small>
       <input type="email" value="${esc(email)}" data-demo-email="${label}" aria-label="${label} demo email"></label>
     <button class="btn outline" type="button" data-demo-google-btn="${label}">Demo sign in</button></div>`;
+  const priv = state.view === "admin" || state.view === "rider";
   return `<div class="demo-google">
     <p class="demo-note"><strong>Demo Google sign-in (local preview only).</strong>
-    Real Google needs <code>GOOGLE_CLIENT_ID</code> + authorised origins in Google Cloud Console (see guide).
-    This simulation uses the same server role rules: admin = the one admin email only; rider = only if admin granted that email.</p>
-    ${row("Admin", admin, "The one admin email")}
-    ${row("Rider", "demo.rider@example.com", "Works after admin grants this email")}
-    ${row("Customer", "demo.customer@example.com", "No admin/rider access")}
+    Real Google needs <code>GOOGLE_CLIENT_ID</code> + authorised origins in Google Cloud Console (see guide).</p>
+    ${priv ? row("Admin", admin, "The one admin email") + row("Rider", "demo.rider@example.com", "Works after access is granted") : ""}
+    ${row("Customer", "demo.customer@example.com", "Invited customer")}
   </div>`;
 }
 function renderGoogleAreas() {
@@ -1409,8 +1406,12 @@ async function checkSession() {
   $("#vegOnly").checked = state.vegOnly;
   applySettings();
   save();
+  const params = new URLSearchParams(location.search);
+  const q = (params.get("q") || "").trim(), cat = params.get("cat") || "";
+  if (q) { state.query = q; state.cat = "all"; $("#searchInput").value = q; }
+  if (CATEGORIES.some(c => c.id === cat)) state.cat = cat;
   const hashView = (location.hash || "").replace("#", "");
-  showView(["home","catalog","wishlist","orders","checkout","account","admin","rider","settings"].includes(hashView) ? hashView : "home");
+  showView(q || cat ? "catalog" : ["home","catalog","wishlist","orders","checkout","account","admin","rider","settings"].includes(hashView) ? hashView : "home");
   checkSession();
 })();
 }

@@ -142,6 +142,15 @@ OpenSearch), then `node scripts/seed.mjs` and
   in customer tracking) only while their access is active; revocation
   applies immediately. Customers keep email-OTP (Google also works, as
   customer). Admin APIs are server-protected (401 guest / 403 non-admin).
+- **Custom 404 + private staff access (v0.7.5):** unknown paths serve
+  `404.html` (Fresh theme, search + popular categories); unknown
+  `/api/*` still returns JSON 404. The main website shows no admin or
+  delivery-partner links, buttons or emails — customers see only the
+  shop and customer login. Staff access is private/direct only:
+  open `https://devapatlaone.vercel.app/#admin` (admin Google account)
+  or `https://devapatlaone.vercel.app/#rider` (granted delivery
+  partner Google account), or sign in and use the role buttons that
+  appear only for that signed-in role.
 - **Backend stack (v6):** `GET /api/catalog`, `GET /api/search` (typo-
   tolerant), `POST /api/orders` (auth, server-recomputed prices, ACID stock
   decrement + transactional outbox when Postgres is configured),

@@ -36,7 +36,12 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(403); return res.end("Forbidden");
   }
   fs.readFile(file, (err, data) => {
-    if (err) { res.writeHead(404, { "Content-Type": "text/plain" }); return res.end("Not found"); }
+    if (err) {
+      return fs.readFile(path.join(root, "404.html"), (e2, page) => {
+        res.writeHead(404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
+        res.end(e2 ? "Not found" : page);
+      });
+    }
     res.writeHead(200, { "Content-Type": MIME[path.extname(file)] || "application/octet-stream",
       "Cache-Control": "no-cache" });
     res.end(data);

@@ -129,9 +129,9 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
       <ol>
         <li><strong>1 · You order</strong><span>Pick from stock kept close to your street.</span></li>
         <li><strong>2 · We pack</strong><span>Fresh items are checked and packed in minutes.</span></li>
-        <li><strong>3 · Rider rides</strong><span>A local rider brings it to your door, fast.</span></li>
+        <li><strong>3 · Fast delivery</strong><span>Your order reaches your door, fast.</span></li>
       </ol>
-      <p class="muted">This preview simulates that flow end-to-end in your browser. A real launch needs a dark store, inventory system, rider app and payment gateway — see the README.</p>
+      <p class="muted">This preview simulates that flow end-to-end in your browser. A real launch needs a dark store, inventory system, delivery operations and a payment gateway — see the README.</p>
     </section>
   </section>
 
@@ -210,7 +210,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
           <legend><h3>Payment method (demo)</h3></legend>
           <label class="pay-opt"><input type="radio" name="pay" value="UPI" checked> UPI <span>Pay on delivery link — demo</span></label>
           <label class="pay-opt"><input type="radio" name="pay" value="Card"> Card <span>No card details are collected</span></label>
-          <label class="pay-opt"><input type="radio" name="pay" value="Cash on delivery"> Cash on delivery <span>Pay the rider</span></label>
+          <label class="pay-opt"><input type="radio" name="pay" value="Cash on delivery"> Cash on delivery <span>Pay when it arrives</span></label>
         </fieldset>
       </div>
       <aside class="bill-card" aria-label="Bill summary">
@@ -310,7 +310,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
         <h3 data-i18n="about">About</h3>
         <p><img src="assets/logo.svg" alt="DevapatlaOne logo" width="220" height="47" class="about-logo about-logo-light">
            <img src="assets/logo-light.svg" alt="" width="220" height="47" class="about-logo about-logo-dark" aria-hidden="true"></p>
-        <p class="muted small">DevapatlaOne v7 (0.7.4) — original demo storefront for Devapatla. No real payment or delivery yet; prices, orders and settings stay in your browser.</p>
+        <p class="muted small">DevapatlaOne v7 (0.7.5) — original demo storefront for Devapatla. No real payment or delivery yet; prices, orders and settings stay in your browser.</p>
         <div class="btn-stack">
           <a class="btn outline" href="docs/DevapatlaOne-Website-Guide.html">Website guide</a> <a class="btn outline" href="docs/DevapatlaOne-Website-Guide.pdf">Guide PDF</a>
           <a class="btn outline" href="docs/IMAGE-CREDITS.md">Photo credits</a>
@@ -423,7 +423,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
       <button data-help>Delivery &amp; ETA</button><button data-help>Payments (demo)</button>
       <button data-help>Refunds &amp; returns</button><button id="footOrdersBtn">Track my order</button></nav>
     <nav aria-label="Footer company"><h3>Company</h3>
-      <button id="footAboutBtn">About DevapatlaOne</button><button id="footAdminBtn">Admin (Google)</button><button id="footRiderBtn">Rider (Google)</button>
+      <button id="footAboutBtn">About DevapatlaOne</button>
       <button id="footAccountBtn">My account</button><button id="footSettingsBtn">⚙ Settings</button><a class="foot-link" href="docs/DevapatlaOne-Website-Guide.html">Website guide</a><a class="foot-link" href="docs/DevapatlaOne-Website-Guide.pdf">Guide PDF</a><a class="foot-link" href="docs/IMAGE-CREDITS.md">Photo credits</a></nav>
   </div>
   <p class="copy">© 2026 DevapatlaOne v7 (demo). Product photos are sample photos from Pexels — see <a href="docs/IMAGE-CREDITS.md">photo credits</a>. Made for local preview.</p>
@@ -471,7 +471,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
   <div class="modal-card login-modal-card"><button class="icon-btn modal-x" data-close-modal aria-label="Close login">✕</button>
     <p class="logo login-logo"><img class="logo-mark" src="assets/logo-mark.svg" alt="" width="40" height="40"><span class="logo-word">devapatla<span>one</span></span></p>
     <h2 id="loginTitle">Login</h2>
-    <p class="muted">Admin &amp; riders sign in with <strong>Google</strong> (admin = one email only; riders need access granted by admin). Customers are invite-only: admin invites by email, then they log in with Google or email OTP.</p>
+    <p class="muted">Customers are invite-only. If you received an invite email, log in with <strong>Google</strong> or email OTP using that email address.</p>
     <div class="google-btn-wrap" data-google-btn></div>
     <div data-demo-google></div>
     <p class="form-error" data-google-error role="alert"></p>
