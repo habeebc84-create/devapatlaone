@@ -101,7 +101,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
       POSTGRES_URL: "postgres://u:secretpw@invalid-host.invalid/db",
       RESEND_API_KEY: "re_secretvalue", AUTH_SECRET: "topsecretvalue",
     });
-    assert.strictEqual(r.json.version, "0.7.14");
+    assert.strictEqual(r.json.version, "0.7.15");
     assert.strictEqual(r.json.databaseConfigured, true);
     assert.strictEqual(r.json.databaseEnvKey, "POSTGRES_URL");
     assert.strictEqual(r.json.databaseSchema, "devapatlaone");
@@ -348,6 +348,22 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     assert.ok(app.includes("--header-hide") && app.includes("ResizeObserver"), "sticky offsets measured");
     assert.ok(app.includes("el.scrollLeft = x"), "rail position preserved on re-render");
     assert.ok(!app.includes('behavior: settings.reduceMotion ? "auto" : "smooth"'), "no smooth scroll fighting user");
+  });
+  await t("v0.7.15: bottom dock animation + style", () => {
+    const root = path.join(__dirname, "..");
+    const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
+    const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
+    const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
+    assert.ok(home.includes('class="dock-indicator"'), "sliding indicator in dock");
+    assert.ok(css.includes(".dock-indicator") && css.includes("--dock-ind-x"), "indicator slides via measured vars");
+    assert.ok(css.includes("dockIconBounce") && css.includes("dockRipple") && css.includes("dockBadgePop"), "icon bounce, ripple, badge pop");
+    assert.ok(css.includes("body.dock-hidden .bottom-nav.dock"), "dock hides on scroll down");
+    assert.ok(css.includes("body.dock-hidden .cart-bar") && css.includes("body.dock-hidden .toast"), "cart bar/toast glide, no overlap");
+    assert.ok(css.includes("#f7c948"), "gold active on dark dock");
+    assert.ok(css.includes("prefers-reduced-motion:reduce") && css.includes('html[data-reduce-motion="true"] .dock-indicator'), "reduced motion kills dock animation");
+    assert.ok(app.includes("moveDockIndicator") && app.includes("dock-hidden") && app.includes("dock-ripple"), "dock JS: indicator, scroll hide/show, ripple");
+    assert.ok(app.includes("dy > 10") && app.includes("dy < -10") && app.includes("y < 90"), "scroll hysteresis, visible near top");
+    assert.ok(app.includes('haptic(8)'), "haptic tap on dock");
   });
   console.log(`\n${passed} prod tests passed`);
 })().catch(e => { console.error(e); process.exit(1); });

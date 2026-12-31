@@ -873,3 +873,89 @@ main section[id],main .view{scroll-margin-top:calc(var(--cat-h) + 12px)}
   #view-home .sec-head{padding:12px 2px 8px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* --- v0.7.15 bottom dock animation + style (downside dock) ---
+   Floating dark pill, gold active, sliding indicator, icon bounce,
+   press ripple/scale, hide on scroll down / show on scroll up.
+   Cart bar + toast glide down when the dock hides: never any overlap. */
+@media (max-width:768px){
+  .bottom-nav.dock{
+    background:#1d1d22;border:1px solid #33333c;color:#fff;
+    border-radius:26px;padding:6px;isolation:isolate;
+    box-shadow:0 16px 38px rgba(20,5,12,.42),0 3px 10px rgba(20,5,12,.28),inset 0 1px 0 rgba(255,255,255,.08);
+    transition:transform .38s cubic-bezier(.32,.72,.24,1),opacity .3s ease;
+    animation:dockIn .55s cubic-bezier(.22,1.15,.36,1);
+    will-change:transform;
+  }
+  @keyframes dockIn{from{transform:translateY(96px);opacity:0}to{transform:none;opacity:1}}
+  /* sliding gold indicator behind the active tab */
+  .dock-indicator{
+    position:absolute;z-index:0;top:6px;bottom:6px;left:0;
+    width:var(--dock-ind-w,64px);
+    transform:translateX(var(--dock-ind-x,6px));
+    background:rgba(247,201,72,.16);
+    border:1px solid rgba(247,201,72,.38);
+    border-radius:20px;pointer-events:none;
+    transition:transform .42s cubic-bezier(.22,1.18,.36,1),width .3s ease,opacity .25s ease;
+  }
+  .bottom-nav.dock.no-active .dock-indicator{opacity:0}
+  .bottom-nav.dock button{
+    z-index:1;overflow:hidden;color:#c9c9d1;background:transparent!important;
+    transition:color .25s ease,transform .16s ease;
+  }
+  .bottom-nav.dock button svg{transition:transform .25s ease}
+  .bottom-nav.dock button span{transition:transform .25s ease,color .25s ease}
+  .bottom-nav.dock button.active{color:#f7c948}
+  .bottom-nav.dock button.active svg{transform:translateY(-1px) scale(1.08)}
+  .bottom-nav.dock button.active span{font-weight:800}
+  /* icon + label bounce when a tab becomes active */
+  .bottom-nav.dock button.dock-bounce svg{animation:dockIconBounce .55s cubic-bezier(.22,1.4,.36,1)}
+  .bottom-nav.dock button.dock-bounce span{animation:dockLabelBounce .55s cubic-bezier(.22,1.4,.36,1)}
+  @keyframes dockIconBounce{0%{transform:translateY(2px) scale(.86)}45%{transform:translateY(-6px) scale(1.16)}70%{transform:translateY(1px) scale(.97)}100%{transform:translateY(-1px) scale(1.08)}}
+  @keyframes dockLabelBounce{0%{transform:translateY(2px) scale(.92)}50%{transform:translateY(-2px) scale(1.06)}100%{transform:none}}
+  /* press: scale + ripple */
+  .bottom-nav.dock button:active{transform:scale(.92)}
+  .dock-ripple{
+    position:absolute;z-index:0;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle,rgba(247,201,72,.42) 0%,rgba(247,201,72,0) 68%);
+    transform:scale(.25);opacity:.9;animation:dockRipple .55s ease-out forwards;
+  }
+  @keyframes dockRipple{to{transform:scale(1);opacity:0}}
+  .bottom-nav.dock button:focus-visible{outline:3px solid #f7c948;outline-offset:-3px}
+  /* cart badge pop */
+  .bottom-nav.dock em{z-index:2;background:#f7c948;color:#1d1d22;border-color:#1d1d22}
+  .bottom-nav.dock em.pop-anim{animation:dockBadgePop .5s cubic-bezier(.2,.9,.3,1.5)}
+  @keyframes dockBadgePop{0%{transform:scale(1)}35%{transform:scale(1.55) rotate(-8deg)}65%{transform:scale(.88)}100%{transform:scale(1)}}
+  /* scroll down: dock slides away; cart bar + toast glide into its place */
+  body.dock-hidden .bottom-nav.dock{
+    transform:translateY(calc(140% + env(safe-area-inset-bottom)));
+    opacity:0;pointer-events:none;
+  }
+  .cart-bar{transition:bottom .38s cubic-bezier(.32,.72,.24,1),transform .16s ease}
+  .toast{transition:bottom .38s cubic-bezier(.32,.72,.24,1),opacity .25s ease,transform .25s ease}
+  body.dock-hidden .cart-bar{bottom:calc(12px + env(safe-area-inset-bottom))}
+  body.dock-hidden .toast{bottom:calc(16px + env(safe-area-inset-bottom))}
+  body.dock-hidden.has-cart .toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+@media (max-width:360px){
+  .bottom-nav.dock{border-radius:22px}
+  .dock-indicator{border-radius:17px}
+}
+/* reduced motion: no dock animation at all (hide/show becomes instant) */
+@media (prefers-reduced-motion:reduce){
+  .bottom-nav.dock,.dock-indicator,.bottom-nav.dock button,
+  .bottom-nav.dock button svg,.bottom-nav.dock button span,
+  .cart-bar,.toast{transition:none!important;animation:none!important}
+  .bottom-nav.dock button.dock-bounce svg,
+  .bottom-nav.dock button.dock-bounce span,
+  .bottom-nav.dock em.pop-anim{animation:none!important}
+  .dock-ripple{display:none!important}
+}
+html[data-reduce-motion="true"] .bottom-nav.dock,
+html[data-reduce-motion="true"] .dock-indicator,
+html[data-reduce-motion="true"] .bottom-nav.dock button,
+html[data-reduce-motion="true"] .bottom-nav.dock button svg,
+html[data-reduce-motion="true"] .bottom-nav.dock button span,
+html[data-reduce-motion="true"] .cart-bar,
+html[data-reduce-motion="true"] .toast{transition:none!important;animation:none!important}
+html[data-reduce-motion="true"] .dock-ripple{display:none!important}

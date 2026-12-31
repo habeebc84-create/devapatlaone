@@ -311,11 +311,20 @@ function productCard(p) {
 const railInto = (sel, list) => { const el = $(sel); const x = el.scrollLeft; el.innerHTML = list.map(productCard).join(""); el.scrollLeft = x; };
 
 /* ----- render: chrome ----- */
-let prevCartCount = null, prevCartTotal = null;
+let prevCartCount = null, prevCartTotal = null, prevDockActive = null;
 const motionOff = () => settings.reduceMotion ||
   (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 function popEl(el) { if (!el || motionOff()) return;
   el.classList.remove("pop-anim"); void el.offsetWidth; el.classList.add("pop-anim"); }
+/* phone bottom dock: sliding active indicator (measured, resize-safe) */
+function moveDockIndicator() {
+  const nav = document.querySelector(".bottom-nav.dock"); if (!nav) return;
+  const btn = nav.querySelector("button.active");
+  nav.classList.toggle("no-active", !btn);
+  if (!btn) return;
+  nav.style.setProperty("--dock-ind-x", btn.offsetLeft + "px");
+  nav.style.setProperty("--dock-ind-w", btn.offsetWidth + "px");
+}
 function countUp(el, from, to, fmt) {
   if (!el) return;
   if (motionOff() || from === null || from === to) { el.textContent = fmt(to); return; }
@@ -376,7 +385,13 @@ function renderChrome() {
     const on = btn.dataset.nav === dockActive;
     btn.classList.toggle("active", on);
     if (on) btn.setAttribute("aria-current", "page"); else btn.removeAttribute("aria-current");
+    if (on && prevDockActive !== null && prevDockActive !== dockActive && !motionOff()) {
+      btn.classList.remove("dock-bounce"); void btn.offsetWidth; btn.classList.add("dock-bounce");
+      setTimeout(() => btn.classList.remove("dock-bounce"), 600);
+    }
   });
+  prevDockActive = dockActive;
+  moveDockIndicator();
 }
 function renderCats() {
   const all = [{ id: "all", name: "All", icon: "▦" }, ...CATEGORIES];
@@ -715,6 +730,7 @@ function showView(view) {
     if (location.hash !== want) history.replaceState(null, "", location.pathname + location.search + want);
   }
   document.body.dataset.view = view;
+  document.body.classList.remove("dock-hidden"); /* new view: dock back in */
   ["home", "catalog", "wishlist", "orders", "tracking", "checkout", "account", "admin", "rider", "settings", "terms", "privacy", "refunds", "delivery", "contact"].forEach(v =>
     $("#view-" + v).hidden = v !== view);
   if (view === "home") renderHome();
@@ -876,6 +892,42 @@ $("#locBtn").addEventListener("click", () => {
 document.addEventListener("keydown", e => { if (e.key === "Escape") { closeCart(); closeModals(); $("#suggestBox").hidden = true; } });
 ["#productModal", "#locModal", "#infoModal", "#loginModal"].forEach(s =>
   $(s).addEventListener("click", e => { if (e.target === $(s)) closeModals(); }));
+
+/* phone bottom dock: hide on scroll down, show on scroll up.
+   Never fights checkout/modal/drawer/keyboard (CSS hides it there too),
+   always visible near the top, hysteresis so it does not flicker. */
+(function dockScroll() {
+  let lastY = window.scrollY || 0, ticking = false;
+  function onScroll() {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const y = window.scrollY || 0, dy = y - lastY;
+      const blocked = document.body.dataset.view === "checkout" ||
+        document.body.classList.contains("kb-open") ||
+        document.querySelector(".drawer:not([hidden]), .modal:not([hidden])");
+      if (blocked || y < 90) document.body.classList.remove("dock-hidden");
+      else if (dy > 10 && y > 180) document.body.classList.add("dock-hidden");
+      else if (dy < -10) document.body.classList.remove("dock-hidden");
+      if (Math.abs(dy) > 4) lastY = y;
+    });
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", () => moveDockIndicator(), { passive: true });
+  window.addEventListener("orientationchange", () => setTimeout(moveDockIndicator, 140), { passive: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => moveDockIndicator()).catch(() => {});
+  /* press ripple on dock tabs */
+  const nav = document.querySelector(".bottom-nav.dock");
+  if (nav) nav.addEventListener("pointerdown", e => {
+    const btn = e.target.closest("button"); if (!btn || motionOff()) return;
+    const r = btn.getBoundingClientRect(), size = Math.max(r.width, r.height) * 1.7;
+    const rip = document.createElement("span"); rip.className = "dock-ripple"; rip.setAttribute("aria-hidden", "true");
+    rip.style.width = rip.style.height = size + "px";
+    rip.style.left = (e.clientX - r.left - size / 2) + "px";
+    rip.style.top = (e.clientY - r.top - size / 2) + "px";
+    btn.appendChild(rip); setTimeout(() => rip.remove(), 580);
+  });
+})();
 
 /* phone dock: hide while typing (keyboard open) */
 document.addEventListener("focusin", e => {
@@ -1108,7 +1160,7 @@ function clearScope(scope) {
   toast("Cleared: " + (labels[scope] || scope));
 }
 function exportMyData() {
-  const data = { app: "DevapatlaOne", version: "0.7.14", exportedAt: new Date().toISOString(),
+  const data = { app: "DevapatlaOne", version: "0.7.15", exportedAt: new Date().toISOString(),
     user: state.user ? state.user.email : null, settings: { ...settings }, profile: state.profile,
     area: state.area, cart: state.cart, wishlist: state.wishlist, orders: state.orders, addresses: state.addresses };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
