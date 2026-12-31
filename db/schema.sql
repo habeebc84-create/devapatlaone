@@ -1,4 +1,8 @@
--- DevapatlaOne PostgreSQL schema (v6 backend stack).
+-- DevapatlaOne PostgreSQL schema (v6 backend stack; v0.7.2 namespaced).
+-- ALL objects live in schema `devapatlaone` so this can share a Neon
+-- database with other projects without collisions. The app applies this
+-- automatically on first DB use (lib/db.js ensureReady) and auto-seeds
+-- the 72-product catalogue when empty — no manual SQL step is needed.
 -- Idempotent: safe to run repeatedly (IF NOT EXISTS everywhere).
 -- Works on Neon / Supabase / local postgis-postgis docker.
 --
@@ -9,7 +13,13 @@
 --   CREATE EXTENSION IF NOT EXISTS postgis;
 -- then re-run this file. pg_trgm (search fallback) is enabled the same way.
 
-CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE SCHEMA IF NOT EXISTS devapatlaone;
+SET search_path TO devapatlaone, public;
+DO $$ BEGIN
+  CREATE EXTENSION IF NOT EXISTS pgcrypto;
+EXCEPTION WHEN OTHERS THEN
+  RAISE NOTICE 'pgcrypto unavailable (not required by the app)';
+END $$;
 DO $$ BEGIN
   CREATE EXTENSION IF NOT EXISTS pg_trgm;
 EXCEPTION WHEN OTHERS THEN
@@ -17,7 +27,7 @@ EXCEPTION WHEN OTHERS THEN
 END $$;
 
 -- ---------- users / roles (aligns with v5 auth tables) ----------
-CREATE TABLE IF NOT EXISTS d1_users (
+CREATE TABLE IF NOT EXISTS devapatlaone.d1_users (
   email TEXT PRIMARY KEY,
   name TEXT NOT NULL DEFAULT '',
   role TEXT NOT NULL DEFAULT 'customer'
@@ -25,22 +35,22 @@ CREATE TABLE IF NOT EXISTS d1_users (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   last_login_at TIMESTAMPTZ
 );
-CREATE TABLE IF NOT EXISTS d1_otp_challenges (
+CREATE TABLE IF NOT EXISTS devapatlaone.d1_otp_challenges (
   email TEXT PRIMARY KEY,
   otp_hash TEXT NOT NULL,
   expires_at BIGINT NOT NULL,
   attempts INT NOT NULL DEFAULT 0,
   last_sent_at BIGINT NOT NULL
 );
-CREATE TABLE IF NOT EXISTS d1_otp_rate (
+CREATE TABLE IF NOT EXISTS devapatlaone.d1_otp_rate (
   id BIGSERIAL PRIMARY KEY,
   email TEXT NOT NULL,
   ip TEXT NOT NULL,
   at BIGINT NOT NULL
 );
-CREATE INDEX IF NOT EXISTS d1_otp_rate_at ON d1_otp_rate (at);
+CREATE INDEX IF NOT EXISTS devapatlaone.d1_otp_rate_at ON devapatlaone.d1_otp_rate (at);
 -- Rider access granted by the ONE admin (v5). Email = rider's Google email.
-CREATE TABLE IF NOT EXISTS d1_rider_access (
+CREATE TABLE IF NOT EXISTS devapatlaone.d1_rider_access (
   email TEXT PRIMARY KEY,
   name TEXT NOT NULL DEFAULT '',
   phone TEXT NOT NULL DEFAULT '',
@@ -52,7 +62,7 @@ CREATE TABLE IF NOT EXISTS d1_rider_access (
 );
 
 -- ---------- catalog (PostgreSQL catalog, Blinkit-style component 2) ----------
-CREATE TABLE IF NOT EXISTS d1_categories (
+CREATE TABLE IF NOT EXISTS devapatlaone.d1_categories (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   icon TEXT NOT NULL DEFAULT '',
@@ -60,9 +70,9 @@ CREATE TABLE IF NOT EXISTS d1_categories (
   img TEXT NOT NULL DEFAULT '',
   sort INT NOT NULL DEFAULT 0
 );
-CREATE TABLE IF NOT EXISTS d1_products (
+CREATE TABLE IF NOT EXISTS devapatlaone.d1_products (
   id TEXT PRIMARY KEY,
-  category_id TEXT NOT NULL REFERENCES d1_categories (id),
+  category_id TEXT NOT NULL REFERENCES devapatlaone.d1_categories (id),
   name TEXT NOT NULL,
   unit TEXT NOT NULL DEFAULT '',
   price INT NOT NULL CHECK (price >= 0),       -- rupees, server-computed totals
@@ -75,23 +85,23 @@ CREATE TABLE IF NOT EXISTS d1_products (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE INDEX IF NOT EXISTS d1_products_category ON d1_products (category_id) WHERE active;
+CREATE INDEX IF NOT EXISTS devapatlaone.d1_products_category ON devapatlaone.d1_products (category_id) WHERE active;
 DO $$ BEGIN
-  CREATE INDEX IF NOT EXISTS d1_products_name_trgm
-    ON d1_products USING gin (lower(name) gin_trgm_ops);
+  CREATE INDEX IF NOT EXISTS devapatlaone.d1_products_name_trgm
+    ON devapatlaone.d1_products USING gin (lower(name) gin_trgm_ops);
 EXCEPTION WHEN OTHERS THEN
   RAISE NOTICE 'pg_trgm index skipped (extension unavailable)';
 END $$;
 
 -- ---------- inventory (cold layer source of truth, component 5) ----------
-CREATE TABLE IF NOT EXISTS d1_inventory (
-  product_id TEXT PRIMARY KEY REFERENCES d1_products (id),
+CREATE TABLE IF NOT EXISTS devapatlaone.d1_inventory (
+  product_id TEXT PRIMARY KEY REFERENCES devapatlaone.d1_products (id),
   stock INT NOT NULL DEFAULT 0 CHECK (stock >= 0),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- ---------- orders (ACID, component 1) ----------
-CREATE TABLE IF NOT EXISTS d1_orders (
+CREATE TABLE IF NOT EXISTS devapatlaone.d1_orders (
   id TEXT PRIMARY KEY,
   customer_email TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'confirmed'
@@ -112,11 +122,11 @@ CREATE TABLE IF NOT EXISTS d1_orders (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE INDEX IF NOT EXISTS d1_orders_customer ON d1_orders (customer_email, created_at DESC);
-CREATE INDEX IF NOT EXISTS d1_orders_rider ON d1_orders (rider_email, created_at DESC);
-CREATE INDEX IF NOT EXISTS d1_orders_status ON d1_orders (status, created_at DESC);
-CREATE TABLE IF NOT EXISTS d1_order_items (
-  order_id TEXT NOT NULL REFERENCES d1_orders (id) ON DELETE CASCADE,
+CREATE INDEX IF NOT EXISTS devapatlaone.d1_orders_customer ON devapatlaone.d1_orders (customer_email, created_at DESC);
+CREATE INDEX IF NOT EXISTS devapatlaone.d1_orders_rider ON devapatlaone.d1_orders (rider_email, created_at DESC);
+CREATE INDEX IF NOT EXISTS devapatlaone.d1_orders_status ON devapatlaone.d1_orders (status, created_at DESC);
+CREATE TABLE IF NOT EXISTS devapatlaone.d1_order_items (
+  order_id TEXT NOT NULL REFERENCES devapatlaone.d1_orders (id) ON DELETE CASCADE,
   product_id TEXT NOT NULL,
   name TEXT NOT NULL,
   qty INT NOT NULL CHECK (qty > 0),
@@ -129,7 +139,7 @@ CREATE TABLE IF NOT EXISTS d1_order_items (
 -- Written in the SAME transaction as the order/inventory change. A relay
 -- (or Debezium reading the WAL — see docs/cdc.md) publishes these events
 -- to Kafka/OpenSearch/cache invalidation later. Nothing here needs Kafka.
-CREATE TABLE IF NOT EXISTS d1_outbox (
+CREATE TABLE IF NOT EXISTS devapatlaone.d1_outbox (
   id BIGSERIAL PRIMARY KEY,
   aggregate TEXT NOT NULL,          -- e.g. 'order', 'inventory', 'rider_access'
   aggregate_id TEXT NOT NULL,
@@ -138,11 +148,11 @@ CREATE TABLE IF NOT EXISTS d1_outbox (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   published_at TIMESTAMPTZ
 );
-CREATE INDEX IF NOT EXISTS d1_outbox_unpublished
-  ON d1_outbox (id) WHERE published_at IS NULL;
+CREATE INDEX IF NOT EXISTS devapatlaone.d1_outbox_unpublished
+  ON devapatlaone.d1_outbox (id) WHERE published_at IS NULL;
 
 -- ---------- delivery zones / riders / assignments (dispatch, component 6) --
-CREATE TABLE IF NOT EXISTS d1_delivery_zones (
+CREATE TABLE IF NOT EXISTS devapatlaone.d1_delivery_zones (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   eta_mins INT NOT NULL DEFAULT 15,
@@ -150,15 +160,15 @@ CREATE TABLE IF NOT EXISTS d1_delivery_zones (
   center_lng DOUBLE PRECISION,
   active BOOLEAN NOT NULL DEFAULT true
 );
-CREATE TABLE IF NOT EXISTS d1_rider_locations (
+CREATE TABLE IF NOT EXISTS devapatlaone.d1_rider_locations (
   rider_email TEXT PRIMARY KEY,
   lat DOUBLE PRECISION NOT NULL,
   lng DOUBLE PRECISION NOT NULL,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE TABLE IF NOT EXISTS d1_assignments (
+CREATE TABLE IF NOT EXISTS devapatlaone.d1_assignments (
   id BIGSERIAL PRIMARY KEY,
-  order_id TEXT NOT NULL REFERENCES d1_orders (id) ON DELETE CASCADE,
+  order_id TEXT NOT NULL REFERENCES devapatlaone.d1_orders (id) ON DELETE CASCADE,
   rider_email TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'assigned'
     CHECK (status IN ('assigned','accepted','picked','delivered','declined')),
@@ -168,23 +178,23 @@ CREATE TABLE IF NOT EXISTS d1_assignments (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE INDEX IF NOT EXISTS d1_assignments_rider ON d1_assignments (rider_email, created_at DESC);
+CREATE INDEX IF NOT EXISTS devapatlaone.d1_assignments_rider ON devapatlaone.d1_assignments (rider_email, created_at DESC);
 
 -- ---------- PostGIS geography columns (guarded; optional) ----------
 DO $$ BEGIN
   IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'postgis') THEN
-    ALTER TABLE d1_delivery_zones
+    ALTER TABLE devapatlaone.d1_delivery_zones
       ADD COLUMN IF NOT EXISTS center geography(Point, 4326);
-    ALTER TABLE d1_delivery_zones
+    ALTER TABLE devapatlaone.d1_delivery_zones
       ADD COLUMN IF NOT EXISTS boundary geography(Polygon, 4326);
-    ALTER TABLE d1_rider_locations
+    ALTER TABLE devapatlaone.d1_rider_locations
       ADD COLUMN IF NOT EXISTS location geography(Point, 4326);
-    CREATE INDEX IF NOT EXISTS d1_zones_center_gist
-      ON d1_delivery_zones USING gist (center);
-    CREATE INDEX IF NOT EXISTS d1_zones_boundary_gist
-      ON d1_delivery_zones USING gist (boundary);
-    CREATE INDEX IF NOT EXISTS d1_rider_locations_gist
-      ON d1_rider_locations USING gist (location);
+    CREATE INDEX IF NOT EXISTS devapatlaone.d1_zones_center_gist
+      ON devapatlaone.d1_delivery_zones USING gist (center);
+    CREATE INDEX IF NOT EXISTS devapatlaone.d1_zones_boundary_gist
+      ON devapatlaone.d1_delivery_zones USING gist (boundary);
+    CREATE INDEX IF NOT EXISTS devapatlaone.d1_rider_locations_gist
+      ON devapatlaone.d1_rider_locations USING gist (location);
   ELSE
     RAISE NOTICE 'PostGIS not installed: geography columns skipped. Run CREATE EXTENSION postgis; then re-run schema.sql';
   END IF;

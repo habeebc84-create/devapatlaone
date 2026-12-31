@@ -61,25 +61,25 @@ t("real photos: 68/72 products + all categories, files exist", () => {
   for (const c of CATEGORIES) assert.ok(fs.existsSync(path.join(__dirname,"..",c.img)), c.img);
 });
 
-t("v7 themes: 5 themes incl village-market default + dark", () => {
+t("themes: 5 themes incl fresh default + dark", () => {
   assert.deepStrictEqual(THEMES.map(x => x.id), ["village", "fresh", "dark", "sunny", "ocean"]);
   assert.strictEqual(THEMES[0].name, "Village Market");
   for (const th of THEMES) { assert.strictEqual(th.colors.length, 3); assert.ok(th.meta.startsWith("#")); }
 });
 t("settings normalize: defaults, prefers-dark, invalid values rejected", () => {
   const d = normalizeSettings({});
-  assert.strictEqual(d.theme, "village"); assert.strictEqual(d.language, "en");
+  assert.strictEqual(d.theme, "fresh"); assert.strictEqual(d.language, "en");
   assert.strictEqual(d.density, "comfortable"); assert.strictEqual(d.notifOrder, true);
   assert.strictEqual(normalizeSettings({}, { prefersDark: true }).theme, "dark");
   assert.strictEqual(normalizeSettings({}, { prefersReducedMotion: true }).reduceMotion, true);
   const bad = normalizeSettings({ theme: "neon", language: "xx", density: "huge", deliveryInstructions: "x".repeat(500) });
-  assert.strictEqual(bad.theme, "village"); assert.strictEqual(bad.language, "en");
+  assert.strictEqual(bad.theme, "fresh"); assert.strictEqual(bad.language, "en");
   assert.strictEqual(bad.density, "comfortable"); assert.strictEqual(bad.deliveryInstructions.length, 200);
   const kept = normalizeSettings({ theme: "ocean", language: "te", density: "compact", vegOnlyDefault: true, notifOffers: true });
   assert.strictEqual(kept.theme, "ocean"); assert.strictEqual(kept.language, "te");
   assert.strictEqual(kept.density, "compact"); assert.strictEqual(kept.vegOnlyDefault, true);
-  assert.strictEqual(normalizeSettings(null).theme, "village");
-  assert.strictEqual(normalizeSettings({ theme: "fresh" }).theme, "fresh"); // saved choice respected
+  assert.strictEqual(normalizeSettings(null).theme, "fresh");
+  assert.strictEqual(normalizeSettings({ theme: "village" }).theme, "village"); // saved choice respected
   assert.strictEqual(normalizeSettings("junk").language, "en");
 });
 t("i18n: en/te/hi have identical keys, all non-empty", () => {

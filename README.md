@@ -107,13 +107,13 @@ OpenSearch), then `node scripts/seed.mjs` and
   Logged-in header/account, logout, checkout email prefilled, and
   cart/wishlist/orders/addresses namespaced per email in localStorage
   (guest cart/wishlist merge into the account on first login)
-- **Themes (v7):** **Village Market** (tomato-red header, marigold cart,
-  cream background, deep-green buttons — new default for new visitors),
-  Fresh (deep green + cream), Dark, Sunny (classic yellow), Ocean (teal).
-  Switch from the header ◐ menu or Settings → Appearance; a saved choice
-  is always respected, choice persists in localStorage, applies before
-  first paint (no flash), first visit follows prefers-color-scheme
-  (dark device → Dark, otherwise Village Market)
+- **Themes:** **Fresh** (deep-green header, warm cream background, lime
+  cart/accent, own logo — default for new visitors, matching the v4 look),
+  Village Market (tomato-red + marigold), Dark, Sunny (classic yellow),
+  Ocean (teal). Switch from the header ◐ menu or Settings → Appearance; a
+  saved choice is always respected, choice persists in localStorage,
+  applies before first paint (no flash), first visit follows
+  prefers-color-scheme (dark device → Dark, otherwise Fresh)
 - **Settings page (v4):** Appearance (theme swatches, comfortable/compact
   density, reduce-motion), Account (email, login/logout, name/phone profile,
   address shortcut), Notifications (order/offer toggles, local-only labelled),
@@ -204,15 +204,29 @@ Vercel Hobby free tier (static site + `api/` serverless functions, output =
 repo root, no build command). Cloudflare Pages would serve the storefront
 but not these Node API routes as-is, so Vercel is the recommended host.
 
-### Turn on real OTP email (Habeeb's step, after deploy)
-Set these in Vercel → Project → Settings → Environment Variables
-(names only here — never paste secret values in chat or code):
-`AUTH_SECRET` (long random string), `DATABASE_URL` (Neon Postgres free),
-`SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`,
-`MAIL_FROM`. Mail options: Gmail with an **app password**
-(host `smtp.gmail.com`, port 587) or Resend free SMTP
-(host `smtp.resend.com`, port 587, user `resend`, password = Resend API key).
-Leave `DEMO_OTP` unset/false in production. Tables auto-create on first use.
+### Turn on database + real OTP email (v0.7.2, Habeeb's step)
+1. **Database:** Vercel → Project → **Storage → Neon → Create/Connect**
+   (free tier; connect the existing Neon DB or create new). Env vars are
+   set automatically — any of `DATABASE_URL` / `POSTGRES_URL` /
+   `NEON_DATABASE_URL` / `POSTGRES_PRISMA_URL` works. Tables auto-create
+   in schema **`devapatlaone`** (safe to share a Neon DB with other
+   projects) and the 72-product catalogue auto-seeds on first use.
+   **No manual SQL step.**
+2. **Auth secret:** Vercel → Settings → Environment Variables → set
+   `AUTH_SECRET` to a long random string (Production). Login fails closed
+   without it; it is never derived from the database URL.
+3. **OTP mail — pick one:** (a) **Resend** (free tier hosted service):
+   Vercel Marketplace → Resend, or set `RESEND_API_KEY` manually.
+   `MAIL_FROM` defaults to `onboarding@resend.dev`, which only delivers
+   to the Resend account owner's email until a domain is verified in
+   Resend. (b) **SMTP** via Nodemailer: `SMTP_HOST`, `SMTP_PORT`,
+   `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` — Gmail with an
+   **app password** (`smtp.gmail.com:587`) or Resend SMTP
+   (`smtp.resend.com:587`, user `resend`, password = Resend API key).
+Leave `DEMO_OTP` unset/false in production. Check
+`GET /api/system/status` — it reports `databaseConfigured`,
+`mailProvider` (resend/smtp/none) and `authSecretConfigured` booleans
+only, never values.
 
 ### Turn on real Google admin/rider sign-in (Habeeb's step, after deploy)
 1. Google Cloud Console → APIs & Services → Credentials → Create OAuth
@@ -227,11 +241,28 @@ Leave `DEMO_OTP` unset/false in production. Tables auto-create on first use.
    rider by their Google email. Riders then sign in with Google.
 
 ### Turn on the backend stack (free tiers)
-Neon Postgres free (`DATABASE_URL`; run `CREATE EXTENSION postgis;` in the
-Neon SQL editor, then `node scripts/seed.mjs`), Upstash Redis free
+Neon Postgres free (Storage → Neon in Vercel; auto-migrate + auto-seed,
+optional `CREATE EXTENSION postgis;` in the Neon SQL editor for geo
+dispatch), Upstash Redis free
 (`UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN`). Search then uses
 Postgres pg_trgm automatically — OpenSearch has no true free managed tier,
 so it stays a self-host option (`OPENSEARCH_URL`, docker-compose).
+
+## Free open-source components (verified on GitHub, 31 Dec 2026)
+
+| Component | GitHub repo | Licence (SPDX) | Activity verified |
+|---|---|---|---|
+| Nodemailer (SMTP OTP mail) | https://github.com/nodemailer/nodemailer | MIT-0 | v11.4.1, updated 31 Dec 2026 |
+| pg / node-postgres (DB client) | https://github.com/brianc/node-postgres | MIT | pg 8.23.1, updated 31 Dec 2026 |
+| PostgreSQL (database) | https://github.com/postgres/postgres (official mirror) | PostgreSQL | updated 31 Dec 2026 |
+| Neon core (serverless Postgres) | https://github.com/neondatabase/neon | Apache-2.0 | updated 31 Dec 2026 |
+| @neondatabase/serverless (evaluated, not adopted — pg works on Vercel Node) | https://github.com/neondatabase/serverless | MIT | v1.2.2, commit 26 Nov 2026 |
+| Resend Node SDK (evaluated, not adopted — OTP mail uses plain `fetch`, no extra dep) | https://github.com/resend/resend-node | MIT | v6.51.3, commit 30 Dec 2026 |
+| google-auth-library (Google ID tokens) | https://github.com/googleapis/google-auth-library-nodejs | Apache-2.0 | v10.9.1 used |
+
+Hosted free tiers are **services, not open source themselves**: Neon
+hosted Postgres and Resend hosted email (their cores/SDKs above are
+open source). Everything the code depends on is free/open-source.
 
 ## Security checklist (14) — current status
 

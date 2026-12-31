@@ -4,10 +4,10 @@
 
 ![DevapatlaOne logo](../assets/logo.svg)
 
-![DevapatlaOne home (desktop, Village Market theme)](img/desktop-v7.jpg)
+![DevapatlaOne home (desktop, Fresh theme)](img/desktop-v7.jpg)
 
 ## What this is
-DevapatlaOne is an original Blinkit-**style** grocery website: tomato-red Village Market header with its own logo, delivery-time chip, live search, category tiles with real photos, dense product rails, cart, coupons, demo checkout and simulated order tracking. Branding, product names, prices and code are original — no other brand's logo, assets, product photos or copy are used.
+DevapatlaOne is an original Blinkit-**style** grocery website: deep-green Fresh header (default theme) with its own logo, delivery-time chip, live search, category tiles with real photos, dense product rails, cart, coupons, demo checkout and simulated order tracking. Branding, product names, prices and code are original — no other brand's logo, assets, product photos or copy are used.
 
 **Honest demo label:** checkout, payment and delivery are simulated in the browser. No real payment is taken, nothing is delivered, and cart/wishlist/addresses/orders live only in the visitor's `localStorage`.
 
@@ -20,7 +20,7 @@ DevapatlaOne is an original Blinkit-**style** grocery website: tomato-red Villag
 - **Orders:** confirmation, 5-stage simulated tracking, order history, reorder, wishlist.
 - **Email OTP login:** tap **Login** (or checkout prompts you) → enter email → 6-digit code boxes with paste/auto-advance, 30-second resend cooldown, clear wrong/expired/too-many-attempts errors. Guests can browse and fill the cart; login is required to place an order. After login the header/account show your email, checkout email is prefilled, and cart/wishlist/orders/addresses are saved per email on the device (guest cart/wishlist merge in on first login). Logout is in Account.
 - **Own logo (v4):** original hand-coded SVG mark — lime tile, grocery bag, leaf and speed ticks — in the header, login, footer, favicon, apple-touch icon, OG image and this guide. Files: `assets/logo.svg`, `logo-light.svg`, `logo-dark.svg`, `logo-mark.svg`.
-- **Themes (v7):** **Village Market** (tomato-red header, marigold cart button, cream background, deep-green buttons — new default for new visitors), Fresh (deep green + cream), Dark, Sunny (classic yellow) and Ocean (teal). Switch from the header ◐ menu or Settings → Appearance. A saved choice is always respected; the choice is remembered on the device, applies before first paint, and a first visit follows the device light/dark preference (dark device → Dark, otherwise Village Market).
+- **Themes (v7):** **Fresh** (deep-green header, warm cream background, lime cart/accent — default for new visitors), Village Market (tomato-red + marigold), Dark, Sunny (classic yellow) and Ocean (teal). Switch from the header ◐ menu or Settings → Appearance. A saved choice is always respected; the choice is remembered on the device, applies before first paint, and a first visit follows the device light/dark preference (dark device → Dark, otherwise Fresh).
 - **Settings (v4):** Appearance (theme, density, reduce motion), Account (login/logout, profile, address), Notifications (local-only toggles), Delivery preferences (preferred area/ETA, delivery instructions, veg-only default), Language (English/Telugu/Hindi main labels; product names stay English), Privacy & data (export JSON, clear cart/wishlist/orders/settings/all), About. Everything saves on the device and actually applies.
 - **Google admin + riders (v5):** Admin is restricted to Google sign-in with **exactly one email** (`ADMIN_EMAIL`, default `habeebc84@gmail.com`) — no admin list, and email-OTP login never grants admin. Admin panel tabs: Overview & orders (assign riders), **Riders & access** (grant/deactivate/remove rider access by Google email), Inventory, System. Riders sign in with Google and get a dashboard (assigned deliveries, accept/decline, picked/out-for-delivery, delivered — reflected in customer tracking) only while admin-granted access is active; revocation applies immediately. Customers keep email OTP (Google also works, as customer). Roles are resolved on the server for every request; admin APIs return 401/403 to everyone else.
 - **Backend stack (v6):** optional PostgreSQL (orders/catalog/inventory, ACID + transactional outbox), OpenSearch/Typesense/pg_trgm search, Valkey/Redis/Upstash hot cache, PostGIS dispatch ETA — each with an honest labelled fallback so the site works with zero services configured. Admin → System shows each component's mode. Design, corrected licences and free-tier plan: `docs/ARCHITECTURE.md`; CDC future: `docs/cdc.md`.
@@ -37,9 +37,9 @@ DevapatlaOne is an original Blinkit-**style** grocery website: tomato-red Villag
 
 ## Email OTP login — how it works, demo vs real
 1. Enter email → server generates a crypto-random 6-digit code, stores **only its HMAC hash**, 5-minute expiry, single-use, max 5 wrong attempts, 30-second resend cooldown, rate limits per email/IP.
-2. **Real mode:** the code is emailed via **Nodemailer** (open source, MIT-0, github.com/nodemailer/nodemailer) over SMTP. Session = HMAC-signed HttpOnly cookie, 7 days. Optional **pg / node-postgres** (MIT) stores challenges/users in Postgres when `DATABASE_URL` is set (Neon free tier); otherwise server memory (local/demo only).
+2. **Real mode:** the code is emailed via **Resend HTTPS API** (`RESEND_API_KEY`, plain fetch, no SDK) or **Nodemailer** (open source, MIT-0, github.com/nodemailer/nodemailer) over SMTP. Session = HMAC-signed HttpOnly cookie, 7 days. **pg / node-postgres** (MIT) stores challenges/users/orders in Postgres (schema `devapatlaone`, auto-migrate + auto-seed) when a database env var is set (Neon free tier); otherwise server memory (local/demo only).
 3. **Demo mode (this preview):** no SMTP is configured, so the login screen clearly says demo mode and shows the code on screen. In production without SMTP the login fails closed — no code is shown. Better Auth (MIT) was checked and not used: its OTP plugin needs a heavier framework + DB-adapter setup than this static site needs.
-4. **To turn on real email after hosting (Habeeb's step):** in Vercel environment variables set `AUTH_SECRET`, `DATABASE_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` — Gmail app password (`smtp.gmail.com:587`) or Resend free SMTP (`smtp.resend.com:587`). Never paste secret values in chat or code; `.env.example` lists names only.
+4. **To turn on real email after hosting (Habeeb's step):** Vercel → Storage → Neon → Create/Connect (free, env auto-set, no manual SQL); set `AUTH_SECRET`; then either `RESEND_API_KEY` (Marketplace → Resend; default sender only reaches the Resend account owner until a domain is verified) or SMTP vars `SMTP_HOST/PORT/SECURE/USER/PASS` + `MAIL_FROM` — Gmail app password (`smtp.gmail.com:587`) or Resend SMTP (`smtp.resend.com:587`). Never paste secret values in chat or code; `.env.example` lists names only.
 
 ![Login with email OTP](img/login-v3.jpg)
 
@@ -89,7 +89,7 @@ npm test      # logic + auth (OTP/Google/roles) + backend tests
 This code lives in the GitHub repo `habeebc84-create/devapatlaone` (index at root, no build step) and is **not deployed/hosted yet**. Next, on Habeeb's approval: deploy free on Vercel (static + `api/` functions, output = repo root), set the env vars above for real Google/OTP/database, verify the live link on desktop + mobile, and update the canonical/sitemap domain.
 
 ## Next steps for a real store
-- Backend + database are code-ready (v6); still needed: create free Neon Postgres, run schema+seed, set env vars, real stock per dark store.
+- Backend + database are code-ready (v6); still needed: connect free Neon Postgres in Vercel Storage (auto-migrate+seed), set AUTH_SECRET + mail env, real stock per dark store.
 - Auth is built (OTP + Google admin/riders); still needed: Google Cloud OAuth client + production env vars, live rider GPS/maps.
 - Payment gateway with server-verified webhook before marking any order paid; coupon redemption in a transaction.
 - Shop's own product photos, real prices/stock, FSSAI/GST details, returns/refund policy, support contact.

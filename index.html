@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DevapatlaOne — Groceries &amp; Daily Essentials, Delivered Fast</title>
 <meta name="description" content="DevapatlaOne is a demo quick-commerce store for Devapatla: fresh vegetables, dairy, snacks, drinks and household essentials with fast local delivery, live cart, coupons and order tracking.">
-<meta name="theme-color" content="#9e2a1b">
+<meta name="theme-color" content="#0b3d1e">
 <link rel="canonical" href="./">
 <meta property="og:type" content="website">
 <meta property="og:title" content="DevapatlaOne — Groceries delivered fast in Devapatla">
@@ -18,7 +18,7 @@
 /* Apply saved theme/settings before first paint (no flash). */
 (function(){try{var st=JSON.parse(localStorage.getItem("d1_settings")||"{}");
 var themes=["village","fresh","dark","sunny","ocean"];
-var theme=themes.indexOf(st.theme)>=0?st.theme:(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"village");
+var theme=themes.indexOf(st.theme)>=0?st.theme:(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"fresh");
 var q=new URLSearchParams(location.search);if(themes.indexOf(q.get("theme"))>=0)theme=q.get("theme");
 var d=document.documentElement;d.dataset.theme=theme;
 d.dataset.density=st.density==="compact"?"compact":"comfortable";
@@ -26,7 +26,7 @@ d.dataset.reduceMotion=(st.reduceMotion===true||(st.reduceMotion==null&&window.m
 d.lang=["en","te","hi"].indexOf(st.language)>=0?st.language:"en";
 var colors={village:"#9e2a1b",fresh:"#0b3d1e",dark:"#0d1710",sunny:"#f7c948",ocean:"#075e63"};
 var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",colors[theme]);
-}catch(e){document.documentElement.dataset.theme="village";}})();
+}catch(e){document.documentElement.dataset.theme="fresh";}})();
 </script>
 <link rel="stylesheet" href="styles.css">
 <script src="photo-fallback.js"></script>
@@ -310,7 +310,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
         <h3 data-i18n="about">About</h3>
         <p><img src="assets/logo.svg" alt="DevapatlaOne logo" width="220" height="47" class="about-logo about-logo-light">
            <img src="assets/logo-light.svg" alt="" width="220" height="47" class="about-logo about-logo-dark" aria-hidden="true"></p>
-        <p class="muted small">DevapatlaOne v7 (0.7.1) — original demo storefront for Devapatla. No real payment or delivery yet; prices, orders and settings stay in your browser.</p>
+        <p class="muted small">DevapatlaOne v7 (0.7.2) — original demo storefront for Devapatla. No real payment or delivery yet; prices, orders and settings stay in your browser.</p>
         <div class="btn-stack">
           <a class="btn outline" href="docs/DevapatlaOne-Website-Guide.html">Website guide</a> <a class="btn outline" href="docs/DevapatlaOne-Website-Guide.pdf">Guide PDF</a>
           <a class="btn outline" href="docs/IMAGE-CREDITS.md">Photo credits</a>

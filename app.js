@@ -118,8 +118,8 @@ function validPincode(v) { return /^\d{6}$/.test(String(v || "").trim()); }
 
 /* ----- v4 themes, settings, i18n (pure, unit-tested) ----- */
 const THEMES = [
-  { id: "village", name: "Village Market", desc: "Marigold + tomato market (new default)", colors: ["#9e2a1b", "#fff6e8", "#ffc233"], meta: "#9e2a1b" },
-  { id: "fresh", name: "Fresh", desc: "Deep green + cream", colors: ["#0b3d1e", "#fbf7ea", "#c8f169"], meta: "#0b3d1e" },
+  { id: "village", name: "Village Market", desc: "Marigold + tomato market", colors: ["#9e2a1b", "#fff6e8", "#ffc233"], meta: "#9e2a1b" },
+  { id: "fresh", name: "Fresh", desc: "Deep green + cream (default)", colors: ["#0b3d1e", "#fbf7ea", "#c8f169"], meta: "#0b3d1e" },
   { id: "dark", name: "Dark", desc: "Dark green, easy at night", colors: ["#0d1710", "#101812", "#c8f169"], meta: "#0d1710" },
   { id: "sunny", name: "Sunny", desc: "Classic yellow grocery look", colors: ["#f7c948", "#fbfbf8", "#0c831f"], meta: "#f7c948" },
   { id: "ocean", name: "Ocean", desc: "Teal + fresh white", colors: ["#075e63", "#f2f8f7", "#f7c948"], meta: "#075e63" },
@@ -129,7 +129,7 @@ function normalizeSettings(input, opts) {
   const o = (input && typeof input === "object") ? input : {};
   const pref = opts || {};
   return {
-    theme: THEMES.some(t => t.id === o.theme) ? o.theme : (pref.prefersDark ? "dark" : "village"),
+    theme: THEMES.some(t => t.id === o.theme) ? o.theme : (pref.prefersDark ? "dark" : "fresh"),
     density: o.density === "compact" ? "compact" : "comfortable",
     reduceMotion: typeof o.reduceMotion === "boolean" ? o.reduceMotion : Boolean(pref.prefersReducedMotion),
     language: LANGUAGES.includes(o.language) ? o.language : "en",
@@ -957,7 +957,7 @@ function clearScope(scope) {
   toast("Cleared: " + (labels[scope] || scope));
 }
 function exportMyData() {
-  const data = { app: "DevapatlaOne", version: "0.7.1", exportedAt: new Date().toISOString(),
+  const data = { app: "DevapatlaOne", version: "0.7.2", exportedAt: new Date().toISOString(),
     user: state.user ? state.user.email : null, settings: { ...settings }, profile: state.profile,
     area: state.area, cart: state.cart, wishlist: state.wishlist, orders: state.orders, addresses: state.addresses };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });

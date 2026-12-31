@@ -13,9 +13,9 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "test": "node tests/logic.test.js && node tests/auth.test.js && node tests/backend.test.js && node tests/router.test.js",
+    "test": "node tests/logic.test.js && node tests/auth.test.js && node tests/backend.test.js && node tests/router.test.js && node tests/prod.test.js",
     "seed": "node scripts/seed.mjs",
     "index-search": "node scripts/index-search.mjs"
   },
-  "version": "0.7.1"
+  "version": "0.7.2"
 }

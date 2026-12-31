@@ -9,7 +9,7 @@ the **corrected licences** (checked 31 Dec 2026 — sources at the end).
 
 | # | Component (Blinkit-style) | DevapatlaOne implementation | Status |
 |---|---------------------------|-----------------------------|--------|
-| 1 | PostgreSQL — orders (ACID) | `d1_orders` + `d1_order_items`; `POST /api/orders` recomputes prices server-side, decrements stock and writes an outbox row in **one transaction** (`lib/backend.js`) | Code-ready; runs when `DATABASE_URL` set. Fallback: labelled demo order in browser |
+| 1 | PostgreSQL — orders (ACID) | `d1_orders` + `d1_order_items`; `POST /api/orders` recomputes prices server-side, decrements stock and writes an outbox row in **one transaction** (`lib/backend.js`) | Runs when a DB env var is set (auto-migrate+seed, schema `devapatlaone`). Fallback: labelled demo order in browser |
 | 2 | PostgreSQL — catalog | `d1_categories`, `d1_products`, `d1_inventory`; `GET /api/catalog`; seed via `scripts/seed.mjs` (72 products) | Code-ready; fallback: built-in local catalogue |
 | 3 | Elasticsearch → **OpenSearch** or Typesense | `lib/search.js` REST adapters (no heavy client) + `scripts/index-search.mjs`; fallback chain OpenSearch → Typesense → Postgres `pg_trgm` → local typo-tolerant search | Code-ready; default free path = pg_trgm/local (see hosting caveat) |
 | 4 | Redis hot layer → **Valkey**/Redis | `lib/cache.js`: Upstash Redis REST (fetch) or ioredis for `REDIS_URL`; catalog/search/ETA cached with TTL, invalidated on order/stock change | Code-ready; fallback: in-memory TTL cache |
@@ -60,9 +60,12 @@ Outbox table is the relay point until CDC is switched on.
 
 - **Vercel Hobby (free):** static site + `api/` serverless functions.
 - **Neon Postgres (free):** preferred database — Habeeb's Supabase free
-  projects are already used. Neon supports PostGIS + pg_trgm:
-  run `CREATE EXTENSION postgis;` then `node scripts/seed.mjs` with
-  `DATABASE_URL` set in Vercel env.
+  projects are already used. Vercel → Storage → Neon → Create/Connect
+  sets env automatically (`DATABASE_URL`/`POSTGRES_URL`/
+  `NEON_DATABASE_URL`/`POSTGRES_PRISMA_URL` all accepted, pooled first).
+  On first DB use the app auto-migrates into schema **`devapatlaone`**
+  (safe on a shared Neon DB) and auto-seeds the catalogue — no manual
+  SQL. Optional: `CREATE EXTENSION postgis;` for geo dispatch.
 - **Upstash Redis (free tier):** hot cache via REST — serverless-friendly,
   no persistent connection needed. Set `UPSTASH_REDIS_REST_URL` +
   `UPSTASH_REDIS_REST_TOKEN`. (Local docker uses Valkey + `REDIS_URL`.)
@@ -75,7 +78,11 @@ Outbox table is the relay point until CDC is switched on.
   (authorised JavaScript origins: `http://localhost:8000` + the Vercel
   domain), set `GOOGLE_CLIENT_ID` + `ADMIN_EMAIL` in Vercel env. No client
   secret is needed for the ID-token flow. Never paste secrets in chat.
-- **Mail:** Gmail app password or Resend free SMTP for OTP email.
+- **Mail:** `RESEND_API_KEY` (Resend HTTPS API via fetch, no SDK dep;
+  default sender onboarding@resend.dev delivers only to the Resend
+  account owner until a domain is verified) or SMTP via Nodemailer
+  (Gmail app password / Resend SMTP). `AUTH_SECRET` must be set in
+  Vercel env; production login fails closed without it.
 
 Low-ops alternative from the pasted table (Supabase + Typesense) is **not**
 the chosen path: Supabase free projects are used up, and Typesense Cloud
@@ -120,3 +127,20 @@ One Serverless Function total: `api/index.js` -> `lib/router.js` ->
 Hobby plan"). Endpoint URLs are unchanged. Static files are served from the
 repo root; product photos fall back to the Pexels CDN until the binary
 assets are uploaded to GitHub.
+
+## Open-source verification — database + OTP mail (GitHub, 31 Dec 2026)
+
+Checked live via the GitHub connector (repo search + LICENSE/package.json
++ latest commit) on 31 Dec 2026:
+
+| Repo | Licence (SPDX) | Version/activity | Use here |
+|---|---|---|---|
+| https://github.com/nodemailer/nodemailer | MIT-0 | 11.4.1; repo updated 31 Dec 2026, latest commit 30 Dec 2026 | SMTP OTP mail (adopted) |
+| https://github.com/brianc/node-postgres | MIT | pg 8.23.1; updated 31 Dec 2026 | Postgres client (adopted) |
+| https://github.com/postgres/postgres | PostgreSQL (official mirror; COPYRIGHT file) | updated 31 Dec 2026 | Database engine |
+| https://github.com/neondatabase/neon | Apache-2.0 | updated 31 Dec 2026 | Neon core; hosted Neon is a free-tier **service** |
+| https://github.com/neondatabase/serverless | MIT | @neondatabase/serverless 1.2.2; latest commit 26 Nov 2026 | Evaluated, **not adopted**: pg pooling/transactions already work on Vercel Node functions; edge driver would be churn |
+| https://github.com/resend/resend-node | MIT | resend 6.51.3; latest commit 30 Dec 2026 | Evaluated, **not adopted**: one HTTPS `fetch` to api.resend.com needs no SDK dependency. Resend hosted email is a free-tier **service** |
+
+Only free/open-source code is depended on; Neon/Resend free tiers are
+hosted services and are labelled as such.

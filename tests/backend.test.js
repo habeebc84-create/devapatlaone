@@ -21,7 +21,7 @@ const root = path.join(__dirname, "..");
     for (const table of ["d1_categories", "d1_products", "d1_inventory", "d1_orders",
         "d1_order_items", "d1_outbox", "d1_rider_access", "d1_delivery_zones",
         "d1_rider_locations", "d1_assignments"])
-      assert.ok(sql.includes(`CREATE TABLE IF NOT EXISTS ${table}`), table);
+      assert.ok(sql.includes(`CREATE TABLE IF NOT EXISTS devapatlaone.${table}`), table);
     assert.ok(sql.includes("pg_extension WHERE extname = 'postgis'"), "postgis guard");
     assert.ok(sql.includes("geography(Point, 4326)"), "geography column");
     assert.ok(sql.includes("USING gist"), "GiST index");
