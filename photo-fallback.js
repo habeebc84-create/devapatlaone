@@ -84,6 +84,16 @@ const PHOTO_FALLBACK = {
  "assets/products/whole-wheat-atta.jpg": "https://images.pexels.com/photos/12861581/pexels-photo-12861581.jpeg?auto=compress&cs=tinysrgb&w=800",
  "assets/products/whole-wheat-bread.jpg": "https://images.pexels.com/photos/30665938/pexels-photo-30665938.jpeg?auto=compress&cs=tinysrgb&w=800"
 };
+/* Live host: binary photos are not in the GitHub snapshot yet, so the
+   Pexels CDN copy is PRIMARY there (no local 404 flash). Local dev keeps
+   local files first. Sized params keep live images fast. */
+const PHOTO_LIVE_HOST = typeof location !== "undefined" &&
+  !["localhost", "127.0.0.1", ""].includes(location.hostname);
+function photoSrc(path) {
+  const fb = PHOTO_FALLBACK[path];
+  if (!fb || !PHOTO_LIVE_HOST) return path;
+  return path.includes("hero-") ? fb : fb.replace("w=800", "w=600");
+}
 function photoFallback(img) {
   if (!img || img.dataset.fbStage === "done") return;
   const key = (img.getAttribute("src") || "").replace(/^\.?\//, "").split("?")[0];
@@ -96,4 +106,14 @@ function photoFallback(img) {
 }
 if (typeof window !== "undefined") window.photoFallback = photoFallback;
 if (typeof document !== "undefined") document.addEventListener("error", (e) => { if (e.target && e.target.tagName === "IMG") photoFallback(e.target); }, true);
-if (typeof module !== "undefined") module.exports = { PHOTO_FALLBACK };
+if (typeof document !== "undefined" && PHOTO_LIVE_HOST) {
+  const swap = root => root.querySelectorAll && root.querySelectorAll("img[src^='assets/']").forEach(img => {
+    const key = img.getAttribute("src").split("?")[0];
+    if (PHOTO_FALLBACK[key]) img.src = photoSrc(key);
+  });
+  const obs = new MutationObserver(muts => muts.forEach(m =>
+    m.addedNodes.forEach(n => { if (n.nodeType === 1) swap(n.parentNode || n); })));
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener("DOMContentLoaded", () => { swap(document); obs.disconnect(); });
+}
+if (typeof module !== "undefined") module.exports = { PHOTO_FALLBACK, photoSrc };

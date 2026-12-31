@@ -14,7 +14,8 @@ const at = async (name, fn) => { await fn(); passed++; console.log("ok -", name)
 const EXPECTED = [
   "/api/auth/request-otp", "/api/auth/verify-otp", "/api/auth/google",
   "/api/auth/demo-google", "/api/auth/config", "/api/auth/me",
-  "/api/auth/logout", "/api/admin/riders", "/api/catalog", "/api/search",
+  "/api/auth/logout", "/api/admin/customers",
+    "/api/admin/riders", "/api/catalog", "/api/search",
   "/api/orders", "/api/orders/mine", "/api/admin/orders",
   "/api/rider/orders", "/api/dispatch/eta", "/api/system/status",
 ];
@@ -76,7 +77,8 @@ function mockRes() {
   });
   await at("admin riders without session -> 401 (role check preserved)", async () => {
     const res = mockRes();
-    await handler({ url: "/api/admin/riders", method: "GET", headers: {} }, res);
+    await handler({ url: "/api/admin/riders",
+    method: "GET", headers: {} }, res);
     assert.ok([401, 403].includes(res.statusCode), res.statusCode);
   });
   console.log(`\n${passed} tests passed`);

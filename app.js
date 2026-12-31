@@ -196,7 +196,7 @@ if (typeof module !== "undefined" && module.exports) {
 if (typeof document !== "undefined") {
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const imgTag = (p, cls, eager) => PRODUCT_IMG[p.id] ? `<img class="${cls}" src="${PRODUCT_IMG[p.id]}" alt="${esc(p.name)} — sample photo" width="480" height="360" loading="${eager ? "eager" : "lazy"}" decoding="async" data-icon="${p.icon}" onerror="photoFallback(this)">` : `<span class="${cls} img-fallback" aria-hidden="true">${p.icon}</span>`;
+const imgTag = (p, cls, eager) => PRODUCT_IMG[p.id] ? `<img class="${cls}" src="${typeof photoSrc === "function" ? photoSrc(PRODUCT_IMG[p.id]) : PRODUCT_IMG[p.id]}" alt="${esc(p.name)} — sample photo" width="480" height="360" loading="${eager ? "eager" : "lazy"}" decoding="async" data-icon="${p.icon}" onerror="photoFallback(this)">` : `<span class="${cls} img-fallback" aria-hidden="true">${p.icon}</span>`;
 /* Per-user local data: guest keys are d1_<key> (legacy), logged-in keys are
    d1_u_<email>_<key> so orders/wishlist/cart stay tied to that email. */
 const USER_KEYS = ["cart", "wishlist", "orders", "addresses", "recent", "coupon", "selAddr", "profile"];
@@ -230,7 +230,7 @@ const state = {
     name: savedUserMeta.name || "", picture: savedUserMeta.picture || "",
     provider: savedUserMeta.provider || "otp", rider: savedUserMeta.rider || null } : null,
   authDemo: false, afterLogin: null,
-  authConfig: null, riders: [], adminTab: "overview", systemStatus: null,
+  authConfig: null, riders: [], customers: [], adminTab: "overview", systemStatus: null,
 };
 const roleOf = () => (state.user && state.user.role) || "guest";
 /* Shared demo order registry (device-level): customer, admin and rider
@@ -336,10 +336,10 @@ function renderCats() {
     `<button data-goto-cat="${c.id}" class="${state.cat === c.id && state.view === "catalog" ? "active" : ""}">${c.icon} ${esc(c.name)}</button>`).join("");
   $("#catGrid").innerHTML = CATEGORIES.map(c => {
     const n = PRODUCTS.filter(p => p.cat === c.id).length;
-    return `<button class="cat-card" data-goto-cat="${c.id}" style="background:${c.bg}"><img class="cat-img" src="${c.img}" alt="${esc(c.name)} — sample photo" width="400" height="300" loading="lazy" decoding="async" data-icon="${c.icon}" onerror="photoFallback(this)"><span class="cat-name">${esc(c.name)}</span><small>${n} items</small></button>`;
+    return `<button class="cat-card" data-goto-cat="${c.id}" style="background:${c.bg}"><img class="cat-img" src="${typeof photoSrc === "function" ? photoSrc(c.img) : c.img}" alt="${esc(c.name)} — sample photo" width="400" height="300" loading="lazy" decoding="async" data-icon="${c.icon}" onerror="photoFallback(this)"><span class="cat-name">${esc(c.name)}</span><small>${n} items</small></button>`;
   }).join("");
   $("#sideCats").innerHTML = all.map(c =>
-    `<button data-goto-cat="${c.id}" class="${state.cat === c.id ? "active" : ""}"><span>${c.img ? `<img class="side-thumb" src="${c.img}" alt="" width="64" height="48" loading="lazy" data-icon="${c.icon}" onerror="photoFallback(this)">` : c.icon} ${esc(c.name)}</span></button>`).join("");
+    `<button data-goto-cat="${c.id}" class="${state.cat === c.id ? "active" : ""}"><span>${c.img ? `<img class="side-thumb" src="${typeof photoSrc === "function" ? photoSrc(c.img) : c.img}" alt="" width="64" height="48" loading="lazy" data-icon="${c.icon}" onerror="photoFallback(this)">` : c.icon} ${esc(c.name)}</span></button>`).join("");
   $("#footCats").innerHTML = CATEGORIES.map(c => `<button data-goto-cat="${c.id}">${esc(c.name)}</button>`).join("");
 }
 function renderHome() {
@@ -529,7 +529,7 @@ function renderAdmin() {
       <td><span class="assign-ctl"><select data-assign-sel="${esc(o.id)}" aria-label="Rider for order ${esc(o.id)}">${riderOptions(o.riderEmail)}</select>
       <button class="btn outline" data-assign="${esc(o.id)}">Assign</button></span></td></tr>`).join("")}</tbody></table>`
     : `<p style="padding:16px" class="muted">No demo orders yet in this browser. Place a demo order as a customer, then assign a rider here.</p>`;
-  renderRiderAccessList();
+  renderRiderAccessList(); renderCustomerAccessList();
   if (state.adminTab === "system") renderSystemStatus();
   const q = state.adminQuery.toLowerCase();
   const rows = PRODUCTS.filter(p => !q || p.name.toLowerCase().includes(q) || CAT_NAME[p.cat].toLowerCase().includes(q));
@@ -556,6 +556,25 @@ async function loadRiders() {
   try {
     const { status, data } = await authFetch("/api/admin/riders");
     if (status === 200 && data.ok) { state.riders = data.riders || []; if (state.view === "admin") renderAdmin(); }
+  } catch { /* API unavailable in static preview */ }
+}
+function renderCustomerAccessList() {
+  const box = $("#customerAccessList"); if (!box) return;
+  box.innerHTML = state.customers.length ? `<table><thead><tr><th>Customer email</th><th>Status</th><th>Invited by</th><th>Invite mail</th><th>Actions</th></tr></thead>
+    <tbody>${state.customers.map(c => `<tr><td><strong>${esc(c.name || "—")}</strong><br><span class="muted small">${esc(c.email)}</span></td>
+      <td><span class="status-pill">${esc(c.status)}</span></td>
+      <td>${esc(c.invitedBy || "")}<br><span class="muted small">${c.invitedAt ? new Date(c.invitedAt).toLocaleDateString("en-IN") : ""}</span></td>
+      <td>${c.lastInviteSentAt ? "Sent " + new Date(c.lastInviteSentAt).toLocaleDateString("en-IN") : "Not sent"}</td>
+      <td><span class="assign-ctl"><button class="btn outline" data-customer-resend="${esc(c.email)}">Resend invite</button>
+      <button class="btn outline" data-customer-toggle="${esc(c.email)}">${c.status === "deactivated" ? "Reactivate" : "Deactivate"}</button>
+      <button class="btn outline danger" data-customer-remove="${esc(c.email)}">Remove</button></span></td></tr>`).join("")}</tbody></table>`
+    : `<p style="padding:16px" class="muted">No customers invited yet. Invite by email above — only invited emails can log in.</p>`;
+}
+async function loadCustomers() {
+  if (roleOf() !== "admin") return;
+  try {
+    const { status, data } = await authFetch("/api/admin/customers");
+    if (status === 200 && data.ok) { state.customers = data.customers || []; if (state.view === "admin") renderAdmin(); }
   } catch { /* API unavailable in static preview */ }
 }
 async function renderSystemStatus() {
@@ -664,7 +683,7 @@ function openInfo(title, html) { $("#infoTitle").textContent = title; $("#infoBo
 
 /* ----- events ----- */
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-add],[data-inc],[data-dec],[data-wish],[data-open],[data-goto-cat],[data-coupon],[data-nav],[data-help],[data-remove],[data-track],[data-reorder],[data-advance],[data-loc],[data-stock-inc],[data-stock-dec],[data-stock-toggle],[data-close-modal],[data-admin-tab],[data-assign],[data-rider-toggle],[data-rider-remove],[data-rider-act]");
+  const t = e.target.closest("[data-add],[data-inc],[data-dec],[data-wish],[data-open],[data-goto-cat],[data-coupon],[data-nav],[data-help],[data-remove],[data-track],[data-reorder],[data-advance],[data-loc],[data-stock-inc],[data-stock-dec],[data-stock-toggle],[data-close-modal],[data-admin-tab],[data-assign],[data-rider-toggle],[data-rider-remove],[data-rider-act],[data-customer-toggle],[data-customer-remove],[data-customer-resend]");
   if (!t) return;
   const d = t.dataset;
   if (d.add) { setQty(d.add, (state.cart[d.add] || 0) + 1); pushRecent(d.add); save(); toast(BY_ID[d.add].name + " added to cart"); if (!$("#productModal").hidden) openProduct(d.add); }
@@ -693,7 +712,7 @@ document.addEventListener("click", e => {
     if ((state.cart[p.id] || 0) > state.stockOverrides[p.id]) setQty(p.id, state.stockOverrides[p.id]); refresh(); }
   else if (d.stockToggle) { const p = BY_ID[d.stockToggle]; state.stockOverrides[p.id] = stockOf(p) > 0 ? 0 : 20;
     if (!state.stockOverrides[p.id]) delete state.cart[p.id]; refresh(); toast(p.name + (stockOf(p) ? " back in stock" : " marked out of stock")); }
-  else if (d.adminTab) { state.adminTab = d.adminTab; renderAdmin(); if (d.adminTab === "riders") loadRiders(); }
+  else if (d.adminTab) { state.adminTab = d.adminTab; renderAdmin(); if (d.adminTab === "riders") loadRiders(); if (d.adminTab === "customers") loadCustomers(); }
   else if (d.assign) {
     const sel = document.querySelector(`[data-assign-sel="${CSS.escape(d.assign)}"]`);
     const email = sel ? sel.value : "";
@@ -714,6 +733,20 @@ document.addEventListener("click", e => {
   else if (d.riderRemove) {
     if (confirm("Remove rider access for " + d.riderRemove + "?"))
       riderAccessCall("DELETE", { email: d.riderRemove }, "Rider access removed for " + d.riderRemove);
+  }
+  else if (d.customerToggle) {
+    const c = state.customers.find(x => x.email === d.customerToggle);
+    if (c) customerAccessCall("PATCH", { email: c.email,
+      status: c.status === "deactivated" ? "invited" : "deactivated" },
+      c.status === "deactivated" ? "Customer reactivated: " + c.email : "Customer deactivated: " + c.email);
+  }
+  else if (d.customerRemove) {
+    if (confirm("Remove customer access for " + d.customerRemove + "?"))
+      customerAccessCall("DELETE", { email: d.customerRemove }, "Customer access removed for " + d.customerRemove);
+  }
+  else if (d.customerResend) {
+    customerAccessCall("POST", { email: d.customerResend, action: "resend" },
+      "Invite resent to " + d.customerResend);
   }
   else if (d.riderAct) {
     const stage = { accepted: 2, picked: 3, delivered: 4, declined: 1 }[d.riderAct];
@@ -856,6 +889,35 @@ $("#grantRiderForm").addEventListener("submit", async e => {
     e.target.reset(); state.adminTab = "riders"; renderAdmin();
   }
 });
+/* admin customer-invite API */
+async function customerAccessCall(method, body, successMsg) {
+  try {
+    const res = await fetch("/api/admin/customers", { method,
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      credentials: "same-origin" });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) { toast(data.error || "Could not update customer access."); return null; }
+    state.customers = data.customers || state.customers;
+    toast(data.mailSent === false ? (data.note || "Saved — mail not sent.") : successMsg);
+    renderAdmin();
+    return data;
+  } catch { toast("Customer invite API unavailable here. Open the site via the local server or hosted site."); return null; }
+}
+$("#inviteCustomerForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const body = { email: String(f.get("email") || "").trim().toLowerCase(),
+    name: String(f.get("name") || "").trim() };
+  $("#inviteCustomerError").textContent = ""; $("#inviteCustomerMsg").textContent = "";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(body.email)) {
+    $("#inviteCustomerError").textContent = "Enter the customer's valid email address."; return;
+  }
+  const data = await customerAccessCall("POST", body, "Customer invited: " + body.email);
+  if (data) {
+    $("#inviteCustomerMsg").textContent = data.note || ("Invited " + body.email);
+    e.target.reset(); state.adminTab = "customers"; renderAdmin();
+  }
+});
 /* profile / data / admin */
 $("#profileForm").addEventListener("submit", e => {
   e.preventDefault();
@@ -957,7 +1019,7 @@ function clearScope(scope) {
   toast("Cleared: " + (labels[scope] || scope));
 }
 function exportMyData() {
-  const data = { app: "DevapatlaOne", version: "0.7.2", exportedAt: new Date().toISOString(),
+  const data = { app: "DevapatlaOne", version: "0.7.3", exportedAt: new Date().toISOString(),
     user: state.user ? state.user.email : null, settings: { ...settings }, profile: state.profile,
     area: state.area, cart: state.cart, wishlist: state.wishlist, orders: state.orders, addresses: state.addresses };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });

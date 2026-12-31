@@ -101,7 +101,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
       POSTGRES_URL: "postgres://u:secretpw@invalid-host.invalid/db",
       RESEND_API_KEY: "re_secretvalue", AUTH_SECRET: "topsecretvalue",
     });
-    assert.strictEqual(r.json.version, "0.7.2");
+    assert.strictEqual(r.json.version, "0.7.3");
     assert.strictEqual(r.json.databaseConfigured, true);
     assert.strictEqual(r.json.databaseEnvKey, "POSTGRES_URL");
     assert.strictEqual(r.json.databaseSchema, "devapatlaone");
@@ -116,6 +116,83 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     assert.strictEqual(bare.json.databaseConfigured, false);
     assert.strictEqual(bare.json.mailProvider, "none");
     assert.strictEqual(bare.json.authSecretConfigured, false);
+  });
+
+  await t("invite-only: admin invite CRUD authz + mail payload (mock sender)", async () => {
+    const sent = [];
+    const svc = auth.createAuthService({
+      env: { NODE_ENV: "production", AUTH_SECRET: "s".repeat(32),
+        DATABASE_URL: "postgres://u:p@host/db", RESEND_API_KEY: "k" },
+      isProd: true, store: auth.memoryStore(), genOtp: () => "135790",
+      mailer: async () => {}, mailSender: async mail => { sent.push(mail); },
+      googleVerifier: async cred => ({ email: cred, email_verified: true,
+        iss: "https://accounts.google.com", aud: "cid", exp: Date.now() / 1000 + 600 }),
+      googleClientId: "cid",
+    });
+    assert.strictEqual(svc.inviteOnly, true);
+    const req = email => ({ headers: { cookie: "d1_session=" +
+      auth.signSession("s".repeat(32), email, Date.now(),
+        { role: "customer", provider: "google" }) } });
+    // guest + customer + rider cannot manage invites
+    assert.strictEqual((await svc.adminListCustomers({ headers: {} })).status, 401);
+    assert.ok([401, 403].includes((await svc.adminInviteCustomer(req("c@example.com"),
+      { email: "x@example.com" })).status));
+    // non-invited OTP + Google blocked with clear message
+    const blocked = await svc.requestOtp("stranger@example.com", "9.9.9.9");
+    assert.strictEqual(blocked.status, 403);
+    assert.ok(blocked.json.error.includes("not invited"));
+    assert.strictEqual((await svc.googleLogin("stranger@example.com", "9.9.9.9")).status, 403);
+    // admin invites -> mail sent with login link
+    const adminReq = req("habeebc84@gmail.com");
+    const inv = await svc.adminInviteCustomer(adminReq,
+      { email: "Customer@Example.com", name: "Cust" });
+    assert.strictEqual(inv.status, 200);
+    assert.strictEqual(inv.json.mailSent, true);
+    assert.strictEqual(inv.json.customer.status, "invited");
+    assert.strictEqual(sent.length, 1);
+    assert.strictEqual(sent[0].to, "customer@example.com");
+    assert.ok(sent[0].text.includes("https://devapatlaone.vercel.app"));
+    assert.ok(sent[0].subject.includes("invited"));
+    // invited OTP works and flips invited -> active
+    assert.strictEqual((await svc.requestOtp("customer@example.com", "9.9.9.8")).status, 200);
+    const login = await svc.verifyOtp("customer@example.com", "135790");
+    assert.strictEqual(login.status, 200);
+    assert.strictEqual(login.json.user.role, "customer");
+    const list = await svc.adminListCustomers(adminReq);
+    assert.strictEqual(list.json.customers[0].status, "active");
+    // deactivated loses access immediately (me + OTP)
+    await svc.adminUpdateCustomer(adminReq, { email: "customer@example.com", status: "deactivated" });
+    const cookie = login.headers["Set-Cookie"].split(";")[0];
+    assert.strictEqual((await svc.me({ headers: { cookie } })).json.user, null);
+    assert.strictEqual((await svc.requestOtp("customer@example.com", "9.9.9.7")).status, 403);
+    // resend blocked while deactivated; reactivate + resend works; remove works
+    assert.strictEqual((await svc.adminResendInvite(adminReq,
+      { email: "customer@example.com" })).status, 400);
+    await svc.adminUpdateCustomer(adminReq, { email: "customer@example.com", status: "invited" });
+    assert.strictEqual((await svc.adminResendInvite(adminReq,
+      { email: "customer@example.com" })).json.mailSent, true);
+    assert.strictEqual((await svc.adminRemoveCustomer(adminReq,
+      { email: "customer@example.com" })).status, 200);
+    assert.strictEqual((await svc.requestOtp("customer@example.com", "9.9.9.6")).status, 403);
+    // admin email OTP allowed as customer, never admin
+    assert.strictEqual((await svc.requestOtp("habeebc84@gmail.com", "9.9.9.5")).status, 200);
+    const adminOtp = await svc.verifyOtp("habeebc84@gmail.com", "135790");
+    assert.strictEqual(adminOtp.json.user.role, "customer");
+  });
+  await t("invite without mail provider: saved, honest mailSent=false", async () => {
+    const svc = auth.createAuthService({ env: {}, isProd: false,
+      store: auth.memoryStore(), mailer: null, mailSender: null });
+    const adminReq = { headers: { cookie: "d1_session=" +
+      auth.signSession("x", "habeebc84@gmail.com", Date.now(), { provider: "demo-google" }) } };
+    // demo service secret is random; use demo-google login for a real session
+    const login = await svc.demoGoogleLogin("habeebc84@gmail.com", "Admin");
+    const cookie = login.headers["Set-Cookie"].split(";")[0];
+    const inv = await svc.adminInviteCustomer({ headers: { cookie } },
+      { email: "local@example.com" });
+    assert.strictEqual(inv.status, 200);
+    assert.strictEqual(inv.json.mailSent, false);
+    assert.ok(inv.json.note.includes("NOT sent"));
+    assert.strictEqual(svc.inviteOnly, false); // local demo stays open
   });
   await t("api function count stays 1", () => {
     const files = fs.readdirSync(path.join(__dirname, "..", "api"));

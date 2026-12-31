@@ -72,7 +72,9 @@ npm run fetch-photos # optional: download the 79 sample photos into assets/
 Product/category/hero photos are optional locally: until
 `npm run fetch-photos` has downloaded them into `assets/products/` and
 `assets/categories/`, `photo-fallback.js` automatically serves the same
-Pexels photos from the CDN (see `docs/IMAGE-CREDITS.md`).
+Pexels photos from the CDN (see `docs/IMAGE-CREDITS.md`). On the live
+host the CDN copy is primary (no local 404 flash); local dev is
+local-first.
 
 Without SMTP env vars the local server runs in **demo OTP mode**: the login
 screen clearly says so and shows the code on screen. That is only for local
@@ -229,7 +231,22 @@ but not these Node API routes as-is, so Vercel is the recommended host.
    `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` — Gmail with an
    **app password** (`smtp.gmail.com:587`) or Resend SMTP
    (`smtp.resend.com:587`, user `resend`, password = Resend API key).
-Leave `DEMO_OTP` unset/false in production. Check
+Leave `DEMO_OTP` unset/false in production.
+
+**Invite-only customers (v0.7.3):** in production with a database
+connected, only customer emails the admin has invited can log in (OTP
+or Google). Admin → **Customers & invites**: invite by email (+name),
+resend invite, deactivate/reactivate/remove — deactivation applies
+immediately, even to live sessions. Invite email (Resend API or SMTP)
+links to `APP_URL` (default https://devapatlaone.vercel.app) and
+explains OTP login; if mail is not configured the invite still saves
+access and the panel honestly shows mail was not sent. Non-invited
+emails get a clear "not invited yet" message. The one admin email may
+also shop as a customer via OTP (never admin role via OTP). Riders are
+unchanged (Google + admin-granted rider access). Resend note: the
+default `onboarding@resend.dev` sender only delivers to the Resend
+account owner's email until a domain is verified in Resend — verify a
+domain or use Gmail SMTP to invite real customers. Check
 `GET /api/system/status` — it reports `databaseConfigured`,
 `mailProvider` (resend/smtp/none) and `authSecretConfigured` booleans
 only, never values.

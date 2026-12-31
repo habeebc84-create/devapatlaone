@@ -61,6 +61,20 @@ CREATE TABLE IF NOT EXISTS devapatlaone.d1_rider_access (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+
+-- Customer invite-only access (v0.7.3): admin invites by email; only
+-- invited/active customers may log in (OTP or Google) in production.
+CREATE TABLE IF NOT EXISTS devapatlaone.d1_customer_access (
+  email TEXT PRIMARY KEY,
+  name TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'invited'
+    CHECK (status IN ('invited', 'active', 'deactivated')),
+  invited_by TEXT NOT NULL DEFAULT '',
+  invited_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  last_invite_sent_at TIMESTAMPTZ,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 -- ---------- catalog (PostgreSQL catalog, Blinkit-style component 2) ----------
 CREATE TABLE IF NOT EXISTS devapatlaone.d1_categories (
   id TEXT PRIMARY KEY,

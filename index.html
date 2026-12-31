@@ -310,7 +310,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
         <h3 data-i18n="about">About</h3>
         <p><img src="assets/logo.svg" alt="DevapatlaOne logo" width="220" height="47" class="about-logo about-logo-light">
            <img src="assets/logo-light.svg" alt="" width="220" height="47" class="about-logo about-logo-dark" aria-hidden="true"></p>
-        <p class="muted small">DevapatlaOne v7 (0.7.2) — original demo storefront for Devapatla. No real payment or delivery yet; prices, orders and settings stay in your browser.</p>
+        <p class="muted small">DevapatlaOne v7 (0.7.3) — original demo storefront for Devapatla. No real payment or delivery yet; prices, orders and settings stay in your browser.</p>
         <div class="btn-stack">
           <a class="btn outline" href="docs/DevapatlaOne-Website-Guide.html">Website guide</a> <a class="btn outline" href="docs/DevapatlaOne-Website-Guide.pdf">Guide PDF</a>
           <a class="btn outline" href="docs/IMAGE-CREDITS.md">Photo credits</a>
@@ -335,6 +335,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
       <div class="admin-tabs" role="tablist" aria-label="Admin sections">
         <button role="tab" data-admin-tab="overview" aria-selected="true">Overview &amp; orders</button>
         <button role="tab" data-admin-tab="riders" aria-selected="false">🛵 Riders &amp; access</button>
+        <button role="tab" data-admin-tab="customers" aria-selected="false">✉️ Customers &amp; invites</button>
         <button role="tab" data-admin-tab="inventory" aria-selected="false">Inventory</button>
         <button role="tab" data-admin-tab="system" aria-selected="false">System</button>
       </div>
@@ -360,6 +361,21 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
         </div>
         <h3>Riders with access</h3>
         <div id="riderAccessList" class="table-wrap"></div>
+      </div>
+            <div data-admin-pane="customers" hidden>
+        <div class="card-box">
+          <h3>Invite a customer</h3>
+          <p class="muted small">DevapatlaOne is <strong>invite-only</strong>: only invited customer emails can log in (OTP or Google). Invite by email — we email them the login link when mail is configured.</p>
+          <form id="inviteCustomerForm" class="form-grid" novalidate>
+            <label>Customer email<input name="email" type="email" required placeholder="customer@gmail.com" autocomplete="off"></label>
+            <label>Customer name (optional)<input name="name" placeholder="Customer name" autocomplete="off"></label>
+            <p class="form-error wide" id="inviteCustomerError" role="alert"></p>
+            <p class="muted small wide" id="inviteCustomerMsg" role="status"></p>
+            <button class="btn green" type="submit">Invite customer</button>
+          </form>
+        </div>
+        <h3>Invited customers</h3>
+        <div id="customerAccessList" class="table-wrap"></div>
       </div>
       <div data-admin-pane="inventory" hidden>
         <div class="sec-head wrap"><h3>Inventory (demo)</h3>
@@ -455,7 +471,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
   <div class="modal-card login-modal-card"><button class="icon-btn modal-x" data-close-modal aria-label="Close login">✕</button>
     <p class="logo login-logo"><img class="logo-mark" src="assets/logo-mark.svg" alt="" width="40" height="40"><span class="logo-word">devapatla<span>one</span></span></p>
     <h2 id="loginTitle">Login</h2>
-    <p class="muted">Admin &amp; riders sign in with <strong>Google</strong> (admin = one email only; riders need access granted by admin). Customers can use Google or email OTP.</p>
+    <p class="muted">Admin &amp; riders sign in with <strong>Google</strong> (admin = one email only; riders need access granted by admin). Customers are invite-only: admin invites by email, then they log in with Google or email OTP.</p>
     <div class="google-btn-wrap" data-google-btn></div>
     <div data-demo-google></div>
     <p class="form-error" data-google-error role="alert"></p>

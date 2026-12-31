@@ -144,3 +144,17 @@ Checked live via the GitHub connector (repo search + LICENSE/package.json
 
 Only free/open-source code is depended on; Neon/Resend free tiers are
 hosted services and are labelled as such.
+
+## Invite-only customer access (v0.7.3)
+
+`devapatlaone.d1_customer_access` (email, name, status
+invited/active/deactivated, invited_by, timestamps). Admin (one Google
+email) manages invites at Admin → Customers & invites
+(`/api/admin/customers`, admin-session only). In production with a DB
+configured, OTP request/verify and Google customer sign-in require an
+invited/active record (admin email exempt as customer; rider/admin
+roles unchanged); deactivation is rechecked per request so live
+sessions lose access immediately. Invite mail goes via Resend HTTPS
+API (`RESEND_API_KEY`) or SMTP (Nodemailer) with an `APP_URL` login
+link; unconfigured mail saves the invite and reports `mailSent:false`.
+Local demo uses the in-memory store and stays open for trying the flow.
