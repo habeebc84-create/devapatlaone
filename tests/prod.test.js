@@ -101,7 +101,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
       POSTGRES_URL: "postgres://u:secretpw@invalid-host.invalid/db",
       RESEND_API_KEY: "re_secretvalue", AUTH_SECRET: "topsecretvalue",
     });
-    assert.strictEqual(r.json.version, "0.7.10");
+    assert.strictEqual(r.json.version, "0.7.11");
     assert.strictEqual(r.json.databaseConfigured, true);
     assert.strictEqual(r.json.databaseEnvKey, "POSTGRES_URL");
     assert.strictEqual(r.json.databaseSchema, "devapatlaone");
@@ -297,6 +297,20 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
     assert.ok(app.includes("navigator.vibrate") && app.includes("haptic([12, 40, 18])"), "haptic on ADD");
     assert.ok(app.includes("d1_splash"), "once per session");
+  });
+  await t("v0.7.11: legal pages, no website guide in app", () => {
+    const root = path.join(__dirname, "..");
+    const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
+    const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
+    for (const v of ["terms","privacy","refunds","delivery","contact"]) {
+      assert.ok(home.includes('id="view-' + v + '"'), "legal view " + v);
+      assert.ok(home.includes('href="#' + v + '"'), "legal link " + v);
+      assert.ok(app.includes('"' + v + '"'), "hash view " + v);
+    }
+    assert.ok(home.includes("Terms &amp; Conditions") && home.includes("Privacy Policy"));
+    assert.ok(home.includes("Cash on Delivery (COD) only"));
+    assert.ok(!/Website guide|Guide PDF/.test(home), "no guide links in app");
+    assert.ok(!/Website Guide/.test(app), "no guide mention in app.js");
   });
   console.log(`\n${passed} prod tests passed`);
 })().catch(e => { console.error(e); process.exit(1); });

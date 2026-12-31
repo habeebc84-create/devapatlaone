@@ -185,7 +185,7 @@ th{background:#f6f7f2}
 input[type=search]{padding:9px 12px;border:1px solid #c9cec4;border-radius:9px}
 /* Footer / bottom nav / toast */
 .footer{background:#f3f4ee;border-top:1px solid var(--line);margin-top:20px}
-.footer-in{max-width:1280px;margin:0 auto;padding:36px 20px;display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:26px}
+.footer-in{max-width:1280px;margin:0 auto;padding:36px 20px;display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr 1fr;gap:26px}
 .footer h3{margin-top:0}.foot-logo{padding:0}
 .footer nav button{display:block;padding:5px 0;color:#3c453c;text-align:left}
 .footer nav button:hover{color:var(--green-dark);text-decoration:underline}
@@ -744,3 +744,10 @@ body{background:#f6f8f6}
 .footer{background:#eef4ee}
 .bottom-nav.dock button.active{color:#14532d;background:#e8f5ec}
 @media (max-width:768px){.cat-strip{border-radius:0;margin:0;padding:6px 12px}}
+
+/* v0.7.11 legal pages */
+.legal-view{max-width:860px;margin:0 auto;padding:8px 4px 24px}
+.legal{line-height:1.65}.legal h2{margin-top:0}.legal h3{margin:20px 0 6px}.legal p{margin:6px 0}
+.legal-links{margin-top:24px;padding-top:14px;border-top:1px solid var(--line)}
+.legal-links a{color:var(--green-dark);font-weight:600}
+@media(max-width:768px){.legal-view{padding-bottom:110px}.footer-in{padding-bottom:110px}}

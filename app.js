@@ -684,7 +684,7 @@ function renderRider() {
     <span class="assign-ctl">${actions(o)}</span></article>`).join("");
 }
 /* ----- views ----- */
-const HASH_VIEWS = ["home","catalog","wishlist","orders","checkout","account","admin","rider","settings"];
+const HASH_VIEWS = ["home","catalog","wishlist","orders","checkout","account","admin","rider","settings","terms","privacy","refunds","delivery","contact"];
 function showView(view) {
   state.view = view;
   /* Keep the URL hash in sync so deep links + browser back work. */
@@ -693,7 +693,7 @@ function showView(view) {
     if (location.hash !== want) history.replaceState(null, "", location.pathname + location.search + want);
   }
   document.body.dataset.view = view;
-  ["home", "catalog", "wishlist", "orders", "tracking", "checkout", "account", "admin", "rider", "settings"].forEach(v =>
+  ["home", "catalog", "wishlist", "orders", "tracking", "checkout", "account", "admin", "rider", "settings", "terms", "privacy", "refunds", "delivery", "contact"].forEach(v =>
     $("#view-" + v).hidden = v !== view);
   if (view === "home") renderHome();
   if (view === "catalog") renderCatalog();
@@ -1074,7 +1074,7 @@ function clearScope(scope) {
   toast("Cleared: " + (labels[scope] || scope));
 }
 function exportMyData() {
-  const data = { app: "DevapatlaOne", version: "0.7.10", exportedAt: new Date().toISOString(),
+  const data = { app: "DevapatlaOne", version: "0.7.11", exportedAt: new Date().toISOString(),
     user: state.user ? state.user.email : null, settings: { ...settings }, profile: state.profile,
     area: state.area, cart: state.cart, wishlist: state.wishlist, orders: state.orders, addresses: state.addresses };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -1357,7 +1357,7 @@ async function renderGoogleButtons() {
   const wraps = [...document.querySelectorAll("[data-google-btn]")];
   if (!cfg || !cfg.googleEnabled || !cfg.googleClientId) {
     wraps.forEach(w => w.innerHTML = cfg && cfg.demoGoogle ? "" :
-      `<p class="muted small">Google sign-in is not configured on this deployment yet (needs GOOGLE_CLIENT_ID — see the Website Guide).</p>`);
+      `<p class="muted small">Google sign-in is not configured on this deployment yet.</p>`);
     return;
   }
   try {
@@ -1382,7 +1382,7 @@ function demoGoogleHtml() {
   const priv = state.view === "admin" || state.view === "rider";
   return `<div class="demo-google">
     <p class="demo-note"><strong>Demo Google sign-in (local preview only).</strong>
-    Real Google needs <code>GOOGLE_CLIENT_ID</code> + authorised origins in Google Cloud Console (see guide).</p>
+    Real Google needs <code>GOOGLE_CLIENT_ID</code> + authorised origins in Google Cloud Console.</p>
     ${priv ? row("Admin", admin, "The one admin email") + row("Rider", "demo.rider@example.com", "Works after access is granted") : ""}
     ${row("Customer", "demo.customer@example.com", "Any customer email")}
   </div>`;
