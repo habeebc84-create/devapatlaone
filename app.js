@@ -679,8 +679,14 @@ function renderRider() {
     <span class="assign-ctl">${actions(o)}</span></article>`).join("");
 }
 /* ----- views ----- */
+const HASH_VIEWS = ["home","catalog","wishlist","orders","checkout","account","admin","rider","settings"];
 function showView(view) {
   state.view = view;
+  /* Keep the URL hash in sync so deep links + browser back work. */
+  if (typeof history !== "undefined" && HASH_VIEWS.includes(view)) {
+    const want = view === "home" ? "" : "#" + view;
+    if (location.hash !== want) history.replaceState(null, "", location.pathname + location.search + want);
+  }
   document.body.dataset.view = view;
   ["home", "catalog", "wishlist", "orders", "tracking", "checkout", "account", "admin", "rider", "settings"].forEach(v =>
     $("#view-" + v).hidden = v !== view);
@@ -1063,7 +1069,7 @@ function clearScope(scope) {
   toast("Cleared: " + (labels[scope] || scope));
 }
 function exportMyData() {
-  const data = { app: "DevapatlaOne", version: "0.7.8", exportedAt: new Date().toISOString(),
+  const data = { app: "DevapatlaOne", version: "0.7.9", exportedAt: new Date().toISOString(),
     user: state.user ? state.user.email : null, settings: { ...settings }, profile: state.profile,
     area: state.area, cart: state.cart, wishlist: state.wishlist, orders: state.orders, addresses: state.addresses };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -1445,7 +1451,12 @@ async function checkSession() {
   if (q) { state.query = q; state.cat = "all"; $("#searchInput").value = q; }
   if (CATEGORIES.some(c => c.id === cat)) state.cat = cat;
   const hashView = (location.hash || "").replace("#", "");
-  showView(q || cat ? "catalog" : ["home","catalog","wishlist","orders","checkout","account","admin","rider","settings"].includes(hashView) ? hashView : "home");
+  showView(q || cat ? "catalog" : HASH_VIEWS.includes(hashView) ? hashView : "home");
+  window.addEventListener("hashchange", () => {
+    const v = (location.hash || "").replace("#", "");
+    if (HASH_VIEWS.includes(v) && v !== state.view) showView(v);
+    else if (!v && state.view !== "home") showView("home");
+  });
   checkSession();
 })();
 }

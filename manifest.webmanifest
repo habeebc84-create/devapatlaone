@@ -1,10 +1,10 @@
 {
- "background_color": "#fbf7ea",
+ "background_color": "#fbfbf8",
  "categories": [
   "shopping",
   "food"
  ],
- "description": "Fresh groceries, dairy, snacks and daily essentials for Devapatla. Invite-only customers, cash on delivery.",
+ "description": "Fresh groceries, dairy, snacks and daily essentials for Devapatla. Open customer login, cash on delivery.",
  "display": "standalone",
  "icons": [
   {
@@ -51,5 +51,5 @@
   }
  ],
  "start_url": "/",
- "theme_color": "#0b3d1e"
+ "theme_color": "#177245"
 }

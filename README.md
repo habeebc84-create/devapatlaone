@@ -1,16 +1,15 @@
-# DevapatlaOne — demo quick-commerce storefront
+# DevapatlaOne — quick-commerce storefront
 
 An original Blinkit-**style** quick-commerce website for Devapatla: dense grocery
-catalogue, location-based ETA, live search, cart with coupons, demo checkout,
-simulated order tracking, wishlist, reorder, **Google sign-in for admin
+catalogue, location-based ETA, live search, cart with coupons, Cash on
+Delivery checkout, order tracking, wishlist, reorder, **Google sign-in for admin
 (one email only) and riders (access granted by admin)**, and an optional
 Postgres/OpenSearch/Valkey/PostGIS backend stack with honest fallbacks.
 
-> **Honest demo label:** branding, product names, prices and data are original.
-> No other brand's logo, assets, product photos, copy or private APIs are used.
-> Checkout/payment/delivery are simulated in the browser — no real payment is
-> taken and nothing is delivered. Cart, wishlist, addresses and orders live only
-> in the visitor's `localStorage`.
+> **Original branding:** product names, prices and data are original. No other
+> brand's logo, assets, product photos, copy or private APIs are used.
+> Payment is Cash on Delivery only for now. Cart/wishlist/addresses are kept
+> per customer in the browser; orders also post to the API when configured.
 
 > **GitHub snapshot note:** the first GitHub push is a text-only snapshot, so
 > binary files (product/category/banner photos in `assets/`, PNG icons/OG
@@ -236,9 +235,9 @@ but not these Node API routes as-is, so Vercel is the recommended host.
    (`smtp.resend.com:587`, user `resend`, password = Resend API key).
 Leave `DEMO_OTP` unset/false in production.
 
-**Invite-only customers (v0.7.4):** in production with a database
-connected, only customer emails the admin has invited can log in (OTP
-or Google). Admin → **Customers & invites**: invite by email (+name),
+**Customer login (open since v0.7.7):** any customer can log in with
+Google or email OTP — no invite needed. (v0.7.4 was invite-only; the
+admin customer list/invite mail below is now optional.) Admin → **Customers & invites**: invite by email (+name),
 resend invite, deactivate/reactivate/remove — deactivation applies
 immediately, even to live sessions. Invite email (Resend API or SMTP)
 links to `APP_URL` (default https://devapatlaone.vercel.app) and
@@ -315,4 +314,5 @@ no hotlinked images.
 - **v0.7.6 UI + errors + COD + app:** full UI/error audit fixes (tablet header overflow, mobile catalog grid, location truncation, tap targets), Cash on Delivery ONLY (UPI/card later, not selectable; server enforces COD), installable PWA (manifest + service worker + icons, API network-only), entry splash animation (own logo, ~1.2s, tap-skip, once/session, reduced-motion off) with staggered hero/category entrance.
 - **v0.7.7 phone dock:** floating bottom dock on phones (≤768px) — Home / Categories / Search / Cart with count badge / Account, own SVG icons, active state, safe-area aware, hides on checkout, cart drawer, modals and while typing; sticky cart bar sits above it. Desktop unchanged.
 - **v0.7.7 open login + live wording + top dock:** customer login is OPEN (Google or email OTP, no invite needed; admin customer list/invite mail optional, deactivation still blocks that customer). Admin still one Google email; delivery riders only when admin adds them. Demo banner/wording removed from customer UI — live Cash on Delivery wording. Sticky top header dock polished (desktop + mobile, no overflow). Cart animations: fly-to-cart image, badge pop, drawer slide-in, stepper pop, total count-up, empty-cart float (reduced-motion off).
+- **v0.7.9 error-audit fixes:** hash deep-link/back-button routing, stray header tag, manifest/robots/sitemap stale+relative URLs, API catalog/search image URLs now Pexels CDN (local jpg paths 404 live), API trailing-slash redirect, security headers.
 - **v0.7.8 single Market theme:** theme switcher and Settings theme section removed; Fresh/Dark/Sunny/Ocean/Village gone. One clean white + green Market look (reference-inspired layout only, own branding/products).

@@ -101,7 +101,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
       POSTGRES_URL: "postgres://u:secretpw@invalid-host.invalid/db",
       RESEND_API_KEY: "re_secretvalue", AUTH_SECRET: "topsecretvalue",
     });
-    assert.strictEqual(r.json.version, "0.7.8");
+    assert.strictEqual(r.json.version, "0.7.9");
     assert.strictEqual(r.json.databaseConfigured, true);
     assert.strictEqual(r.json.databaseEnvKey, "POSTGRES_URL");
     assert.strictEqual(r.json.databaseSchema, "devapatlaone");
@@ -265,6 +265,27 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     assert.ok(!home.includes("themeBtn") && !home.includes("themeSwatches"), "no theme switcher");
     assert.ok(!css.includes('data-theme="dark"') && !css.includes('data-theme="village"'), "one theme in css");
     assert.ok(home.includes('dataset.theme="market"'));
+  });
+  await t("v0.7.9: error-audit fixes", async () => {
+    const root = path.join(__dirname, "..");
+    const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
+    const spans = (home.match(/<span[\s>]/g) || []).length, closes = (home.match(/<\/span>/g) || []).length;
+    assert.strictEqual(spans, closes, "balanced span tags");
+    const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
+    assert.ok(app.includes("hashchange") && app.includes("HASH_VIEWS"), "hash routing");
+    const manifest = fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8");
+    assert.ok(!/invite-only/i.test(manifest) && manifest.includes("#177245"), "manifest open login + theme");
+    assert.ok(fs.readFileSync(path.join(root, "robots.txt"), "utf8").includes("https://devapatlaone.vercel.app/sitemap.xml"));
+    assert.ok(fs.readFileSync(path.join(root, "sitemap.xml"), "utf8").includes("<loc>https://devapatlaone.vercel.app/</loc>"));
+    const vercel = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
+    assert.ok(vercel.redirects.some(r => r.source.includes("/api/")), "api trailing-slash redirect");
+    assert.ok(JSON.stringify(vercel.headers).includes("nosniff"), "security headers");
+    const backend = require("../lib/backend.js");
+    const cat = await backend.catalog({});
+    assert.ok(cat.json.products.every(p => !p.img || p.img.startsWith("https://")), "catalog imgs are CDN URLs");
+    assert.ok(cat.json.categories.every(c => !c.img || c.img.startsWith("https://")), "category imgs are CDN URLs");
+    const s = await backend.searchApi("milk", {});
+    assert.ok(s.json.results.every(p => !p.img || p.img.startsWith("https://")), "search imgs are CDN URLs");
   });
   console.log(`\n${passed} prod tests passed`);
 })().catch(e => { console.error(e); process.exit(1); });
