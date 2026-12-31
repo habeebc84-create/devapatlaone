@@ -1,0 +1,21 @@
+{
+  "dependencies": {
+    "google-auth-library": "^10.9.1",
+    "ioredis": "^6.2.0",
+    "nodemailer": "^11.4.1",
+    "pg": "^8.23.1"
+  },
+  "description": "DevapatlaOne \u2014 original Blinkit-style quick-commerce demo with email OTP + Google admin/rider auth and optional Postgres/search/cache backend",
+  "engines": {
+    "node": ">=20"
+  },
+  "name": "devapatlaone",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/logic.test.js && node tests/auth.test.js && node tests/backend.test.js",
+    "seed": "node scripts/seed.mjs",
+    "index-search": "node scripts/index-search.mjs"
+  },
+  "version": "0.7.0"
+}

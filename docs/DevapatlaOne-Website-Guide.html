@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>DevapatlaOne — Website Guide</title>
+<style>@page{size:A4;margin:18mm}body{font-family:system-ui,'Segoe UI',Roboto,sans-serif;color:#1c1c1c;line-height:1.55;max-width:760px;margin:0 auto;padding:24px}
+h1{color:#9e2a1b;border-bottom:4px solid #ffc233;padding-bottom:8px}h2{color:#7c1d12;margin-top:28px;page-break-after:avoid}
+img{max-width:100%;border:1px solid #e6e8e3;border-radius:12px;margin:10px 0}
+pre{background:#173d1d;color:#eaf6ec;padding:14px;border-radius:10px;overflow:auto;white-space:pre-wrap}
+code{background:#fff3cf;padding:1px 5px;border-radius:5px}pre code{background:none}
+li{margin:4px 0}table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.92rem}
+th,td{border:1px solid #d8ddd2;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef6e4}</style></head><body><h1>DevapatlaOne — Website Guide</h1>
+<p><em>Demo quick-commerce storefront for Devapatla · v7, 31 Dec 2026 · GitHub: habeebc84-create/devapatlaone · Not deployed/hosted yet</em></p>
+<p><img src="../assets/logo.svg" alt="DevapatlaOne logo" style="max-width:320px;border:0"></p>
+<p><img src="img/desktop-v7.jpg" alt="DevapatlaOne home (desktop, Village Market theme)"></p>
+<h2>What this is</h2>
+<p>DevapatlaOne is an original Blinkit-<strong>style</strong> grocery website: tomato-red Village Market header with its own logo, delivery-time chip, live search, category tiles with real photos, dense product rails, cart, coupons, demo checkout and simulated order tracking. Branding, product names, prices and code are original — no other brand&#x27;s logo, assets, product photos or copy are used.</p>
+<p><strong>Honest demo label:</strong> checkout, payment and delivery are simulated in the browser. No real payment is taken, nothing is delivered, and cart/wishlist/addresses/orders live only in the visitor&#x27;s <code>localStorage</code>.</p>
+<h2>Features</h2>
+<ul>
+<li><strong>Home:</strong> 3 photo offer banners, coupon strip, 8 photo category tiles, Bestsellers / Today&#x27;s big discounts / Fresh fruits, veg &amp; dairy / Snacks &amp; cold drinks rails, Buy-again rail.</li>
+<li><strong>Catalogue:</strong> 72 products in 8 categories; <strong>68 products have a real sample photo</strong> (Pexels, see IMAGE-CREDITS.md), 4 keep a clean icon tile (Jaggery Block, Coconut Hair Oil, Ragi Flour, Buttermilk Spiced). Category filter, search with photo suggestions, sort, veg-only and in-stock filters, discount badges, delivery-time chip, ADD → quantity stepper, out-of-stock/low-stock states, product detail modal with photo.</li>
+<li><strong>Location:</strong> 6 Devapatla-area choices; ETA updates in the header and on product cards.</li>
+<li><strong>Cart &amp; coupons:</strong> photo thumbnails, bill details, free-delivery progress (free ≥ ₹199, handling free ≥ ₹499), coupons FIRST50 / FREEDEL / FRESH20, mobile sticky &quot;View cart&quot; bar.</li>
+<li><strong>Checkout (demo):</strong> saved/new address with validation (10-digit phone, 6-digit PIN), UPI/Card/COD choice labelled demo, place order.</li>
+<li><strong>Orders:</strong> confirmation, 5-stage simulated tracking, order history, reorder, wishlist.</li>
+<li><strong>Email OTP login:</strong> tap <strong>Login</strong> (or checkout prompts you) → enter email → 6-digit code boxes with paste/auto-advance, 30-second resend cooldown, clear wrong/expired/too-many-attempts errors. Guests can browse and fill the cart; login is required to place an order. After login the header/account show your email, checkout email is prefilled, and cart/wishlist/orders/addresses are saved per email on the device (guest cart/wishlist merge in on first login). Logout is in Account.</li>
+<li><strong>Own logo (v4):</strong> original hand-coded SVG mark — lime tile, grocery bag, leaf and speed ticks — in the header, login, footer, favicon, apple-touch icon, OG image and this guide. Files: <code>assets/logo.svg</code>, <code>logo-light.svg</code>, <code>logo-dark.svg</code>, <code>logo-mark.svg</code>.</li>
+<li><strong>Themes (v7):</strong> <strong>Village Market</strong> (tomato-red header, marigold cart button, cream background, deep-green buttons — new default for new visitors), Fresh (deep green + cream), Dark, Sunny (classic yellow) and Ocean (teal). Switch from the header ◐ menu or Settings → Appearance. A saved choice is always respected; the choice is remembered on the device, applies before first paint, and a first visit follows the device light/dark preference (dark device → Dark, otherwise Village Market).</li>
+<li><strong>Settings (v4):</strong> Appearance (theme, density, reduce motion), Account (login/logout, profile, address), Notifications (local-only toggles), Delivery preferences (preferred area/ETA, delivery instructions, veg-only default), Language (English/Telugu/Hindi main labels; product names stay English), Privacy &amp; data (export JSON, clear cart/wishlist/orders/settings/all), About. Everything saves on the device and actually applies.</li>
+<li><strong>Google admin + riders (v5):</strong> Admin is restricted to Google sign-in with <strong>exactly one email</strong> (<code>ADMIN_EMAIL</code>, default <code>habeebc84@gmail.com</code>) — no admin list, and email-OTP login never grants admin. Admin panel tabs: Overview &amp; orders (assign riders), <strong>Riders &amp; access</strong> (grant/deactivate/remove rider access by Google email), Inventory, System. Riders sign in with Google and get a dashboard (assigned deliveries, accept/decline, picked/out-for-delivery, delivered — reflected in customer tracking) only while admin-granted access is active; revocation applies immediately. Customers keep email OTP (Google also works, as customer). Roles are resolved on the server for every request; admin APIs return 401/403 to everyone else.</li>
+<li><strong>Backend stack (v6):</strong> optional PostgreSQL (orders/catalog/inventory, ACID + transactional outbox), OpenSearch/Typesense/pg_trgm search, Valkey/Redis/Upstash hot cache, PostGIS dispatch ETA — each with an honest labelled fallback so the site works with zero services configured. Admin → System shows each component&#x27;s mode. Design, corrected licences and free-tier plan: <code>docs/ARCHITECTURE.md</code>; CDC future: <code>docs/cdc.md</code>.</li>
+</ul>
+<p><img src="img/mobile-v7.jpg" alt="Mobile home (Village Market)" style="max-width:340px"> <img src="img/settings-v7.jpg" alt="Settings — theme picker"> <img src="img/dark-v4.jpg" alt="Dark theme"></p>
+<p><img src="img/logo-v4.jpg" alt="Logo sheet"></p>
+<h2>How the customer flow works</h2>
+<ul>
+<li>1. Pick delivery area → ETA shows in the header.</li>
+<li>2. Browse categories/rails or search → open a product → ADD (stepper adjusts quantity).</li>
+<li>3. Open cart → apply coupon → check bill → checkout → login with email OTP if asked → save address → choose demo payment → place demo order.</li>
+<li>4. Track the simulated order (confirmed → packing → rider assigned → out for delivery → delivered), then reorder from Orders.</li>
+</ul>
+<h2>Email OTP login — how it works, demo vs real</h2>
+<ul>
+<li>1. Enter email → server generates a crypto-random 6-digit code, stores <strong>only its HMAC hash</strong>, 5-minute expiry, single-use, max 5 wrong attempts, 30-second resend cooldown, rate limits per email/IP.</li>
+<li>2. <strong>Real mode:</strong> the code is emailed via <strong>Nodemailer</strong> (open source, MIT-0, github.com/nodemailer/nodemailer) over SMTP. Session = HMAC-signed HttpOnly cookie, 7 days. Optional <strong>pg / node-postgres</strong> (MIT) stores challenges/users in Postgres when <code>DATABASE_URL</code> is set (Neon free tier); otherwise server memory (local/demo only).</li>
+<li>3. <strong>Demo mode (this preview):</strong> no SMTP is configured, so the login screen clearly says demo mode and shows the code on screen. In production without SMTP the login fails closed — no code is shown. Better Auth (MIT) was checked and not used: its OTP plugin needs a heavier framework + DB-adapter setup than this static site needs.</li>
+<li>4. <strong>To turn on real email after hosting (Habeeb&#x27;s step):</strong> in Vercel environment variables set <code>AUTH_SECRET</code>, <code>DATABASE_URL</code>, <code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_SECURE</code>, <code>SMTP_USER</code>, <code>SMTP_PASS</code>, <code>MAIL_FROM</code> — Gmail app password (<code>smtp.gmail.com:587</code>) or Resend free SMTP (<code>smtp.resend.com:587</code>). Never paste secret values in chat or code; <code>.env.example</code> lists names only.</li>
+</ul>
+<p><img src="img/login-v3.jpg" alt="Login with email OTP"></p>
+<h2>Google admin &amp; riders — roles, demo vs real (v5)</h2>
+<table><thead><tr><th>Role</th><th>How they sign in</th><th>Access</th></tr></thead><tbody>
+<tr><td>Admin</td><td>Google, <strong>only</strong> the one <code>ADMIN_EMAIL</code></td><td>Admin panel: orders, rider access grant/revoke, inventory, system status</td></tr>
+<tr><td>Rider</td><td>Google + active access granted by admin</td><td>Rider dashboard: assigned deliveries, accept/decline, picked, delivered</td></tr>
+<tr><td>Customer</td><td>Email OTP or Google</td><td>Shop, cart, checkout, orders, tracking</td></tr>
+</tbody></table>
+<p><img src="img/google-login-v5.jpg" alt="Login — Google for admin/riders, OTP for customers"></p>
+<ul>
+<li>1. <strong>Real Google:</strong> the browser gets a Google ID token (Google Identity Services); the server verifies it with <strong>google-auth-library</strong> (Apache-2.0) — signature, audience, issuer, expiry, <code>email_verified</code> — then resolves the role from the verified email. The client never supplies a role.</li>
+<li>2. <strong>Demo Google (this preview):</strong> no <code>GOOGLE_CLIENT_ID</code> is configured, so login/admin/rider screens show a clearly-labelled demo panel (Admin / Rider / Customer). It uses the same server role rules; only the identity proof is simulated, so it is hard-blocked in production.</li>
+<li>3. <strong>Granting a rider:</strong> Admin → Riders &amp; access → enter the rider&#x27;s Google email (+ name/phone/vehicle) → Grant. Deactivate/remove any time; the rider loses access immediately, even with a live session.</li>
+<li>4. <strong>To turn on real Google after hosting (Habeeb&#x27;s step):</strong> Google Cloud Console → Credentials → Create OAuth client ID → Web application; authorised JavaScript origins <code>http://localhost:8000</code> + the Vercel domain (no redirect URI needed); set <code>GOOGLE_CLIENT_ID</code> (public ID, no client secret needed) and <code>ADMIN_EMAIL</code> in Vercel env vars. Never paste secrets in chat.</li>
+</ul>
+<p><img src="img/riders-v5.jpg" alt="Admin — Riders &amp; access"> <img src="img/rider-v5.jpg" alt="Rider dashboard"></p>
+<h2>Backend stack — Blinkit-style components, free/open-source (v6)</h2>
+<table><thead><tr><th>Component</th><th>Implementation</th><th>Licence (verified)</th></tr></thead><tbody>
+<tr><td>PostgreSQL orders/catalog/inventory</td><td><code>db/schema.sql</code>, ACID orders + stock + outbox, <code>scripts/seed.mjs</code></td><td>PostgreSQL License (not MIT)</td></tr>
+<tr><td>Search</td><td>OpenSearch / Typesense REST adapters, pg_trgm + local fallback</td><td>OpenSearch Apache-2.0; Typesense server GPL-3.0 (not MIT)</td></tr>
+<tr><td>Hot cache</td><td>Upstash Redis REST or ioredis (Valkey/Redis), TTL + invalidation</td><td>Valkey BSD-3; Redis 7.4+ RSALv2/SSPL, 8.x +AGPLv3 option</td></tr>
+<tr><td>Dispatch geo</td><td>PostGIS <code>ST_Contains</code>/<code>ST_Distance</code>, haversine fallback</td><td>PostGIS GPL-2.0-or-later</td></tr>
+<tr><td>CDC</td><td>Transactional outbox now; Debezium→Kafka later (<code>docs/cdc.md</code>)</td><td>Apache-2.0 (both)</td></tr>
+</tbody></table>
+<p>Free hosting plan: Vercel (site+APIs) + Neon Postgres free (Supabase free projects are used) + Upstash Redis free; search defaults to Postgres pg_trgm because OpenSearch has no true free managed tier. Local full-stack: <code>docker compose up -d</code>. Full detail: <code>docs/ARCHITECTURE.md</code>.</p>
+<p><img src="img/system-v6.jpg" alt="Admin — System status"></p>
+<h2>Photos</h2>
+<p>Sample photos from <strong>Pexels</strong> under the Pexels licence (free to use; attribution not required). Full per-photo list: <code>docs/IMAGE-CREDITS.md</code>. Images are stored in <code>assets/products/</code> and <code>assets/categories/</code>, resized/compressed (about 1.7 MB total for 79 photos), lazy-loaded below the fold, with alt text. Before a real launch, replace sample photos with the shop&#x27;s own product photos.</p>
+<h2>Run locally</h2>
+
+<pre>
+cd devapatlaone
+npm install
+npm start     # http://localhost:8000 — site + OTP API in demo mode
+npm test      # logic + auth (OTP/Google/roles) + backend tests
+
+</pre>
+<h2>GitHub &amp; host free (next, on approval)</h2>
+<p>This code lives in the GitHub repo <code>habeebc84-create/devapatlaone</code> (index at root, no build step) and is <strong>not deployed/hosted yet</strong>. Next, on Habeeb's approval: deploy free on Vercel (static + <code>api/</code> functions, output = repo root), set the env vars above for real Google/OTP/database, verify the live link on desktop + mobile, and update the canonical/sitemap domain.</p>
+<h2>Next steps for a real store</h2>
+<ul>
+<li>Backend + database are code-ready (v6); still needed: create free Neon Postgres, run schema+seed, set env vars, real stock per dark store.</li>
+<li>Auth is built (OTP + Google admin/riders); still needed: Google Cloud OAuth client + production env vars, live rider GPS/maps.</li>
+<li>Payment gateway with server-verified webhook before marking any order paid; coupon redemption in a transaction.</li>
+<li>Shop&#x27;s own product photos, real prices/stock, FSSAI/GST details, returns/refund policy, support contact.</li>
+<li>Analytics, Search Console, custom domain, backups and monitoring.</li>
+</ul>
+<h2>Security &amp; SEO notes</h2>
+<p>Prices are always recomputed from the catalogue (never trusted from stored cart data), quantities are clamped, user input is escaped, no API keys/secrets are in the site, <code>.env*</code> is gitignored. SEO: title/description/Open Graph/JSON-LD, semantic headings, alt text, <code>robots.txt</code> + <code>sitemap.xml</code> (update the domain after deploy). The 14-point security checklist and its demo limitations are in the README.</p></body></html>

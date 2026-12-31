@@ -1,0 +1,89 @@
+# DevapatlaOne local full-stack (v6) — LOCAL DEVELOPMENT ONLY.
+#   docker compose up -d            # Postgres+PostGIS, Valkey, OpenSearch
+#   DATABASE_URL=postgres://devapatlaone:devapatlaone@localhost:5432/devapatlaone node scripts/seed.mjs
+#   OPENSEARCH_URL=http://localhost:9200 node scripts/index-search.mjs
+#   REDIS_URL=redis://localhost:6379 DATABASE_URL=... OPENSEARCH_URL=... npm start
+# Optional CDC profile (future, see docs/cdc.md):
+#   docker compose --profile cdc up -d
+#
+# WARNINGS:
+# - Passwords below are throwaway local-dev values. Never reuse them
+#   anywhere real, never expose these ports to the internet.
+# - OpenSearch security is DISABLED for local convenience only.
+# - Licences: PostgreSQL License; PostGIS GPL-2.0-or-later; Valkey
+#   BSD-3-Clause; OpenSearch Apache-2.0; Kafka/Debezium Apache-2.0.
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: devapatlaone
+      POSTGRES_USER: devapatlaone
+      POSTGRES_PASSWORD: devapatlaone
+    ports:
+      - "5432:5432"
+    volumes:
+      - d1_pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U devapatlaone -d devapatlaone"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    command: ["valkey-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - d1_valkey:/data
+
+  opensearch:
+    image: opensearchproject/opensearch:2
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"   # local only — never in production
+      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    volumes:
+      - d1_opensearch:/usr/share/opensearch/data
+
+  # ---- optional CDC profile: Debezium -> Kafka (docs/cdc.md) ----
+  kafka:
+    image: apache/kafka:3.9.0
+    profiles: ["cdc"]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    ports:
+      - "9092:9092"
+
+  debezium:
+    image: quay.io/debezium/connect:3.0
+    profiles: ["cdc"]
+    depends_on:
+      - kafka
+      - postgres
+    environment:
+      BOOTSTRAP_SERVERS: kafka:9092
+      GROUP_ID: devapatlaone-connect
+      CONFIG_STORAGE_TOPIC: d1_connect_configs
+      OFFSET_STORAGE_TOPIC: d1_connect_offsets
+      STATUS_STORAGE_TOPIC: d1_connect_status
+    ports:
+      - "8083:8083"
+
+volumes:
+  d1_pgdata:
+  d1_valkey:
+  d1_opensearch:

@@ -1,0 +1,249 @@
+# DevapatlaOne — demo quick-commerce storefront
+
+An original Blinkit-**style** quick-commerce website for Devapatla: dense grocery
+catalogue, location-based ETA, live search, cart with coupons, demo checkout,
+simulated order tracking, wishlist, reorder, **Google sign-in for admin
+(one email only) and riders (access granted by admin)**, and an optional
+Postgres/OpenSearch/Valkey/PostGIS backend stack with honest fallbacks.
+
+> **Honest demo label:** branding, product names, prices and data are original.
+> No other brand's logo, assets, product photos, copy or private APIs are used.
+> Checkout/payment/delivery are simulated in the browser — no real payment is
+> taken and nothing is delivered. Cart, wishlist, addresses and orders live only
+> in the visitor's `localStorage`.
+
+> **GitHub snapshot note:** the first GitHub push is a text-only snapshot, so
+> binary files (product/category/banner photos in `assets/`, PNG icons/OG
+> image, guide PDF) are **pending manual upload** from the full project zip.
+> Meanwhile the site loads the same sample photos from the Pexels CDN via
+> `photo-fallback.js` (local files are preferred automatically once uploaded),
+> and the website guide is available as `docs/DevapatlaOne-Website-Guide.html`.
+> The full local version already has all photos in `assets/`.
+
+## Stack and why
+
+Static **HTML + CSS + vanilla JS** storefront (no build step) plus small
+Node serverless API routes for email-OTP login. Chosen because it opens fast
+on cold load (small files, no framework bundle; product/category/banner
+photos are local sample photos from Pexels in `assets/` — see
+`docs/IMAGE-CREDITS.md`), is trivially repo-ready (index at root), and
+deploys free to Vercel (static + `api/` functions). The trade-off:
+catalogue/cart logic still runs client-side, so a real launch needs the
+backend described below (server-side prices, payments webhook) before
+taking real orders.
+
+### Open source used for mail + OTP login (verified on npm/GitHub, 31 Dec 2026)
+- **Nodemailer 11.4.1** — MIT-0 — https://github.com/nodemailer/nodemailer —
+  sends the OTP email over SMTP (Node >= 20). It only sends; real delivery
+  needs SMTP credentials in server env vars (see below).
+- **pg (node-postgres) 8.23.1** — MIT — https://github.com/brianc/node-postgres —
+  optional durable storage for OTP challenges/users when `DATABASE_URL` is
+  set (e.g. Neon Postgres free tier).
+- **Better Auth 1.7.32** (MIT, https://github.com/better-auth/better-auth)
+  was evaluated and **not used**: its email-OTP plugin needs a framework +
+  database-adapter setup that is heavier than this static site needs. The
+  OTP rules (hashing, expiry, attempts, rate limits, signed session cookie)
+  are implemented directly in `lib/auth.js` using Node's built-in crypto.
+  No GitHub code was vendored/copied; only published npm packages are used.
+
+### Open source used for Google auth + backend stack (verified 31 Dec 2026)
+- **google-auth-library 10.9.1** — Apache-2.0 — verifies Google ID tokens
+  server-side (signature, audience, issuer, expiry, email_verified).
+  v11 needs Node >= 22; v10 supports Node >= 18, matching engines >= 20.
+- **ioredis 6.2.0** — MIT — Valkey/Redis client for `REDIS_URL`
+  (Upstash Redis REST via fetch is the serverless alternative).
+- Server software (optional, via docker/env): PostgreSQL (PostgreSQL
+  License, not MIT), PostGIS (GPL-2.0-or-later), OpenSearch (Apache-2.0),
+  Typesense server (GPL-3.0, **not** MIT; clients Apache-2.0), Valkey
+  (BSD-3-Clause; Redis 7.4+ is RSALv2/SSPL, Redis 8 adds AGPLv3),
+  Debezium + Kafka (Apache-2.0, future CDC). Full corrected table:
+  `docs/ARCHITECTURE.md`.
+
+## Run locally
+
+```bash
+cd devapatlaone
+npm install
+npm start            # http://localhost:8000 — site + /api/auth/* (demo OTP mode)
+npm test             # pricing/coupon logic + OTP auth tests
+```
+
+Without SMTP env vars the local server runs in **demo OTP mode**: the login
+screen clearly says so and shows the code on screen. That is only for local
+preview — production without SMTP fails closed (no code is shown or sent).
+Without `GOOGLE_CLIENT_ID`, local preview shows a clearly-labelled **Demo
+Google sign-in** panel (Admin/Rider/Customer) using the same server role
+rules; demo Google is hard-blocked in production.
+
+Local full-stack (optional): `docker compose up -d` (PostGIS + Valkey +
+OpenSearch), then `node scripts/seed.mjs` and
+`node scripts/index-search.mjs` with the env vars in `.env.example`.
+
+## What's inside
+
+- Header: **own original logo** (lime tile, grocery bag + leaf + speed ticks;
+  `assets/logo.svg`, `logo-light.svg`, `logo-dark.svg`, `logo-mark.svg`,
+  favicon + apple-touch + OG image), delivery-area picker (ETA changes), live
+  search with suggestions, wishlist/orders/account/demo-admin, theme menu,
+  Settings, cart button with count+total
+- 72 original products in 8 categories (68 with real Pexels sample photos,
+  4 with a clean icon tile; all 8 category tiles + 3 hero banners have photos), category pages, sort (price/discount/
+  rating/popularity), veg-only + in-stock filters, product detail modal,
+  ADD → quantity stepper, out-of-stock and low-stock states
+- Hero/offer banners and working coupons: `FIRST50` (₹50 off ₹299+),
+  `FREEDEL` (free delivery ₹99+), `FRESH20` (20% off up to ₹80, ₹199+)
+- Cart drawer: quantity edit/remove, bill details (subtotal, savings, delivery
+  fee free ≥ ₹199, handling free ≥ ₹499), free-delivery progress bar
+- Checkout: saved/new address with validation (10-digit phone, 6-digit PIN),
+  UPI/Card/COD choice labelled demo, place order
+- Order confirmation + simulated tracking timeline (confirmed → packing →
+  rider assigned → out for delivery → delivered), order history, reorder
+- Wishlist, buy-again rail, footer with working category/help/company actions,
+  mobile bottom nav, empty states, toasts, keyboard focus, aria labels,
+  reduced-motion support, responsive phone + desktop
+- **Email OTP login:** Login button / checkout prompt → email → 6-digit code
+  boxes (paste + auto-advance), 30s resend cooldown, wrong/expired/locked
+  errors; guests can browse/cart, login is required to place an order.
+  Logged-in header/account, logout, checkout email prefilled, and
+  cart/wishlist/orders/addresses namespaced per email in localStorage
+  (guest cart/wishlist merge into the account on first login)
+- **Themes (v7):** **Village Market** (tomato-red header, marigold cart,
+  cream background, deep-green buttons — new default for new visitors),
+  Fresh (deep green + cream), Dark, Sunny (classic yellow), Ocean (teal).
+  Switch from the header ◐ menu or Settings → Appearance; a saved choice
+  is always respected, choice persists in localStorage, applies before
+  first paint (no flash), first visit follows prefers-color-scheme
+  (dark device → Dark, otherwise Village Market)
+- **Settings page (v4):** Appearance (theme swatches, comfortable/compact
+  density, reduce-motion), Account (email, login/logout, name/phone profile,
+  address shortcut), Notifications (order/offer toggles, local-only labelled),
+  Delivery preferences (preferred area + ETA, delivery instructions shown at
+  checkout, veg-only-by-default that applies to the catalogue), Language
+  (English / Telugu / Hindi for main labels; product names stay English),
+  Privacy & data (export JSON, clear cart/wishlist/orders, reset settings,
+  clear all), About (version, guide, credits, demo limits). All persisted
+  on-device; no fake buttons
+- **Google admin + riders (v5):** Admin panel is restricted to Google
+  sign-in with **exactly one email** (`ADMIN_EMAIL`, default
+  `habeebc84@gmail.com`); no admin list, OTP login never grants admin.
+  Admin → **Riders & access**: grant/deactivate/remove rider access by the
+  rider's Google email (stored in Postgres `d1_rider_access` when
+  `DATABASE_URL` is set, else in-memory demo store), assign riders to
+  orders. Riders sign in with Google and get a dashboard (assigned
+  deliveries, accept/decline, picked/out-for-delivery, delivered — reflected
+  in customer tracking) only while their access is active; revocation
+  applies immediately. Customers keep email-OTP (Google also works, as
+  customer). Admin APIs are server-protected (401 guest / 403 non-admin).
+- **Backend stack (v6):** `GET /api/catalog`, `GET /api/search` (typo-
+  tolerant), `POST /api/orders` (auth, server-recomputed prices, ACID stock
+  decrement + transactional outbox when Postgres is configured),
+  `GET /api/orders/mine`, admin/rider order APIs, `GET /api/dispatch/eta`
+  (PostGIS `ST_Contains`/`ST_Distance` or haversine fallback),
+  `GET /api/system/status` (component modes, shown in Admin → System).
+  Every endpoint works with zero services configured via labelled
+  fallbacks. Schema: `db/schema.sql`; seed/index: `scripts/`; local stack:
+  `docker-compose.yml`; design + licence corrections: `docs/ARCHITECTURE.md`;
+  CDC future: `docs/cdc.md`
+- SEO/meta: title, description, Open Graph, canonical, JSON-LD Store schema,
+  original SVG logo/favicon, apple-touch + OG PNG, `robots.txt`, `sitemap.xml`
+
+## Document
+
+- **Website guide (PDF):** `docs/DevapatlaOne-Website-Guide.pdf`
+  (editable sources: `docs/DevapatlaOne-Website-Guide.md` / `.html`)
+- **Photo credits:** `docs/IMAGE-CREDITS.md` — every sample photo, source and licence
+
+## Architecture
+
+```
+index.html   semantic shell, all views, modals (incl. login), cart drawer
+styles.css   design tokens, responsive layout, reduced-motion
+app.js       catalogue data + pure bill/coupon logic (exported for tests)
+             + browser app (state, rendering, localStorage, OTP login UI)
+lib/auth.js  OTP + Google auth: hashing, expiry, attempts, rate limits,
+             sessions with server-resolved roles, rider-access store
+lib/backend.js catalog/search/orders/dispatch/system APIs (fallbacks incl.)
+lib/db.js · lib/cache.js · lib/search.js · lib/dispatch.js  adapters
+api/         Vercel serverless routes (auth, admin, rider, catalog, search,
+             orders, dispatch, system)
+db/schema.sql idempotent Postgres schema (PostGIS-guarded) + outbox
+scripts/     seed.mjs (catalogue -> Postgres), index-search.mjs
+docker-compose.yml  local PostGIS + Valkey + OpenSearch (+ cdc profile)
+server.js    local dev server: static site + same /api handlers
+tests/       node logic + auth + backend tests
+```
+
+Prices are **always recomputed from the catalogue in code**; stored cart data
+only holds product ids and quantities, so editing localStorage cannot change
+a price. Quantities are clamped to 0–10 and to available stock. User-entered
+text (name/address) is HTML-escaped before rendering.
+
+## What a real launch still needs
+
+1. Backend + database are code-ready (v6); still needed: create the free
+   Neon Postgres, run schema+seed, set env vars, real stock per dark store.
+2. Auth is built (OTP + Google admin/riders); still needed: Google Cloud
+   OAuth client + production env vars (below).
+3. Payment gateway (e.g. Razorpay/Stripe) with server-verified webhook/signature
+   before marking any order paid; coupon redemption in one atomic transaction.
+4. Dark-store operations, picker flow, live rider location (rider
+   assignment + status + ETA model are built; live GPS is not).
+5. Production domain, HTTPS, canonical/sitemap with the real domain, Google
+   Search Console verification, and a real returns/privacy policy.
+
+## Deploy (free first, when approved)
+
+Vercel Hobby free tier (static site + `api/` serverless functions, output =
+repo root, no build command). Cloudflare Pages would serve the storefront
+but not these Node API routes as-is, so Vercel is the recommended host.
+
+### Turn on real OTP email (Habeeb's step, after deploy)
+Set these in Vercel → Project → Settings → Environment Variables
+(names only here — never paste secret values in chat or code):
+`AUTH_SECRET` (long random string), `DATABASE_URL` (Neon Postgres free),
+`SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`,
+`MAIL_FROM`. Mail options: Gmail with an **app password**
+(host `smtp.gmail.com`, port 587) or Resend free SMTP
+(host `smtp.resend.com`, port 587, user `resend`, password = Resend API key).
+Leave `DEMO_OTP` unset/false in production. Tables auto-create on first use.
+
+### Turn on real Google admin/rider sign-in (Habeeb's step, after deploy)
+1. Google Cloud Console → APIs & Services → Credentials → Create OAuth
+   client ID → **Web application**.
+2. Authorised JavaScript origins: `http://localhost:8000` and the deployed
+   Vercel domain (e.g. `https://devapatlaone.vercel.app`). No redirect URI
+   is needed for the Google Identity Services ID-token flow used here.
+3. In Vercel env vars set `GOOGLE_CLIENT_ID` (the client ID — public, not
+   a secret; no client secret is needed) and `ADMIN_EMAIL` (the ONE admin
+   Google email; default in code is `habeebc84@gmail.com`).
+4. Sign in with that Google account → Admin → Riders & access → grant each
+   rider by their Google email. Riders then sign in with Google.
+
+### Turn on the backend stack (free tiers)
+Neon Postgres free (`DATABASE_URL`; run `CREATE EXTENSION postgis;` in the
+Neon SQL editor, then `node scripts/seed.mjs`), Upstash Redis free
+(`UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN`). Search then uses
+Postgres pg_trgm automatically — OpenSearch has no true free managed tier,
+so it stays a self-host option (`OPENSEARCH_URL`, docker-compose).
+
+## Security checklist (14) — current status
+
+| # | Check | Status |
+|---|-------|--------|
+| 1 | Username enumeration | Implemented — OTP request always returns the same generic message; no passwords |
+| 2 | IDOR / URL ID manipulation | Implemented for APIs — HMAC-signed HttpOnly session, roles re-resolved server-side per request, orders/mine + rider orders scoped to the session email; browser demo orders are local only |
+| 3 | /admin protection | Implemented — Google sign-in, exactly one `ADMIN_EMAIL`, admin APIs 401/403 tested; inventory/orders data still demo until Postgres is configured |
+| 4 | API key exposure | Implemented — SMTP/DB/secret values only in server env vars, never in browser code |
+| 5 | AI prompt injection | N/A — no AI feature |
+| 6 | Admin at signup | Implemented — OTP/Google signup is customer unless the verified email is the one admin email or an admin-granted active rider; no role comes from the client |
+| 7 | Price editing | Implemented — client totals recomputed from catalogue; `POST /api/orders` recomputes from server price book/DB and rejects out-of-stock |
+| 8 | Fake payment | N/A/blocked — payments are labelled demo; real launch needs gateway webhook verification |
+| 9 | Coupon reuse | Partial — rules/minimums/caps enforced + tested; atomic one-time redemption needs a backend |
+| 10 | Negative quantities | Implemented — clamped 0–10 and ≤ stock, unit-tested |
+| 11 | Login code guessing | Implemented + tested — crypto-random 6-digit OTP, stored only as HMAC hash, 5-min expiry, single-use, max 5 attempts, 30s resend cooldown, per-email/IP rate limits, timing-safe compare, no OTP in logs |
+| 12 | Database attacks | Implemented (code) — parameterised queries only, transactional stock+outbox; enable RLS/roles on the DB for launch. No DB = in-memory demo store |
+| 13 | .env exposure | Implemented — `.env*` gitignored, only `.env.example` with names |
+| 14 | Malicious file upload | N/A — no uploads |
+
+XSS: user input is escaped before rendering. No secrets, no external scripts,
+no hotlinked images.

@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevapatlaOne — Groceries &amp; Daily Essentials, Delivered Fast</title>
+<meta name="description" content="DevapatlaOne is a demo quick-commerce store for Devapatla: fresh vegetables, dairy, snacks, drinks and household essentials with fast local delivery, live cart, coupons and order tracking.">
+<meta name="theme-color" content="#9e2a1b">
+<link rel="canonical" href="./">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DevapatlaOne — Groceries delivered fast in Devapatla">
+<meta property="og:description" content="Fresh groceries, dairy, snacks and daily essentials. Demo storefront with cart, coupons, checkout and order tracking.">
+<meta property="og:image" content="assets/og-image.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script>
+/* Apply saved theme/settings before first paint (no flash). */
+(function(){try{var st=JSON.parse(localStorage.getItem("d1_settings")||"{}");
+var themes=["village","fresh","dark","sunny","ocean"];
+var theme=themes.indexOf(st.theme)>=0?st.theme:(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"village");
+var q=new URLSearchParams(location.search);if(themes.indexOf(q.get("theme"))>=0)theme=q.get("theme");
+var d=document.documentElement;d.dataset.theme=theme;
+d.dataset.density=st.density==="compact"?"compact":"comfortable";
+d.dataset.reduceMotion=(st.reduceMotion===true||(st.reduceMotion==null&&window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))?"true":"false";
+d.lang=["en","te","hi"].indexOf(st.language)>=0?st.language:"en";
+var colors={village:"#9e2a1b",fresh:"#0b3d1e",dark:"#0d1710",sunny:"#f7c948",ocean:"#075e63"};
+var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",colors[theme]);
+}catch(e){document.documentElement.dataset.theme="village";}})();
+</script>
+<link rel="stylesheet" href="styles.css">
+<script src="photo-fallback.js"></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Store","name":"DevapatlaOne","description":"Demo quick-commerce grocery storefront for Devapatla.","areaServed":"Devapatla"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to products</a>
+<div class="demo-strip">Demo storefront — no real payment or delivery yet. Prices and orders stay in your browser.</div>
+
+<header class="header">
+  <div class="header-in">
+    <button class="logo" id="logoBtn" aria-label="DevapatlaOne home"><img class="logo-mark" src="assets/logo-mark.svg" alt="" width="40" height="40"><span class="logo-word">devapatla<span>one</span></span></button>
+    <button class="loc" id="locBtn" aria-haspopup="dialog">
+      <strong id="etaText" data-i18n="deliveryIn">Delivery in 12 mins</strong>
+      <span id="locText">Devapatla Main Road ▾</span>
+    </button>
+    <div class="search-wrap">
+      <label class="sr" for="searchInput">Search products</label>
+      <span class="search-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg></span>
+      <input id="searchInput" type="search" placeholder='Search "milk", "banana", "rice"…' data-i18n-ph="searchPh" autocomplete="off" aria-expanded="false" aria-controls="suggestBox">
+      <div id="suggestBox" class="suggest" role="listbox" hidden></div>
+    </div>
+    <nav class="head-nav" aria-label="Account">
+      <button id="wishBtn" class="head-btn">♥ <span data-i18n="wishlist">Wishlist</span></button>
+      <button id="ordersBtn" class="head-btn">▤ <span data-i18n="orders">Orders</span></button>
+      <button id="accountBtn" class="head-btn">◉ <span id="accountBtnText">Login</span></button>
+      <button id="riderBtn" class="head-btn" hidden>🛵 <span>Rider</span></button>
+      <button id="adminBtn" class="head-btn admin-link" hidden>▦ <span>Admin</span></button>
+      <span class="theme-menu-wrap">
+        <button id="themeBtn" class="head-btn icon-head" aria-haspopup="menu" aria-expanded="false" aria-label="Change theme" title="Change theme">◐</button>
+        <span id="themeMenu" class="theme-menu" role="menu" aria-label="Theme" hidden></span>
+      </span>
+      <button id="settingsBtn" class="head-btn icon-head" aria-label="Settings" title="Settings">⚙</button>
+    </nav>
+    <button id="cartBtn" class="cart-btn" aria-haspopup="dialog">🛒 <span id="cartBtnText">My Cart</span></button>
+  </div>
+  <div class="cat-strip" id="catStrip" role="navigation" aria-label="Categories"></div>
+</header>
+
+<main id="main">
+  <!-- HOME -->
+  <section id="view-home" class="view">
+    <h1 class="sr">DevapatlaOne — groceries and daily essentials delivered fast in Devapatla</h1>
+    <div class="hero-row">
+      <article class="hero hero-a">
+        <div><p class="hero-kicker">Fresh every morning</p><h2>Vegetables &amp; fruits from nearby farms</h2><p>Up to 40% off today. Picked after you order.</p>
+        <button class="btn dark" data-goto-cat="fruits-veg">Shop fresh →</button></div>
+        <img class="hero-img" src="assets/categories/hero-veg.jpg" alt="Basket of fresh vegetables — sample photo" width="800" height="600" loading="eager" fetchpriority="high" decoding="async" data-icon="🧺" onerror="photoFallback(this)">
+      </article>
+      <article class="hero hero-b">
+        <div><p class="hero-kicker">First order treat</p><h2>₹50 off above ₹299</h2><p>Use code <strong>FIRST50</strong> in your cart.</p>
+        <button class="btn light" id="copyCouponBtn">Copy code</button></div>
+        <img class="hero-img" src="assets/categories/hero-fruit.jpg" alt="Basket of fresh fruits — sample photo" width="800" height="600" loading="lazy" decoding="async" data-icon="🧺" onerror="photoFallback(this)">
+      </article>
+      <article class="hero hero-c">
+        <div><p class="hero-kicker">Free delivery</p><h2>On orders above ₹199</h2><p>Or use <strong>FREEDEL</strong> above ₹99.</p>
+        <button class="btn light" data-goto-cat="all">Start shopping →</button></div>
+        <img class="hero-img" src="assets/categories/hero-grocery.jpg" alt="Grocery bag with fresh produce — sample photo" width="800" height="600" loading="lazy" decoding="async" data-icon="🧺" onerror="photoFallback(this)">
+      </article>
+    </div>
+
+    <div class="offer-strip" aria-label="Offers">
+      <button data-coupon="FIRST50">🎉 <strong>FIRST50</strong> · ₹50 off ₹299+</button>
+      <button data-coupon="FREEDEL">🛵 <strong>FREEDEL</strong> · Free delivery ₹99+</button>
+      <button data-coupon="FRESH20">🥬 <strong>FRESH20</strong> · 20% off up to ₹80, ₹199+</button>
+    </div>
+
+    <section aria-labelledby="catHeading">
+      <div class="sec-head"><h2 id="catHeading" data-i18n="shopByCategory">Shop by category</h2></div>
+      <div class="cat-grid" id="catGrid"></div>
+    </section>
+
+    <section id="recentSection" aria-labelledby="recentHeading" hidden>
+      <div class="sec-head"><h2 id="recentHeading">Buy again</h2><button class="link-btn" id="clearRecentBtn">Clear</button></div>
+      <div class="rail" id="recentRail"></div>
+    </section>
+
+    <section aria-labelledby="bestHeading">
+      <div class="sec-head"><h2 id="bestHeading" data-i18n="bestsellers">Bestsellers near you</h2><button class="link-btn" data-goto-cat="all">See all →</button></div>
+      <div class="rail" id="bestRail"></div>
+    </section>
+
+    <section aria-labelledby="dealHeading">
+      <div class="sec-head"><h2 id="dealHeading" data-i18n="bigDiscounts">Today's big discounts</h2></div>
+      <div class="rail" id="dealRail"></div>
+    </section>
+
+    <section aria-labelledby="freshHeading">
+      <div class="sec-head"><h2 id="freshHeading" data-i18n="freshRail">Fresh fruits, veg &amp; dairy</h2><button class="link-btn" data-goto-cat="fruits-veg">See all →</button></div>
+      <div class="rail" id="freshRail"></div>
+    </section>
+    <section aria-labelledby="snackHeading">
+      <div class="sec-head"><h2 id="snackHeading" data-i18n="snackRail">Snacks &amp; cold drinks</h2><button class="link-btn" data-goto-cat="snacks">See all →</button></div>
+      <div class="rail" id="snackRail"></div>
+    </section>
+    <section class="how" aria-labelledby="howHeading">
+      <h2 id="howHeading" data-i18n="howWorks">How DevapatlaOne works</h2>
+      <ol>
+        <li><strong>1 · You order</strong><span>Pick from stock kept close to your street.</span></li>
+        <li><strong>2 · We pack</strong><span>Fresh items are checked and packed in minutes.</span></li>
+        <li><strong>3 · Rider rides</strong><span>A local rider brings it to your door, fast.</span></li>
+      </ol>
+      <p class="muted">This preview simulates that flow end-to-end in your browser. A real launch needs a dark store, inventory system, rider app and payment gateway — see the README.</p>
+    </section>
+  </section>
+
+  <!-- CATALOG -->
+  <section id="view-catalog" class="view" hidden>
+    <div class="catalog-layout">
+      <aside class="side-cats" aria-label="Category filter"><h2>Categories</h2><div id="sideCats"></div></aside>
+      <div class="catalog-main">
+        <div class="sec-head wrap">
+          <h2 id="catalogTitle">All products</h2>
+          <div class="filters">
+            <label class="check"><input type="checkbox" id="vegOnly"> Veg only</label>
+            <label class="check"><input type="checkbox" id="stockOnly"> In stock</label>
+            <label>Sort
+              <select id="sortSel" aria-label="Sort products">
+                <option value="pop">Popularity</option><option value="price-asc">Price: low to high</option>
+                <option value="price-desc">Price: high to low</option><option value="discount">Discount</option>
+                <option value="rating">Rating</option>
+              </select></label>
+          </div>
+        </div>
+        <p class="muted" id="catalogCount" role="status"></p>
+        <div class="grid" id="productGrid"></div>
+        <div class="empty" id="catalogEmpty" hidden>
+          <p aria-hidden="true">🔍</p><h3>Nothing matched</h3><p>Try a different search or category.</p>
+          <button class="btn green" id="resetFiltersBtn">Reset filters</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WISHLIST -->
+  <section id="view-wishlist" class="view" hidden>
+    <div class="sec-head"><h2 data-i18n="yourWishlist">Your wishlist</h2></div>
+    <div class="grid" id="wishGrid"></div>
+    <div class="empty" id="wishEmpty" hidden><p aria-hidden="true">♥</p><h3>No favourites yet</h3><p>Tap the heart on any product to save it here.</p><button class="btn green" data-goto-cat="all">Browse products</button></div>
+  </section>
+
+  <!-- ORDERS -->
+  <section id="view-orders" class="view" hidden>
+    <div class="sec-head"><h2 data-i18n="yourOrders">Your orders</h2></div>
+    <div id="ordersList"></div>
+    <div class="empty" id="ordersEmpty" hidden><p aria-hidden="true">▤</p><h3>No orders yet</h3><p>Your demo orders will appear here with tracking and reorder.</p><button class="btn green" data-goto-cat="all">Order something</button></div>
+  </section>
+
+  <!-- TRACKING -->
+  <section id="view-tracking" class="view" hidden>
+    <div class="sec-head"><h2 id="trackTitle">Order tracking</h2><button class="link-btn" id="backOrdersBtn">← All orders</button></div>
+    <div id="trackBody"></div>
+  </section>
+
+  <!-- CHECKOUT -->
+  <section id="view-checkout" class="view" hidden>
+    <div class="sec-head"><h2 data-i18n="checkout">Checkout</h2><span class="pill">Demo — no real payment</span></div>
+    <div id="checkoutLoginBox" class="login-banner" hidden>
+      <p><strong>Login to place your order</strong><br><span class="muted">We email you a 6-digit code — no password needed. Browsing and cart stay open to guests.</span></p>
+      <button class="btn green" id="checkoutLoginBtn" type="button">Login with email OTP</button>
+    </div>
+    <div class="checkout-layout">
+      <div>
+        <form id="addressForm" novalidate>
+          <h3>Delivery address</h3>
+          <div id="savedAddresses"></div>
+          <div class="form-grid">
+            <label>Full name<input name="name" required autocomplete="name" placeholder="Your name"></label>
+            <label>Email<input name="email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+            <label>Phone (10 digits)<input name="phone" required inputmode="numeric" autocomplete="tel" placeholder="98765 43210"></label>
+            <label class="wide">House / street address<input name="address" required autocomplete="street-address" placeholder="Door no, street, area"></label>
+            <label>Landmark<input name="landmark" placeholder="Near bus stand"></label>
+            <label>PIN code (6 digits)<input name="pincode" required inputmode="numeric" autocomplete="postal-code" placeholder="516xxx"></label>
+          </div>
+          <p class="form-error" id="addressError" role="alert"></p>
+          <button class="btn outline" type="submit">Save address</button>
+        </form>
+        <fieldset class="pay-box">
+          <legend><h3>Payment method (demo)</h3></legend>
+          <label class="pay-opt"><input type="radio" name="pay" value="UPI" checked> UPI <span>Pay on delivery link — demo</span></label>
+          <label class="pay-opt"><input type="radio" name="pay" value="Card"> Card <span>No card details are collected</span></label>
+          <label class="pay-opt"><input type="radio" name="pay" value="Cash on delivery"> Cash on delivery <span>Pay the rider</span></label>
+        </fieldset>
+      </div>
+      <aside class="bill-card" aria-label="Bill summary">
+        <h3>Bill details</h3><div id="checkoutBill"></div>
+        <button class="btn green big" id="placeOrderBtn">Place demo order →</button>
+        <p class="muted small" id="checkoutInstructions" hidden></p><p class="muted small">Placing an order only creates a local demo order with simulated tracking. Nothing is charged or delivered.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ACCOUNT / HELP -->
+  <section id="view-account" class="view" hidden>
+    <div class="sec-head"><h2 data-i18n="accountHelp">Account &amp; help</h2><button class="btn outline" id="accountSettingsBtn" type="button">⚙ <span data-i18n="settings">Settings</span></button></div>
+    <div class="card-box login-card" id="accountLoginCard"></div>
+    <div class="account-grid">
+      <form id="profileForm" class="card-box">
+        <h3>Your profile (saved on this device)</h3>
+        <label>Name<input name="pname" autocomplete="name" placeholder="Your name"></label>
+        <label>Phone<input name="pphone" inputmode="numeric" autocomplete="tel" placeholder="10-digit number"></label>
+        <button class="btn green" type="submit">Save profile</button>
+        <p class="muted small" id="profileMsg" role="status"></p>
+      </form>
+      <div class="card-box" id="helpBox">
+        <h3>Help</h3>
+        <details><summary>How fast is delivery?</summary><p>In this demo, the ETA depends on the area you pick in the location menu. A real store would confirm live ETAs from its dark store.</p></details>
+        <details><summary>Is payment real?</summary><p>No. Checkout is a labelled demo — no money moves and no order is delivered.</p></details>
+        <details><summary>Where is my data stored?</summary><p>Cart, wishlist, addresses and demo orders live only in your browser's local storage. Clear them any time below.</p></details>
+        <details><summary>Refunds &amp; returns</summary><p>A real launch would publish a returns policy here. In the demo, remove items before placing the order.</p></details>
+        <button class="btn outline danger" id="clearDataBtn">Clear all my local data</button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- SETTINGS -->
+  <section id="view-settings" class="view" hidden>
+    <div class="sec-head"><h2 data-i18n="settings">Settings</h2><span class="pill">v7 · saved on this device</span></div>
+    <div class="settings-grid">
+      <div class="card-box">
+        <h3 data-i18n="appearance">Appearance</h3>
+        <p class="muted small" data-i18n="themeHint">Pick a theme. It applies everywhere and is remembered on this device.</p>
+        <div id="themeSwatches" class="theme-swatches" role="radiogroup" aria-label="Theme"></div>
+        <label class="set-row"><span><strong data-i18n="density">Display density</strong><small data-i18n="densityHint">Compact fits more products on screen.</small></span>
+          <select id="densitySel"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>
+        <label class="set-row check-row"><span><strong data-i18n="reduceMotion">Reduce motion</strong><small data-i18n="reduceMotionHint">Turns off animations and smooth scrolling.</small></span>
+          <input type="checkbox" id="reduceMotionToggle" class="switch"></label>
+        <label class="set-row"><span><strong data-i18n="language">Language</strong><small data-i18n="languageHint">Main labels change; product names stay in English.</small></span>
+          <select id="langSel"><option value="en">English</option><option value="te">తెలుగు (Telugu)</option><option value="hi">हिन्दी (Hindi)</option></select></label>
+      </div>
+
+      <div class="card-box">
+        <h3 data-i18n="account">Account</h3>
+        <div id="setAccountBox"></div>
+        <form id="setProfileForm">
+          <label><span data-i18n="yourName">Your name</span><input name="sname" autocomplete="name" placeholder="Your name"></label>
+          <label><span data-i18n="phone">Phone</span><input name="sphone" inputmode="numeric" autocomplete="tel" placeholder="10-digit number"></label>
+          <button class="btn green" type="submit" data-i18n="saveProfile">Save profile</button>
+          <p class="muted small" id="setProfileMsg" role="status"></p>
+        </form>
+        <button class="btn outline" id="addressShortcutBtn" type="button" data-i18n="deliveryAddress">Delivery address</button>
+      </div>
+
+      <div class="card-box">
+        <h3 data-i18n="notifications">Notifications</h3>
+        <p class="muted small" data-i18n="notifHint">Local preference only in this demo — no real push notifications are sent.</p>
+        <label class="set-row check-row"><span><strong data-i18n="orderUpdates">Order updates</strong><small data-i18n="orderUpdatesHint">Show a message when your demo order status changes.</small></span>
+          <input type="checkbox" id="notifOrderToggle" class="switch"></label>
+        <label class="set-row check-row"><span><strong data-i18n="offers">Offers &amp; coupons</strong><small data-i18n="offersHint">Show offer reminders on this device.</small></span>
+          <input type="checkbox" id="notifOffersToggle" class="switch"></label>
+      </div>
+
+      <div class="card-box">
+        <h3 data-i18n="deliveryPrefs">Delivery preferences</h3>
+        <label class="set-row"><span><strong data-i18n="preferredArea">Preferred delivery area</strong><small data-i18n="preferredAreaHint">Also updates the header ETA.</small></span>
+          <select id="prefAreaSel"></select></label>
+        <label><span data-i18n="deliveryInstructions">Delivery instructions</span>
+          <textarea id="deliveryInstructions" rows="3" maxlength="200" placeholder="e.g. Ring the bell, leave at gate"></textarea></label>
+        <label class="set-row check-row"><span><strong data-i18n="vegDefault">Veg-only by default</strong><small data-i18n="vegDefaultHint">Catalogue opens with the veg-only filter on.</small></span>
+          <input type="checkbox" id="vegDefaultToggle" class="switch"></label>
+        <p class="muted small" id="deliveryPrefMsg" role="status"></p>
+      </div>
+
+      <div class="card-box">
+        <h3 data-i18n="privacyData">Privacy &amp; data</h3>
+        <p class="muted small" data-i18n="privacyHint">Everything below is stored only in this browser.</p>
+        <div class="btn-stack">
+          <button class="btn outline" id="exportDataBtn" type="button" data-i18n="exportData">Export my data (JSON)</button>
+          <button class="btn outline" data-clear="cart" type="button" data-i18n="clearCart">Clear cart</button>
+          <button class="btn outline" data-clear="wishlist" type="button" data-i18n="clearWishlist">Clear wishlist</button>
+          <button class="btn outline" data-clear="orders" type="button" data-i18n="clearOrders">Clear orders</button>
+          <button class="btn outline" data-clear="settings" type="button" data-i18n="resetSettings">Reset settings</button>
+          <button class="btn outline danger" data-clear="all" type="button" data-i18n="clearAll">Clear all my local data</button>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <h3 data-i18n="about">About</h3>
+        <p><img src="assets/logo.svg" alt="DevapatlaOne logo" width="220" height="47" class="about-logo about-logo-light">
+           <img src="assets/logo-light.svg" alt="" width="220" height="47" class="about-logo about-logo-dark" aria-hidden="true"></p>
+        <p class="muted small">DevapatlaOne v7 (0.7.0) — original demo storefront for Devapatla. No real payment or delivery yet; prices, orders and settings stay in your browser.</p>
+        <div class="btn-stack">
+          <a class="btn outline" href="docs/DevapatlaOne-Website-Guide.html">Website guide</a> <a class="btn outline" href="docs/DevapatlaOne-Website-Guide.pdf">Guide PDF</a>
+          <a class="btn outline" href="docs/IMAGE-CREDITS.md">Photo credits</a>
+          <button class="btn outline" id="aboutHelpBtn" type="button" data-i18n="help">Help</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN (Google sign-in, one admin email only) -->
+  <section id="view-admin" class="view" hidden>
+    <div class="sec-head wrap"><h2>Admin</h2><span class="pill" id="adminModePill">Google sign-in · one admin email only</span></div>
+    <div id="adminGate" class="card-box gate-box" hidden>
+      <h3>🔒 Admin access is restricted</h3>
+      <p>Admin access is restricted to the <strong>one admin Google account</strong>. Sign in with that Google account to manage riders, orders and inventory. Customers and riders cannot open this panel.</p>
+      <p class="muted small" id="adminGateWho"></p>
+      <div class="google-btn-wrap" data-google-btn></div>
+      <div data-demo-google></div>
+      <p class="form-error" data-google-error role="alert"></p>
+    </div>
+    <div id="adminPanel" hidden>
+      <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+        <button role="tab" data-admin-tab="overview" aria-selected="true">Overview &amp; orders</button>
+        <button role="tab" data-admin-tab="riders" aria-selected="false">🛵 Riders &amp; access</button>
+        <button role="tab" data-admin-tab="inventory" aria-selected="false">Inventory</button>
+        <button role="tab" data-admin-tab="system" aria-selected="false">System</button>
+      </div>
+      <div data-admin-pane="overview">
+        <div class="stat-grid" id="adminStats"></div>
+        <h3>Orders (this browser — demo data)</h3>
+        <p class="muted small">Assign an active rider to an order; the rider sees it in their dashboard on this device. Orders/payment/delivery are still demo/local.</p>
+        <div id="adminOrders" class="table-wrap"></div>
+      </div>
+      <div data-admin-pane="riders" hidden>
+        <div class="card-box">
+          <h3>Give rider access</h3>
+          <p class="muted small">Enter the rider's <strong>Google email</strong>. When they sign in with Google using that email, they get the rider dashboard. Deactivate or remove access any time — it applies immediately.</p>
+          <form id="grantRiderForm" class="form-grid" novalidate>
+            <label>Rider Google email<input name="email" type="email" required placeholder="rider@gmail.com" autocomplete="off"></label>
+            <label>Rider name<input name="name" placeholder="Rider name" autocomplete="off"></label>
+            <label>Phone (10 digits)<input name="phone" inputmode="numeric" placeholder="98765 43210" autocomplete="off"></label>
+            <label>Vehicle<input name="vehicle" placeholder="Bike / cycle / scooter" autocomplete="off"></label>
+            <p class="form-error wide" id="grantRiderError" role="alert"></p>
+            <p class="muted small wide" id="grantRiderMsg" role="status"></p>
+            <button class="btn green" type="submit">Grant rider access</button>
+          </form>
+        </div>
+        <h3>Riders with access</h3>
+        <div id="riderAccessList" class="table-wrap"></div>
+      </div>
+      <div data-admin-pane="inventory" hidden>
+        <div class="sec-head wrap"><h3>Inventory (demo)</h3>
+          <label>Search inventory <input id="adminSearch" type="search" placeholder="Product name…"></label></div>
+        <p class="muted">Stock changes here reflect immediately in the storefront. Reset restores the original catalogue stock.</p>
+        <button class="btn outline" id="resetStockBtn">Reset stock</button>
+        <div id="adminInventory" class="table-wrap"></div>
+      </div>
+      <div data-admin-pane="system" hidden>
+        <h3>Backend system status</h3>
+        <p class="muted small">Which backend components are configured vs running on honest local/demo fallbacks. No secret values are shown.</p>
+        <div id="systemStatus" class="table-wrap"><p style="padding:16px" class="muted">Loading…</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIDER (Google sign-in + admin-granted access) -->
+  <section id="view-rider" class="view" hidden>
+    <div class="sec-head wrap"><h2>Rider dashboard</h2><span class="pill">Google sign-in · access granted by admin</span></div>
+    <div id="riderGate" class="card-box gate-box" hidden>
+      <h3>🛵 Rider sign-in</h3>
+      <p id="riderGateText">Sign in with Google. You get the rider dashboard only if the admin has granted access to your Google email.</p>
+      <p class="muted small" id="riderGateWho"></p>
+      <div class="google-btn-wrap" data-google-btn></div>
+      <div data-demo-google></div>
+      <p class="form-error" data-google-error role="alert"></p>
+    </div>
+    <div id="riderPanel" hidden>
+      <div class="card-box" id="riderProfile"></div>
+      <h3>Assigned deliveries (demo orders on this device)</h3>
+      <div id="riderOrders"></div>
+      <div class="empty" id="riderOrdersEmpty" hidden><p aria-hidden="true">🛵</p><h3>No deliveries assigned yet</h3>
+        <p>When the admin assigns you an order (Admin → Overview &amp; orders), it appears here to accept and deliver.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-in">
+    <div><p class="logo foot-logo"><img class="logo-mark" src="assets/logo-mark.svg" alt="" width="40" height="40"><span class="logo-word">devapatla<span>one</span></span></p>
+      <p>Fresh groceries and daily essentials for Devapatla, packed close to home.</p>
+      <p class="small">Demo storefront built for preview. No real payment, delivery or affiliation with any other quick-commerce brand.</p></div>
+    <nav aria-label="Footer categories"><h3>Categories</h3><div id="footCats"></div></nav>
+    <nav aria-label="Footer help"><h3>Help</h3>
+      <button data-help>Delivery &amp; ETA</button><button data-help>Payments (demo)</button>
+      <button data-help>Refunds &amp; returns</button><button id="footOrdersBtn">Track my order</button></nav>
+    <nav aria-label="Footer company"><h3>Company</h3>
+      <button id="footAboutBtn">About DevapatlaOne</button><button id="footAdminBtn">Admin (Google)</button><button id="footRiderBtn">Rider (Google)</button>
+      <button id="footAccountBtn">My account</button><button id="footSettingsBtn">⚙ Settings</button><a class="foot-link" href="docs/DevapatlaOne-Website-Guide.html">Website guide</a><a class="foot-link" href="docs/DevapatlaOne-Website-Guide.pdf">Guide PDF</a><a class="foot-link" href="docs/IMAGE-CREDITS.md">Photo credits</a></nav>
+  </div>
+  <p class="copy">© 2026 DevapatlaOne v7 (demo). Product photos are sample photos from Pexels — see <a href="docs/IMAGE-CREDITS.md">photo credits</a>. Made for local preview.</p>
+</footer>
+
+<nav class="bottom-nav" aria-label="Mobile">
+  <button data-nav="home" class="active">⌂<span data-i18n="home">Home</span></button>
+  <button data-nav="catalog">▦<span data-i18n="shop">Shop</span></button>
+  <button data-nav="wishlist">♥<span data-i18n="wishlist">Wishlist</span></button>
+  <button data-nav="orders">▤<span data-i18n="orders">Orders</span></button>
+  <button data-nav="settings">⚙<span data-i18n="settings">Settings</span></button>
+  <button data-nav="cart">🛒<span data-i18n="cart">Cart</span><em id="bottomCartCount" hidden>0</em></button>
+</nav>
+
+<button id="cartBar" class="cart-bar" hidden aria-haspopup="dialog"><span id="cartBarText">View cart</span><span aria-hidden="true">→</span></button>
+<!-- CART DRAWER -->
+<div class="overlay" id="overlay" hidden></div>
+<aside class="drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle" hidden>
+  <div class="drawer-head"><h2 id="cartTitle">My cart</h2><button class="icon-btn" id="closeCartBtn" aria-label="Close cart">✕</button></div>
+  <div class="free-progress" id="freeProgress"></div>
+  <div id="cartItems"></div>
+  <form id="couponForm" class="coupon-row">
+    <label class="sr" for="couponInput">Coupon code</label>
+    <input id="couponInput" placeholder="Coupon code (try FIRST50)" autocomplete="off">
+    <button class="btn outline" type="submit">Apply</button>
+  </form>
+  <p class="muted small" id="couponMsg" role="status"></p>
+  <div class="bill-card flat"><h3>Bill details</h3><div id="cartBill"></div></div>
+  <button class="btn green big" id="checkoutBtn">Proceed to checkout →</button>
+  <p class="muted small">Demo checkout — no real payment or delivery.</p>
+</aside>
+
+<!-- PRODUCT MODAL -->
+<div class="modal" id="productModal" role="dialog" aria-modal="true" aria-labelledby="pmName" hidden>
+  <div class="modal-card"><button class="icon-btn modal-x" data-close-modal aria-label="Close product">✕</button><div id="pmBody"></div></div>
+</div>
+<!-- LOCATION MODAL -->
+<div class="modal" id="locModal" role="dialog" aria-modal="true" aria-labelledby="locTitle" hidden>
+  <div class="modal-card"><button class="icon-btn modal-x" data-close-modal aria-label="Close location picker">✕</button>
+    <h2 id="locTitle">Choose delivery area</h2><p class="muted">Demo areas around Devapatla — ETA updates in the header.</p>
+    <div id="locList"></div></div>
+</div>
+<!-- LOGIN MODAL (email OTP) -->
+<div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle" hidden>
+  <div class="modal-card login-modal-card"><button class="icon-btn modal-x" data-close-modal aria-label="Close login">✕</button>
+    <p class="logo login-logo"><img class="logo-mark" src="assets/logo-mark.svg" alt="" width="40" height="40"><span class="logo-word">devapatla<span>one</span></span></p>
+    <h2 id="loginTitle">Login</h2>
+    <p class="muted">Admin &amp; riders sign in with <strong>Google</strong> (admin = one email only; riders need access granted by admin). Customers can use Google or email OTP.</p>
+    <div class="google-btn-wrap" data-google-btn></div>
+    <div data-demo-google></div>
+    <p class="form-error" data-google-error role="alert"></p>
+    <p class="login-divider" aria-hidden="true"><span>or email OTP (customers)</span></p>
+    <p class="muted small">No password. We email you a 6-digit code that expires in 5 minutes.</p>
+    <p class="demo-note" id="loginDemoNote" hidden>Demo mode: email sending is not configured on this preview, so your code is shown here on screen. Real email needs SMTP settings on the server.</p>
+    <form id="loginEmailForm" novalidate>
+      <label class="login-label">Email address
+        <input id="loginEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required></label>
+      <p class="form-error" id="loginEmailError" role="alert"></p>
+      <button class="btn green big" id="sendOtpBtn" type="submit">Send OTP →</button>
+    </form>
+    <form id="loginOtpForm" novalidate hidden>
+      <p>Code sent to <strong id="loginOtpEmail"></strong>
+        <button class="link-btn" id="changeEmailBtn" type="button">Change email</button></p>
+      <p class="demo-otp" id="demoOtpBox" hidden>Demo OTP: <strong id="demoOtpValue"></strong></p>
+      <div class="otp-boxes" id="otpBoxes" role="group" aria-label="6 digit one time code">
+        <input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit 1">
+        <input inputmode="numeric" maxlength="1" aria-label="Digit 2">
+        <input inputmode="numeric" maxlength="1" aria-label="Digit 3">
+        <input inputmode="numeric" maxlength="1" aria-label="Digit 4">
+        <input inputmode="numeric" maxlength="1" aria-label="Digit 5">
+        <input inputmode="numeric" maxlength="1" aria-label="Digit 6">
+      </div>
+      <p class="form-error" id="loginOtpError" role="alert"></p>
+      <button class="btn green big" id="verifyOtpBtn" type="submit">Verify &amp; login</button>
+      <p class="muted small">Didn't get it?
+        <button class="link-btn" id="resendOtpBtn" type="button" disabled>Resend code</button>
+        <span id="resendTimer"></span></p>
+    </form>
+  </div>
+</div>
+<!-- INFO MODAL -->
+<div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle" hidden>
+  <div class="modal-card"><button class="icon-btn modal-x" data-close-modal aria-label="Close">✕</button>
+    <h2 id="infoTitle">About</h2><div id="infoBody"></div></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<noscript><p style="padding:16px">DevapatlaOne needs JavaScript for the catalogue, cart and checkout demo. Please enable JavaScript to shop.</p></noscript>
+<script src="app.js" defer></script>
+</body>
+</html>
