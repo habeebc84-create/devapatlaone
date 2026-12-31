@@ -17,7 +17,7 @@ const apiRouter = require("./lib/router").handler;
 const MIME = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript",
   ".json": "application/json", ".svg": "image/svg+xml", ".jpg": "image/jpeg", ".png": "image/png",
   ".webp": "image/webp", ".pdf": "application/pdf", ".md": "text/markdown; charset=utf-8",
-  ".txt": "text/plain", ".xml": "application/xml" };
+  ".txt": "text/plain", ".xml": "application/xml", ".webmanifest": "application/manifest+json" };
 const root = __dirname;
 
 const server = http.createServer(async (req, res) => {

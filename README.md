@@ -103,7 +103,7 @@ OpenSearch), then `node scripts/seed.mjs` and
 - Cart drawer: quantity edit/remove, bill details (subtotal, savings, delivery
   fee free ≥ ₹199, handling free ≥ ₹499), free-delivery progress bar
 - Checkout: saved/new address with validation (10-digit phone, 6-digit PIN),
-  UPI/Card/COD choice labelled demo, place order
+  Cash on delivery (COD) only — UPI/card coming later, not selectable, place order
 - Order confirmation + simulated tracking timeline (confirmed → packing →
   rider assigned → out for delivery → delivered), order history, reorder
 - Wishlist, buy-again rail, footer with working category/help/company actions,
@@ -317,3 +317,5 @@ open source). Everything the code depends on is free/open-source.
 
 XSS: user input is escaped before rendering. No secrets, no external scripts,
 no hotlinked images.
+
+- **v0.7.6 UI + errors + COD + app:** full UI/error audit fixes (tablet header overflow, mobile catalog grid, location truncation, tap targets), Cash on Delivery ONLY (UPI/card later, not selectable; server enforces COD), installable PWA (manifest + service worker + icons, API network-only), entry splash animation (own logo, ~1.2s, tap-skip, once/session, reduced-motion off) with staggered hero/category entrance.

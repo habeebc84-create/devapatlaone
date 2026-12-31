@@ -383,7 +383,7 @@ function billHtml(b) {
     <div class="bill-row"><span>Delivery fee</span><span>${b.deliveryFee ? money(b.deliveryFee) : '<span class="save">FREE</span>'}</span></div>
     <div class="bill-row"><span>Handling fee</span><span>${b.handlingFee ? money(b.handlingFee) : '<span class="save">FREE</span>'}</span></div>
     <div class="bill-row"><span>You save</span><span class="save">${money(b.savings)}</span></div>
-    <div class="bill-row total"><span>To pay (demo)</span><span>${money(b.grandTotal)}</span></div>`;
+    <div class="bill-row total"><span>To pay on delivery (COD)</span><span>${money(b.grandTotal)}</span></div>`;
 }
 function renderCart() {
   const items = cartItems(), b = bill();
@@ -842,7 +842,7 @@ $("#placeOrderBtn").addEventListener("click", () => {
     state.selectedAddress = state.addresses.indexOf(addr);
   }
   $("#addressError").textContent = "";
-  const b = bill(), payment = document.querySelector('input[name="pay"]:checked').value;
+  const b = bill(), payment = (document.querySelector('input[name="pay"]:checked') || {}).value || "Cash on delivery";
   const order = {
     id: "D1-" + Date.now().toString(36).toUpperCase().slice(-6), createdAt: Date.now(), forceStage: null,
     items: items.map(i => ({ id: i.product.id, name: i.product.name, qty: i.qty, price: i.product.price })),
@@ -1017,7 +1017,7 @@ function clearScope(scope) {
   toast("Cleared: " + (labels[scope] || scope));
 }
 function exportMyData() {
-  const data = { app: "DevapatlaOne", version: "0.7.5", exportedAt: new Date().toISOString(),
+  const data = { app: "DevapatlaOne", version: "0.7.6", exportedAt: new Date().toISOString(),
     user: state.user ? state.user.email : null, settings: { ...settings }, profile: state.profile,
     area: state.area, cart: state.cart, wishlist: state.wishlist, orders: state.orders, addresses: state.addresses };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -1415,3 +1415,22 @@ async function checkSession() {
   checkSession();
 })();
 }
+
+/* PWA: installable app shell (offline fallback for static assets; API always network). */
+if (typeof navigator !== "undefined" && "serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+
+/* Entry splash: own logo, ~1.2s, tap to skip, once per session, off for reduced motion. */
+(function () {
+  if (typeof document === "undefined") return; var splash = document.getElementById("splash"); if (!splash) return;
+  var reduce = document.documentElement.dataset.reduceMotion === "true";
+  var seen = false; try { seen = sessionStorage.getItem("d1_splash") === "1"; } catch (e) {}
+  if (reduce || seen) { splash.remove(); return; }
+  try { sessionStorage.setItem("d1_splash", "1"); } catch (e) {}
+  document.body.classList.add("enter");
+  var done = false;
+  var hide = function () { if (done) return; done = true; splash.classList.add("hide"); setTimeout(function () { splash.remove(); }, 420); };
+  splash.addEventListener("click", hide);
+  setTimeout(hide, 1200);
+})();

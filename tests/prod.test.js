@@ -101,7 +101,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
       POSTGRES_URL: "postgres://u:secretpw@invalid-host.invalid/db",
       RESEND_API_KEY: "re_secretvalue", AUTH_SECRET: "topsecretvalue",
     });
-    assert.strictEqual(r.json.version, "0.7.5");
+    assert.strictEqual(r.json.version, "0.7.6");
     assert.strictEqual(r.json.databaseConfigured, true);
     assert.strictEqual(r.json.databaseEnvKey, "POSTGRES_URL");
     assert.strictEqual(r.json.databaseSchema, "devapatlaone");
@@ -217,6 +217,22 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     const vercel = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
     assert.deepStrictEqual(vercel.rewrites,
       [{ source: "/api/:path*", destination: "/api/index.js?path=:path*" }]);
+  });
+  await t("v0.7.6: COD only + PWA manifest/sw + entry splash", () => {
+    const root = path.join(__dirname, "..");
+    const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
+    assert.ok(home.includes('value="Cash on delivery" checked'), "COD default");
+    assert.ok(!home.includes('value="UPI"') && !home.includes('value="Card"'), "no UPI/Card selectable");
+    assert.ok(home.includes('rel="manifest"') && home.includes('id="splash"'));
+    const man = JSON.parse(fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8"));
+    assert.strictEqual(man.display, "standalone");
+    assert.ok(man.icons.length >= 2);
+    const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+    assert.ok(sw.includes("/api/") && sw.includes("caches.open"));
+    const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
+    assert.ok(app.includes("serviceWorker") && app.includes("d1_splash"));
+    const backend = fs.readFileSync(path.join(root, "lib/backend.js"), "utf8");
+    assert.ok(backend.includes('["Cash on delivery"]'), "server COD only");
   });
   console.log(`\n${passed} prod tests passed`);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -16,7 +16,7 @@ DevapatlaOne is an original Blinkit-**style** grocery website: deep-green Fresh 
 - **Catalogue:** 72 products in 8 categories; **68 products have a real sample photo** (Pexels, see IMAGE-CREDITS.md), 4 keep a clean icon tile (Jaggery Block, Coconut Hair Oil, Ragi Flour, Buttermilk Spiced). Category filter, search with photo suggestions, sort, veg-only and in-stock filters, discount badges, delivery-time chip, ADD → quantity stepper, out-of-stock/low-stock states, product detail modal with photo.
 - **Location:** 6 Devapatla-area choices; ETA updates in the header and on product cards.
 - **Cart & coupons:** photo thumbnails, bill details, free-delivery progress (free ≥ ₹199, handling free ≥ ₹499), coupons FIRST50 / FREEDEL / FRESH20, mobile sticky "View cart" bar.
-- **Checkout (demo):** saved/new address with validation (10-digit phone, 6-digit PIN), UPI/Card/COD choice labelled demo, place order.
+- **Checkout (demo):** saved/new address with validation (10-digit phone, 6-digit PIN), Cash on delivery (COD) only — UPI/card coming later, not selectable, place order.
 - **Orders:** confirmation, 5-stage simulated tracking, order history, reorder, wishlist.
 - **Email OTP login:** tap **Login** (or checkout prompts you) → enter email → 6-digit code boxes with paste/auto-advance, 30-second resend cooldown, clear wrong/expired/too-many-attempts errors. Guests can browse and fill the cart; login is required to place an order. After login the header/account show your email, checkout email is prefilled, and cart/wishlist/orders/addresses are saved per email on the device (guest cart/wishlist merge in on first login). Logout is in Account.
 - **Own logo (v4):** original hand-coded SVG mark — lime tile, grocery bag, leaf and speed ticks — in the header, login, footer, favicon, apple-touch icon, OG image and this guide. Files: `assets/logo.svg`, `logo-light.svg`, `logo-dark.svg`, `logo-mark.svg`.
@@ -101,3 +101,7 @@ This code lives in the GitHub repo `habeebc84-create/devapatlaone` (index at roo
 
 ## Security & SEO notes
 Prices are always recomputed from the catalogue (never trusted from stored cart data), quantities are clamped, user input is escaped, no API keys/secrets are in the site, `.env*` is gitignored. SEO: title/description/Open Graph/JSON-LD, semantic headings, alt text, `robots.txt` + `sitemap.xml` (update the domain after deploy). The 14-point security checklist and its demo limitations are in the README.
+
+## v0.7.6 — UI fixes, COD only, installable app, entry animation
+
+Tablet/mobile overflow and catalog-grid fixes, bigger tap targets. Payment is **Cash on delivery (COD) only** for now; UPI/card come later and are not selectable. The site is an installable PWA (manifest, icons, service worker; API always network). Opening shows a short own-logo splash (~1.2s, tap to skip, once per session, off with reduced motion) with staggered entrance.

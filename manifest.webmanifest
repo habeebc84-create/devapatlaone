@@ -1,0 +1,55 @@
+{
+ "background_color": "#fbf7ea",
+ "categories": [
+  "shopping",
+  "food"
+ ],
+ "description": "Fresh groceries, dairy, snacks and daily essentials for Devapatla. Invite-only customers, cash on delivery.",
+ "display": "standalone",
+ "icons": [
+  {
+   "src": "assets/logo-mark.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  },
+  {
+   "src": "assets/apple-touch-icon.png",
+   "sizes": "180x180",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ],
+ "id": "/",
+ "lang": "en",
+ "name": "DevapatlaOne \u2014 Groceries Delivered Fast",
+ "orientation": "portrait-primary",
+ "scope": "/",
+ "short_name": "DevapatlaOne",
+ "shortcuts": [
+  {
+   "icons": [
+    {
+     "src": "assets/logo-mark.svg",
+     "sizes": "any",
+     "type": "image/svg+xml"
+    }
+   ],
+   "name": "Shop groceries",
+   "url": "/#catalog"
+  },
+  {
+   "icons": [
+    {
+     "src": "assets/logo-mark.svg",
+     "sizes": "any",
+     "type": "image/svg+xml"
+    }
+   ],
+   "name": "My orders",
+   "url": "/#orders"
+  }
+ ],
+ "start_url": "/",
+ "theme_color": "#0b3d1e"
+}

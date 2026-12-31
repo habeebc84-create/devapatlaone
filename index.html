@@ -6,14 +6,22 @@
 <title>DevapatlaOne — Groceries &amp; Daily Essentials, Delivered Fast</title>
 <meta name="description" content="DevapatlaOne is a demo quick-commerce store for Devapatla: fresh vegetables, dairy, snacks, drinks and household essentials with fast local delivery, live cart, coupons and order tracking.">
 <meta name="theme-color" content="#0b3d1e">
-<link rel="canonical" href="./">
+<link rel="canonical" href="https://devapatlaone.vercel.app/">
+<meta property="og:url" content="https://devapatlaone.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="DevapatlaOne — Groceries delivered fast in Devapatla">
 <meta property="og:description" content="Fresh groceries, dairy, snacks and daily essentials. Demo storefront with cart, coupons, checkout and order tracking.">
-<meta property="og:image" content="assets/og-image.png">
+<meta property="og:image" content="https://devapatlaone.vercel.app/assets/og-image.png">
+<meta name="twitter:image" content="https://devapatlaone.vercel.app/assets/og-image.png">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="DevapatlaOne">
+<link rel="preconnect" href="https://images.pexels.com" crossorigin>
 <script>
 /* Apply saved theme/settings before first paint (no flash). */
 (function(){try{var st=JSON.parse(localStorage.getItem("d1_settings")||"{}");
@@ -35,6 +43,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
 </script>
 </head>
 <body>
+<div id="splash" role="presentation" aria-hidden="true"><div class="splash-in"><img src="assets/logo-mark.svg" alt="" width="84" height="84"><p class="splash-word">devapatla<span>one</span></p><p class="splash-tag">Groceries, delivered fast</p></div></div>
 <a class="skip" href="#main">Skip to products</a>
 <div class="demo-strip">Demo storefront — no real payment or delivery yet. Prices and orders stay in your browser.</div>
 
@@ -68,7 +77,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
   <div class="cat-strip" id="catStrip" role="navigation" aria-label="Categories"></div>
 </header>
 
-<main id="main">
+<main id="main" tabindex="-1">
   <!-- HOME -->
   <section id="view-home" class="view">
     <h1 class="sr">DevapatlaOne — groceries and daily essentials delivered fast in Devapatla</h1>
@@ -207,10 +216,9 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
           <button class="btn outline" type="submit">Save address</button>
         </form>
         <fieldset class="pay-box">
-          <legend><h3>Payment method (demo)</h3></legend>
-          <label class="pay-opt"><input type="radio" name="pay" value="UPI" checked> UPI <span>Pay on delivery link — demo</span></label>
-          <label class="pay-opt"><input type="radio" name="pay" value="Card"> Card <span>No card details are collected</span></label>
-          <label class="pay-opt"><input type="radio" name="pay" value="Cash on delivery"> Cash on delivery <span>Pay when it arrives</span></label>
+          <legend><h3>Payment method</h3></legend>
+          <label class="pay-opt pay-cod"><input type="radio" name="pay" value="Cash on delivery" checked> 💵 Cash on delivery (COD) <span>Pay when it arrives — the only payment option for now</span></label>
+          <p class="muted small">UPI and card payments are coming later and are not available yet.</p>
         </fieldset>
       </div>
       <aside class="bill-card" aria-label="Bill summary">
@@ -247,7 +255,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
 
   <!-- SETTINGS -->
   <section id="view-settings" class="view" hidden>
-    <div class="sec-head"><h2 data-i18n="settings">Settings</h2><span class="pill">v7 · saved on this device</span></div>
+    <div class="sec-head"><h2 data-i18n="settings">Settings</h2><span class="pill">v0.7.6 · saved on this device</span></div>
     <div class="settings-grid">
       <div class="card-box">
         <h3 data-i18n="appearance">Appearance</h3>
@@ -310,7 +318,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
         <h3 data-i18n="about">About</h3>
         <p><img src="assets/logo.svg" alt="DevapatlaOne logo" width="220" height="47" class="about-logo about-logo-light">
            <img src="assets/logo-light.svg" alt="" width="220" height="47" class="about-logo about-logo-dark" aria-hidden="true"></p>
-        <p class="muted small">DevapatlaOne v7 (0.7.5) — original demo storefront for Devapatla. No real payment or delivery yet; prices, orders and settings stay in your browser.</p>
+        <p class="muted small">DevapatlaOne v7 (0.7.6) — original demo storefront for Devapatla. No real payment or delivery yet; prices, orders and settings stay in your browser.</p>
         <div class="btn-stack">
           <a class="btn outline" href="docs/DevapatlaOne-Website-Guide.html">Website guide</a> <a class="btn outline" href="docs/DevapatlaOne-Website-Guide.pdf">Guide PDF</a>
           <a class="btn outline" href="docs/IMAGE-CREDITS.md">Photo credits</a>
@@ -426,7 +434,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("co
       <button id="footAboutBtn">About DevapatlaOne</button>
       <button id="footAccountBtn">My account</button><button id="footSettingsBtn">⚙ Settings</button><a class="foot-link" href="docs/DevapatlaOne-Website-Guide.html">Website guide</a><a class="foot-link" href="docs/DevapatlaOne-Website-Guide.pdf">Guide PDF</a><a class="foot-link" href="docs/IMAGE-CREDITS.md">Photo credits</a></nav>
   </div>
-  <p class="copy">© 2026 DevapatlaOne v7 (demo). Product photos are sample photos from Pexels — see <a href="docs/IMAGE-CREDITS.md">photo credits</a>. Made for local preview.</p>
+  <p class="copy">© 2026 DevapatlaOne v0.7.6 (demo). Product photos are sample photos from Pexels — see <a href="docs/IMAGE-CREDITS.md">photo credits</a>. Made for local preview.</p>
 </footer>
 
 <nav class="bottom-nav" aria-label="Mobile">
