@@ -130,32 +130,53 @@ d.lang=["en","te","hi"].indexOf(st.language)>=0?st.language:"en";
     </div>
 
     <section aria-labelledby="catHeading">
-      <div class="sec-head"><h2 id="catHeading" data-i18n="shopByCategory">Shop by category</h2></div>
+      <div class="sec-head"><h2 id="catHeading" data-i18n="shopByCategory">Shop by category</h2><button class="link-btn" data-goto-cat="all">See all →</button></div>
       <div class="cat-grid" id="catGrid"></div>
     </section>
 
-    <section id="recentSection" aria-labelledby="recentHeading" hidden>
-      <div class="sec-head"><h2 id="recentHeading">Buy again</h2><button class="link-btn" id="clearRecentBtn">Clear</button></div>
+    <section id="recentSection" class="home-sec" aria-labelledby="recentHeading">
+      <div class="sec-head"><h2 id="recentHeading">Order Again</h2><button class="link-btn" id="clearRecentBtn">Clear</button></div>
       <div class="rail" id="recentRail"></div>
     </section>
-
-    <section aria-labelledby="bestHeading">
-      <div class="sec-head"><h2 id="bestHeading" data-i18n="bestsellers">Bestsellers near you</h2><button class="link-btn" data-goto-cat="all">See all →</button></div>
+    <section class="home-sec" aria-labelledby="bestHeading">
+      <div class="sec-head"><h2 id="bestHeading">Best Sellers</h2><button class="link-btn" data-goto-cat="all">See all →</button></div>
       <div class="rail" id="bestRail"></div>
     </section>
-
-    <section aria-labelledby="dealHeading">
-      <div class="sec-head"><h2 id="dealHeading" data-i18n="bigDiscounts">Today's big discounts</h2></div>
+    <section class="home-sec" aria-labelledby="dealHeading">
+      <div class="sec-head"><h2 id="dealHeading">Top Deals</h2><button class="link-btn" data-goto-cat="all">See all →</button></div>
       <div class="rail" id="dealRail"></div>
     </section>
-
-    <section aria-labelledby="freshHeading">
-      <div class="sec-head"><h2 id="freshHeading" data-i18n="freshRail">Fresh fruits, veg &amp; dairy</h2><button class="link-btn" data-goto-cat="fruits-veg">See all →</button></div>
+    <section class="home-sec" aria-labelledby="newHeading">
+      <div class="sec-head"><h2 id="newHeading">New Launch</h2><button class="link-btn" data-goto-cat="drinks">See all →</button></div>
+      <div class="rail" id="newRail"></div>
+    </section>
+    <section class="home-sec" aria-labelledby="freshHeading">
+      <div class="sec-head"><h2 id="freshHeading">Fresh Picks</h2><button class="link-btn" data-goto-cat="fruits-veg">See all →</button></div>
       <div class="rail" id="freshRail"></div>
     </section>
-    <section aria-labelledby="snackHeading">
-      <div class="sec-head"><h2 id="snackHeading" data-i18n="snackRail">Snacks &amp; cold drinks</h2><button class="link-btn" data-goto-cat="snacks">See all →</button></div>
+    <section class="home-sec" aria-labelledby="snackHeading">
+      <div class="sec-head"><h2 id="snackHeading">Snacks Corner</h2><button class="link-btn" data-goto-cat="snacks">See all →</button></div>
       <div class="rail" id="snackRail"></div>
+    </section>
+    <section class="home-sec" aria-labelledby="drinkHeading">
+      <div class="sec-head"><h2 id="drinkHeading">Drinks &amp; Juices</h2><button class="link-btn" data-goto-cat="drinks">See all →</button></div>
+      <div class="rail" id="drinkRail"></div>
+    </section>
+    <section class="home-sec" aria-labelledby="dairyHeading">
+      <div class="sec-head"><h2 id="dairyHeading">Dairy &amp; Breakfast</h2><button class="link-btn" data-goto-cat="dairy-bakery">See all →</button></div>
+      <div class="rail" id="dairyRail"></div>
+    </section>
+    <section class="home-sec" aria-labelledby="stapleHeading">
+      <div class="sec-head"><h2 id="stapleHeading">Staples &amp; Kitchen</h2><button class="link-btn" data-goto-cat="staples">See all →</button></div>
+      <div class="rail" id="stapleRail"></div>
+    </section>
+    <section class="home-sec" aria-labelledby="homeBeautyHeading">
+      <div class="sec-head"><h2 id="homeBeautyHeading">Home &amp; Beauty</h2><button class="link-btn" data-goto-cat="household">See all →</button></div>
+      <div class="rail" id="homeBeautyRail"></div>
+    </section>
+    <section class="home-sec" aria-labelledby="partyHeading">
+      <div class="sec-head"><h2 id="partyHeading">Party Specials</h2><button class="link-btn" data-goto-cat="snacks">See all →</button></div>
+      <div class="rail" id="partyRail"></div>
     </section>
     <section class="how" aria-labelledby="howHeading">
       <h2 id="howHeading" data-i18n="howWorks">How DevapatlaOne works</h2>
@@ -279,7 +300,7 @@ d.lang=["en","te","hi"].indexOf(st.language)>=0?st.language:"en";
 
   <!-- SETTINGS -->
   <section id="view-settings" class="view" hidden>
-    <div class="sec-head"><h2 data-i18n="settings">Settings</h2><span class="pill">v0.7.12 · saved on this device</span></div>
+    <div class="sec-head"><h2 data-i18n="settings">Settings</h2><span class="pill">v0.7.13 · saved on this device</span></div>
     <div class="settings-grid">
       <div class="card-box">
         <h3 data-i18n="appearance">Display</h3>
@@ -340,7 +361,7 @@ d.lang=["en","te","hi"].indexOf(st.language)>=0?st.language:"en";
         <h3 data-i18n="about">About</h3>
         <p><img src="assets/logo.svg" alt="DevapatlaOne logo" width="220" height="47" class="about-logo about-logo-light">
            <img src="assets/logo-light.svg" alt="" width="220" height="47" class="about-logo about-logo-dark" aria-hidden="true"></p>
-        <p class="muted small">DevapatlaOne v0.7.12 — groceries delivered fast in Devapatla. Cash on Delivery; UPI/card coming later.</p>
+        <p class="muted small">DevapatlaOne v0.7.13 — groceries delivered fast in Devapatla. Cash on Delivery; UPI/card coming later.</p>
         <div class="btn-stack">
           <a class="btn outline" href="#terms">Terms &amp; Conditions</a> <a class="btn outline" href="#privacy">Privacy Policy</a>
           <a class="btn outline" href="#refunds">Refund &amp; Cancellation</a> <a class="btn outline" href="#delivery">Delivery Policy</a>
@@ -510,7 +531,7 @@ d.lang=["en","te","hi"].indexOf(st.language)>=0?st.language:"en";
     <nav aria-label="Footer legal"><h3>Legal</h3>
       <a class="foot-link" href="#terms">Terms &amp; Conditions</a><a class="foot-link" href="#privacy">Privacy Policy</a><a class="foot-link" href="#refunds">Refund &amp; Cancellation</a><a class="foot-link" href="#delivery">Delivery Policy</a><a class="foot-link" href="#contact">Contact &amp; Grievance</a></nav>
   </div>
-  <p class="copy">© 2026 DevapatlaOne v0.7.12. Product photos are sample photos from Pexels — see <a href="docs/IMAGE-CREDITS.md">photo credits</a>. Cash on Delivery in Devapatla areas.</p>
+  <p class="copy">© 2026 DevapatlaOne v0.7.13. Product photos are sample photos from Pexels — see <a href="docs/IMAGE-CREDITS.md">photo credits</a>. Cash on Delivery in Devapatla areas.</p>
 </footer>
 
 <nav class="bottom-nav dock" aria-label="Phone">

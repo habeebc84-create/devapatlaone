@@ -827,3 +827,10 @@ body{background:#fdf6ec}
 @media(max-width:430px){.logo-word{display:inline;font-size:.95rem}.fest-grid{grid-template-columns:1.05fr 1fr 1fr}.fest-label{font-size:.85rem}}
 
 .loc .brand-in{color:#ffe9d6}
+
+/* v0.7.13 all home sections */
+.home-sec .sec-head{margin:26px 0 12px}
+.home-sec .sec-head h2{font-size:1.35rem}
+.home-sec .rail{scrollbar-width:none}
+.home-sec .rail::-webkit-scrollbar{display:none}
+@media(max-width:640px){.home-sec .sec-head{margin:20px 0 10px}.home-sec .sec-head h2{font-size:1.15rem}}

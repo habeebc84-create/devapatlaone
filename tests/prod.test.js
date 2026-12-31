@@ -101,7 +101,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
       POSTGRES_URL: "postgres://u:secretpw@invalid-host.invalid/db",
       RESEND_API_KEY: "re_secretvalue", AUTH_SECRET: "topsecretvalue",
     });
-    assert.strictEqual(r.json.version, "0.7.12");
+    assert.strictEqual(r.json.version, "0.7.13");
     assert.strictEqual(r.json.databaseConfigured, true);
     assert.strictEqual(r.json.databaseEnvKey, "POSTGRES_URL");
     assert.strictEqual(r.json.databaseSchema, "devapatlaone");
@@ -323,6 +323,18 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     assert.ok(app.includes("renderFest") && app.includes("HOME - "));
     assert.ok(css.includes(".fest-grid") && css.includes("#1d1d22"), "festive + dark dock css");
     assert.ok(!/blinkit/i.test(home) && !/blinkit/i.test(app), "no copied branding");
+  });
+  await t("v0.7.13: all home sections + categories", () => {
+    const root = path.join(__dirname, "..");
+    const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
+    const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
+    for (const title of ["Order Again","Best Sellers","Top Deals","New Launch","Fresh Picks","Snacks Corner","Drinks &amp; Juices","Dairy &amp; Breakfast","Staples &amp; Kitchen","Home &amp; Beauty","Party Specials","Shop by category"])
+      assert.ok(home.includes(title), "section " + title);
+    for (const rail of ["recentRail","bestRail","dealRail","newRail","freshRail","snackRail","drinkRail","dairyRail","stapleRail","homeBeautyRail","partyRail","catGrid","catStrip","festGrid"])
+      assert.ok(home.includes('id="' + rail + '"'), "rail " + rail);
+    for (const rail of ["#newRail","#drinkRail","#dairyRail","#stapleRail","#homeBeautyRail","#partyRail"])
+      assert.ok(app.includes('railInto("' + rail + '"'), "render " + rail);
+    assert.ok((home.match(/data-goto-cat=/g) || []).length >= 10, "see-all filters");
   });
   console.log(`\n${passed} prod tests passed`);
 })().catch(e => { console.error(e); process.exit(1); });

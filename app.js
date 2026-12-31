@@ -404,13 +404,22 @@ function renderFest() {
   el.innerHTML = `<button class="fest-card fest-top" data-open="${top.id}"><span class="fest-label">TOP DEALS</span><span class="fest-mrp">${money(top.mrp)}</span><span class="fest-price">${money(top.price)}</span><span class="fest-name">${esc(top.name)}</span><img src="${img(PRODUCT_IMG[top.id] || "assets/categories/hero-veg.jpg")}" alt="${esc(top.name)} — sample photo" width="400" height="300" loading="lazy" decoding="async" data-icon="${top.icon}" onerror="photoFallback(this)"></button>` + cards;
 }
 function renderHome() { renderFest();
-  railInto("#bestRail", [...PRODUCTS].sort((a, b) => b.rating - a.rating).slice(0, 12));
-  railInto("#dealRail", [...PRODUCTS].sort((a, b) => discountPct(b) - discountPct(a)).slice(0, 12));
-  railInto("#freshRail", PRODUCTS.filter(p => ["fruits-veg","dairy-bakery"].includes(p.cat)));
-  railInto("#snackRail", PRODUCTS.filter(p => ["snacks","drinks"].includes(p.cat)));
+  const byRating = [...PRODUCTS].sort((x, y) => y.rating - x.rating);
+  const byDeal = [...PRODUCTS].filter(p => stockOf(p) > 0).sort((x, y) => discountPct(y) - discountPct(x));
+  const inCats = cats => PRODUCTS.filter(p => cats.includes(p.cat));
+  railInto("#bestRail", byRating.slice(0, 12));
+  railInto("#dealRail", byDeal.slice(0, 12));
+  railInto("#newRail", [...inCats(["drinks","snacks","breakfast"])].sort((x, y) => y.rating - x.rating).slice(0, 12));
+  railInto("#freshRail", inCats(["fruits-veg"]));
+  railInto("#snackRail", inCats(["snacks"]));
+  railInto("#drinkRail", inCats(["drinks"]));
+  railInto("#dairyRail", inCats(["dairy-bakery","breakfast"]));
+  railInto("#stapleRail", inCats(["staples"]));
+  railInto("#homeBeautyRail", inCats(["household","personal-care"]));
+  railInto("#partyRail", [...inCats(["snacks","drinks"])].sort((x, y) => discountPct(y) - discountPct(x)).slice(0, 12));
   const recent = state.recent.map(id => BY_ID[id]).filter(Boolean);
-  $("#recentSection").hidden = !recent.length;
-  if (recent.length) railInto("#recentRail", recent);
+  const clearBtn = $("#clearRecentBtn"); if (clearBtn) clearBtn.hidden = !recent.length;
+  railInto("#recentRail", recent.length ? recent : byRating.slice(0, 8));
 }
 function filteredProducts() {
   let list = PRODUCTS.filter(p =>
@@ -1099,7 +1108,7 @@ function clearScope(scope) {
   toast("Cleared: " + (labels[scope] || scope));
 }
 function exportMyData() {
-  const data = { app: "DevapatlaOne", version: "0.7.12", exportedAt: new Date().toISOString(),
+  const data = { app: "DevapatlaOne", version: "0.7.13", exportedAt: new Date().toISOString(),
     user: state.user ? state.user.email : null, settings: { ...settings }, profile: state.profile,
     area: state.area, cart: state.cart, wishlist: state.wishlist, orders: state.orders, addresses: state.addresses };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
