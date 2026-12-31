@@ -66,7 +66,13 @@ cd devapatlaone
 npm install
 npm start            # http://localhost:8000 — site + /api/auth/* (demo OTP mode)
 npm test             # pricing/coupon logic + OTP auth tests
+npm run fetch-photos # optional: download the 79 sample photos into assets/
 ```
+
+Product/category/hero photos are optional locally: until
+`npm run fetch-photos` has downloaded them into `assets/products/` and
+`assets/categories/`, `photo-fallback.js` automatically serves the same
+Pexels photos from the CDN (see `docs/IMAGE-CREDITS.md`).
 
 Without SMTP env vars the local server runs in **demo OTP mode**: the login
 screen clearly says so and shows the code on screen. That is only for local
