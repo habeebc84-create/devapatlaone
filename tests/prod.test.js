@@ -101,7 +101,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
       POSTGRES_URL: "postgres://u:secretpw@invalid-host.invalid/db",
       RESEND_API_KEY: "re_secretvalue", AUTH_SECRET: "topsecretvalue",
     });
-    assert.strictEqual(r.json.version, "0.7.13");
+    assert.strictEqual(r.json.version, "0.7.14");
     assert.strictEqual(r.json.databaseConfigured, true);
     assert.strictEqual(r.json.databaseEnvKey, "POSTGRES_URL");
     assert.strictEqual(r.json.databaseSchema, "devapatlaone");
@@ -335,6 +335,19 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     for (const rail of ["#newRail","#drinkRail","#dairyRail","#stapleRail","#homeBeautyRail","#partyRail"])
       assert.ok(app.includes('railInto("' + rail + '"'), "render " + rail);
     assert.ok((home.match(/data-goto-cat=/g) || []).length >= 10, "see-all filters");
+  });
+  await t("v0.7.14: scrolling fix (tabs pin, section titles sticky, no trap)", () => {
+    const root = path.join(__dirname, "..");
+    const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
+    const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
+    assert.ok(css.includes("top:calc(-1 * var(--header-hide))"), "header top scrolls away, tabs pin");
+    assert.ok(css.includes("#view-home .sec-head") && css.includes("top:var(--cat-h)"), "section title sticky under tabs");
+    assert.ok(css.includes("scroll-padding-top") && css.includes("scroll-margin-top"), "anchor offset");
+    assert.ok(css.includes("overscroll-behavior-x:contain") && css.includes("touch-action:pan-x pan-y"), "rails do not trap page scroll");
+    assert.ok(css.includes("overflow-x:clip"), "no horizontal page scroll, sticky preserved");
+    assert.ok(app.includes("--header-hide") && app.includes("ResizeObserver"), "sticky offsets measured");
+    assert.ok(app.includes("el.scrollLeft = x"), "rail position preserved on re-render");
+    assert.ok(!app.includes('behavior: settings.reduceMotion ? "auto" : "smooth"'), "no smooth scroll fighting user");
   });
   console.log(`\n${passed} prod tests passed`);
 })().catch(e => { console.error(e); process.exit(1); });

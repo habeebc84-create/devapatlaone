@@ -834,3 +834,42 @@ body{background:#fdf6ec}
 .home-sec .rail{scrollbar-width:none}
 .home-sec .rail::-webkit-scrollbar{display:none}
 @media(max-width:640px){.home-sec .sec-head{margin:20px 0 10px}.home-sec .sec-head h2{font-size:1.15rem}}
+
+
+/* --- v0.7.14 scrolling fix ---
+   Problem: the WHOLE tall header (logo + minutes + search + category tabs)
+   was sticky, so while scrolling down every section slid up under it and
+   only a small strip stayed visible; scrolling back up felt trapped.
+   Fix: header is sticky with a negative top equal to the height of its
+   upper part (measured in app.js -> --header-hide). The top part scrolls
+   up and away normally, only the category tabs pin to the top. Section
+   titles then pin just below the tabs. No height changes = no jump. */
+:root{--header-hide:0px;--cat-h:76px}
+html{scroll-behavior:auto;scroll-padding-top:calc(var(--cat-h) + 64px)}
+html,body{overflow-x:clip}
+body{overscroll-behavior-y:auto}
+.header{position:sticky;top:calc(-1 * var(--header-hide));z-index:40}
+.cat-strip{background:linear-gradient(180deg,#3d0a18,#2a0712)}
+/* section title pins under the category tabs while its section scrolls */
+#view-home .sec-head{
+  position:sticky;top:var(--cat-h);z-index:25;
+  background:#fdf6ec;margin:0;padding:14px 2px 10px;
+}
+#view-home section{scroll-margin-top:calc(var(--cat-h) + 56px)}
+main section[id],main .view{scroll-margin-top:calc(var(--cat-h) + 12px)}
+/* side categories pin below the tabs, not under the old full header */
+.side-cats{top:calc(var(--cat-h) + 14px)}
+/* horizontal rails: swipe sideways without trapping vertical page scroll,
+   no scroll chaining to the page, no image-drag trap on desktop */
+.rail,.party-strip,.cat-strip,.side-cats #sideCats{
+  overscroll-behavior-x:contain;overscroll-behavior-y:auto;
+  touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;
+  scroll-padding-inline:16px;
+}
+.rail img,.party-strip img,.cat-card img{-webkit-user-drag:none;user-select:none}
+.rail{scroll-snap-type:x proximity}
+@media (max-width:768px){
+  :root{--cat-h:72px}
+  #view-home .sec-head{padding:12px 2px 8px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

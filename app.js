@@ -308,7 +308,7 @@ function productCard(p) {
     <div class="p-foot"><span><span class="p-price">${money(p.price)}</span><span class="p-mrp">${money(p.mrp)}</span></span>${addControl(p)}</div>
   </article>`;
 }
-const railInto = (sel, list) => { $(sel).innerHTML = list.map(productCard).join(""); };
+const railInto = (sel, list) => { const el = $(sel); const x = el.scrollLeft; el.innerHTML = list.map(productCard).join(""); el.scrollLeft = x; };
 
 /* ----- render: chrome ----- */
 let prevCartCount = null, prevCartTotal = null;
@@ -728,7 +728,7 @@ function showView(view) {
   if (view === "rider") { renderGoogleAreas(); renderRider(); }
   if (view === "settings") renderSettings();
   renderCats(); renderChrome();
-  window.scrollTo({ top: 0, behavior: settings.reduceMotion ? "auto" : "smooth" });
+  window.scrollTo({ top: 0, behavior: "auto" }); /* instant: smooth fought user scroll */
 }
 function refresh() { save(); renderChrome(); renderCats();
   if (state.view === "home") renderHome(); if (state.view === "catalog") renderCatalog();
@@ -1108,7 +1108,7 @@ function clearScope(scope) {
   toast("Cleared: " + (labels[scope] || scope));
 }
 function exportMyData() {
-  const data = { app: "DevapatlaOne", version: "0.7.13", exportedAt: new Date().toISOString(),
+  const data = { app: "DevapatlaOne", version: "0.7.14", exportedAt: new Date().toISOString(),
     user: state.user ? state.user.email : null, settings: { ...settings }, profile: state.profile,
     area: state.area, cart: state.cart, wishlist: state.wishlist, orders: state.orders, addresses: state.addresses };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -1499,6 +1499,27 @@ async function checkSession() {
   checkSession();
 })();
 }
+
+/* Scrolling fix: measure how much of the header scrolls away (everything
+   above the category tabs) and the tab height, so only the tabs pin. */
+(function () {
+  if (typeof document === "undefined") return;
+  var root = document.documentElement;
+  function measure() {
+    var head = document.querySelector(".header-in");
+    var strip = document.getElementById("catStrip");
+    if (head) root.style.setProperty("--header-hide", head.offsetHeight + "px");
+    if (strip && strip.offsetHeight) root.style.setProperty("--cat-h", strip.offsetHeight + "px");
+  }
+  measure();
+  window.addEventListener("resize", measure, { passive: true });
+  window.addEventListener("orientationchange", function () { setTimeout(measure, 120); }, { passive: true });
+  if (typeof ResizeObserver !== "undefined") {
+    var ro = new ResizeObserver(measure);
+    var h = document.querySelector(".header-in"), c = document.getElementById("catStrip");
+    if (h) ro.observe(h); if (c) ro.observe(c);
+  }
+})();
 
 /* PWA: installable app shell (offline fallback for static assets; API always network). */
 if (typeof navigator !== "undefined" && "serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
