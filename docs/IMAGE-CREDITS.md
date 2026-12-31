@@ -1,7 +1,7 @@
 # Photo credits — DevapatlaOne
 
 All product, category and banner photos in this demo are **sample photos from Pexels** (https://www.pexels.com/license/ — free to use, attribution not required, given here anyway).
-No Blinkit/Zepto/Instamart photos, brand packshots or shop images are used. Photos were downloaded into `assets/` (no hotlinking), resized and compressed for the web.
+No Blinkit/Zepto/Instamart photos, brand packshots or shop images are used. The photos live in `assets/` (no hotlinking): run `npm run fetch-photos` (scripts/fetch-photos.mjs) on a machine with internet access to download them there. Until then, `photo-fallback.js` serves the identical Pexels files from the CDN whenever a local file is missing.
 
 Coverage: **68 of 72 products** have a real sample photo, plus all 8 category tiles and 3 hero banners. Products keeping a clean icon tile (no fitting licensed photo found): Jaggery Block, Coconut Hair Oil, Ragi Flour, Buttermilk Spiced.
 

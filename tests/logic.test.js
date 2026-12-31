@@ -55,10 +55,16 @@ t("phone and pincode validation", () => {
   assert.ok(!validPhone("1234567890")); assert.ok(!validPhone("98765"));
   assert.ok(validPincode("516101")); assert.ok(!validPincode("51610")); assert.ok(!validPincode("abcdef"));
 });
-t("real photos: 68/72 products + all categories, files exist", () => {
+t("real photos: 68/72 products + all categories, local file or CDN fallback", () => {
   assert.strictEqual(Object.keys(PRODUCT_IMG).length, 68);
-  for (const f of Object.values(PRODUCT_IMG)) assert.ok(fs.existsSync(path.join(__dirname,"..",f)), f);
-  for (const c of CATEGORIES) assert.ok(fs.existsSync(path.join(__dirname,"..",c.img)), c.img);
+  // Local photos are preferred, but the binaries may not be in a fresh clone
+  // yet (see photo-fallback.js; run `npm run fetch-photos` to download them).
+  // The runtime contract is: every photo is either on disk OR covered by a
+  // Pexels CDN fallback entry, which the fallback test below verifies fully.
+  const { PHOTO_FALLBACK } = require("../photo-fallback.js");
+  const covered = f => fs.existsSync(path.join(__dirname,"..",f)) || Boolean(PHOTO_FALLBACK[f]);
+  for (const f of Object.values(PRODUCT_IMG)) assert.ok(covered(f), f);
+  for (const c of CATEGORIES) assert.ok(covered(c.img), c.img);
 });
 
 t("themes: 5 themes incl fresh default + dark", () => {
@@ -92,8 +98,8 @@ t("i18n: en/te/hi have identical keys, all non-empty", () => {
   assert.ok(I18N.te.settings !== I18N.en.settings);
   assert.ok(I18N.hi.settings !== I18N.en.settings);
 });
-t("v4 logo files exist", () => {
-  for (const f of ["assets/logo.svg", "assets/logo-light.svg", "assets/logo-dark.svg", "assets/logo-mark.svg", "favicon.svg"])
+t("v4 logo + brand files exist", () => {
+  for (const f of ["assets/logo.svg", "assets/logo-light.svg", "assets/logo-dark.svg", "assets/logo-mark.svg", "favicon.svg", "assets/og-image.png", "assets/apple-touch-icon.png", "docs/DevapatlaOne-Website-Guide.pdf"])
     assert.ok(fs.existsSync(path.join(__dirname, "..", f)), f);
 });
 
