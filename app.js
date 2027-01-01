@@ -4,14 +4,14 @@
    Prices are ALWAYS recomputed from this catalogue, never from stored cart data. */
 
 const CATEGORIES = [
-  { id: "fruits-veg", name: "Fruits & Vegetables", icon: "🥬", bg: "#e6f4df", img: "assets/categories/fruits-veg.jpg" },
-  { id: "dairy-bakery", name: "Dairy & Bakery", icon: "🥛", bg: "#e8f1fb", img: "assets/categories/dairy-bakery.jpg" },
-  { id: "staples", name: "Atta, Rice & Staples", icon: "🍚", bg: "#fdf0d5", img: "assets/categories/staples.jpg" },
-  { id: "snacks", name: "Snacks & Munchies", icon: "🍪", bg: "#fde8e0", img: "assets/categories/snacks.jpg" },
-  { id: "drinks", name: "Cold Drinks & Juices", icon: "🥤", bg: "#e0f5f2", img: "assets/categories/drinks.jpg" },
-  { id: "household", name: "Household Essentials", icon: "🧼", bg: "#ece9fb", img: "assets/categories/household.jpg" },
-  { id: "personal-care", name: "Personal Care", icon: "🧴", bg: "#fde7f1", img: "assets/categories/personal-care.jpg" },
-  { id: "breakfast", name: "Breakfast & Instant", icon: "🍳", bg: "#fff3cf", img: "assets/categories/breakfast.jpg" },
+  { id: "fruits-veg", name: "Fruits & Vegetables", icon: "leaf", bg: "#e6f4df", img: "assets/categories/fruits-veg.jpg" },
+  { id: "dairy-bakery", name: "Dairy & Bakery", icon: "milk", bg: "#e8f1fb", img: "assets/categories/dairy-bakery.jpg" },
+  { id: "staples", name: "Atta, Rice & Staples", icon: "wheat", bg: "#fdf0d5", img: "assets/categories/staples.jpg" },
+  { id: "snacks", name: "Snacks & Munchies", icon: "cookie", bg: "#fde8e0", img: "assets/categories/snacks.jpg" },
+  { id: "drinks", name: "Cold Drinks & Juices", icon: "cup", bg: "#e0f5f2", img: "assets/categories/drinks.jpg" },
+  { id: "household", name: "Household Essentials", icon: "home", bg: "#ece9fb", img: "assets/categories/household.jpg" },
+  { id: "personal-care", name: "Personal Care", icon: "sparkle", bg: "#fde7f1", img: "assets/categories/personal-care.jpg" },
+  { id: "breakfast", name: "Breakfast & Instant", icon: "egg", bg: "#fff3cf", img: "assets/categories/breakfast.jpg" },
 ];
 const CAT_BG = Object.fromEntries(CATEGORIES.map(c => [c.id, c.bg]));
 const CAT_NAME = Object.fromEntries(CATEGORIES.map(c => [c.id, c.name]));
@@ -195,7 +195,9 @@ function haptic(pattern) {
   try { if (navigator.vibrate && !settings.reduceMotion) navigator.vibrate(pattern || 10); } catch (e) {}
 }
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const imgTag = (p, cls, eager) => PRODUCT_IMG[p.id] ? `<img class="${cls}" src="${typeof photoSrc === "function" ? photoSrc(PRODUCT_IMG[p.id]) : PRODUCT_IMG[p.id]}" alt="${esc(p.name)} — sample photo" width="480" height="360" loading="${eager ? "eager" : "lazy"}" decoding="async" data-icon="${p.icon}" onerror="photoFallback(this)">` : `<span class="${cls} img-fallback" aria-hidden="true">${p.icon}</span>`;
+const ico = (n, cls) => `<svg class="ico ${cls||""}" aria-hidden="true" focusable="false"><use href="#i-${n}"></use></svg>`;
+const CAT_ICO = {}; CATEGORIES.forEach(c => CAT_ICO[c.id] = c.icon);
+const imgTag = (p, cls, eager) => PRODUCT_IMG[p.id] ? `<img class="${cls}" src="${typeof photoSrc === "function" ? photoSrc(PRODUCT_IMG[p.id]) : PRODUCT_IMG[p.id]}" alt="${esc(p.name)} — sample photo" width="480" height="360" loading="${eager ? "eager" : "lazy"}" decoding="async" data-icon="${CAT_ICO[p.cat]||"basket"}" onerror="photoFallback(this)">` : `<span class="${cls} img-fallback" aria-hidden="true">${ico(CAT_ICO[p.cat]||"basket","ico-xl")}</span>`;
 /* Per-user local data: guest keys are d1_<key> (legacy), logged-in keys are
    d1_u_<email>_<key> so orders/wishlist/cart stay tied to that email. */
 const USER_KEYS = ["cart", "wishlist", "orders", "addresses", "recent", "coupon", "selAddr", "profile"];
@@ -298,12 +300,12 @@ function addControl(p) {
 function productCard(p) {
   const stock = stockOf(p), off = discountPct(p), wished = state.wishlist.includes(p.id);
   return `<article class="p-card">
-    <button class="wish-heart ${wished ? "on" : ""}" data-wish="${p.id}" aria-label="${wished ? "Remove" : "Add"} ${esc(p.name)} ${wished ? "from" : "to"} wishlist" aria-pressed="${wished}">${wished ? "♥" : "♡"}</button>
+    <button class="wish-heart ${wished ? "on" : ""}" data-wish="${p.id}" aria-label="${wished ? "Remove" : "Add"} ${esc(p.name)} ${wished ? "from" : "to"} wishlist" aria-pressed="${wished}">${ico("heart", wished ? "ico-fill" : "")}</button>
     <button class="p-tile" data-open="${p.id}" aria-label="View ${esc(p.name)}" style="background:${CAT_BG[p.cat]}">${off ? `<span class="off-badge">${off}% OFF</span>` : ""}${imgTag(p,"p-img")}</button>
-    <span class="p-time">◷ ${state.area.eta} mins</span>
+    <span class="p-time">${ico("clock","ico-sm")} ${state.area.eta} mins</span>
     <button class="p-name" data-open="${p.id}"><span class="veg-dot ${p.veg ? "" : "nonveg"}" aria-hidden="true"></span>${esc(p.name)}</button>
     <span class="p-unit">${esc(p.unit)} · ${esc(CAT_NAME[p.cat])}</span>
-    <span class="p-rating">★ ${p.rating.toFixed(1)}</span>
+    <span class="p-rating">${ico("star","ico-sm ico-fill")} ${p.rating.toFixed(1)}</span>
     ${stock > 0 && stock <= 5 ? `<span class="low-stock">Only ${stock} left</span>` : ""}
     <div class="p-foot"><span><span class="p-price">${money(p.price)}</span><span class="p-mrp">${money(p.mrp)}</span></span>${addControl(p)}</div>
   </article>`;
@@ -344,7 +346,7 @@ function flyToCart(sourceEl) {
   if (!target) return;
   const from = (img || sourceEl).getBoundingClientRect(), to = target.getBoundingClientRect();
   const ghost = document.createElement(img ? "img" : "div");
-  if (img) ghost.src = img.currentSrc || img.src; else ghost.textContent = "🛒";
+  if (img) ghost.src = img.currentSrc || img.src; else ghost.innerHTML = ico("cart","ico-lg");
   ghost.className = "fly-ghost"; ghost.setAttribute("aria-hidden", "true");
   Object.assign(ghost.style, { left: from.left + "px", top: from.top + "px",
     width: Math.min(from.width, 110) + "px", height: Math.min(from.height, 84) + "px" });
@@ -394,18 +396,18 @@ function renderChrome() {
   moveDockIndicator();
 }
 function renderCats() {
-  const all = [{ id: "all", name: "All", icon: "▦" }, ...CATEGORIES];
+  const all = [{ id: "all", name: "All", icon: "grid" }, ...CATEGORIES];
   $("#catStrip").innerHTML = all.map(c => {
     const short = { all:"All", "fruits-veg":"Fresh", "dairy-bakery":"Dairy", staples:"Staples", snacks:"Snacks", drinks:"Drinks", household:"Home", "personal-care":"Beauty", breakfast:"Breakfast" }[c.id] || c.name;
-    const ico = c.id === "all" ? "🛍️" : c.icon;
-    return `<button data-goto-cat="${c.id}" class="${state.cat === c.id && state.view === "catalog" ? "active" : ""}" aria-label="${esc(c.name)}"><span class="tab-ico" aria-hidden="true">${ico}</span><span class="tab-name">${short}</span></button>`;
+    const tabIco = c.icon;
+    return `<button data-goto-cat="${c.id}" class="${state.cat === c.id && state.view === "catalog" ? "active" : ""}" aria-label="${esc(c.name)}"><span class="tab-ico" aria-hidden="true">${ico(tabIco,"ico-tab")}</span><span class="tab-name">${short}</span></button>`;
   }).join("");
   $("#catGrid").innerHTML = CATEGORIES.map(c => {
     const n = PRODUCTS.filter(p => p.cat === c.id).length;
     return `<button class="cat-card" data-goto-cat="${c.id}" style="background:${c.bg}"><img class="cat-img" src="${typeof photoSrc === "function" ? photoSrc(c.img) : c.img}" alt="${esc(c.name)} — sample photo" width="400" height="300" loading="lazy" decoding="async" data-icon="${c.icon}" onerror="photoFallback(this)"><span class="cat-name">${esc(c.name)}</span><small>${n} items</small></button>`;
   }).join("");
   $("#sideCats").innerHTML = all.map(c =>
-    `<button data-goto-cat="${c.id}" class="${state.cat === c.id ? "active" : ""}"><span>${c.img ? `<img class="side-thumb" src="${typeof photoSrc === "function" ? photoSrc(c.img) : c.img}" alt="" width="64" height="48" loading="lazy" data-icon="${c.icon}" onerror="photoFallback(this)">` : c.icon} ${esc(c.name)}</span></button>`).join("");
+    `<button data-goto-cat="${c.id}" class="${state.cat === c.id ? "active" : ""}"><span>${c.img ? `<img class="side-thumb" src="${typeof photoSrc === "function" ? photoSrc(c.img) : c.img}" alt="" width="64" height="48" loading="lazy" data-icon="${c.icon}" onerror="photoFallback(this)">` : ico(c.icon)} ${esc(c.name)}</span></button>`).join("");
   $("#footCats").innerHTML = CATEGORIES.map(c => `<button data-goto-cat="${c.id}">${esc(c.name)}</button>`).join("");
 }
 function renderFest() {
@@ -416,7 +418,7 @@ function renderFest() {
     .map(([id, label]) => { const c = CATEGORIES.find(x => x.id === id);
       const off = Math.max(...PRODUCTS.filter(p => p.cat === id).map(discountPct));
       return `<button class="fest-card" data-goto-cat="${id}"><span class="fest-off">Up to <b>${off}% OFF</b></span><span class="fest-label">${label}</span><img src="${img(c.img)}" alt="${esc(c.name)} — sample photo" width="400" height="300" loading="lazy" decoding="async" data-icon="${c.icon}" onerror="photoFallback(this)"></button>`; }).join("");
-  el.innerHTML = `<button class="fest-card fest-top" data-open="${top.id}"><span class="fest-label">TOP DEALS</span><span class="fest-mrp">${money(top.mrp)}</span><span class="fest-price">${money(top.price)}</span><span class="fest-name">${esc(top.name)}</span><img src="${img(PRODUCT_IMG[top.id] || "assets/categories/hero-veg.jpg")}" alt="${esc(top.name)} — sample photo" width="400" height="300" loading="lazy" decoding="async" data-icon="${top.icon}" onerror="photoFallback(this)"></button>` + cards;
+  el.innerHTML = `<button class="fest-card fest-top" data-open="${top.id}"><span class="fest-label">TOP DEALS</span><span class="fest-mrp">${money(top.mrp)}</span><span class="fest-price">${money(top.price)}</span><span class="fest-name">${esc(top.name)}</span><img src="${img(PRODUCT_IMG[top.id] || "assets/categories/hero-veg.jpg")}" alt="${esc(top.name)} — sample photo" width="400" height="300" loading="lazy" decoding="async" data-icon="${CAT_ICO[top.cat]||"basket"}" onerror="photoFallback(this)"></button>` + cards;
 }
 function renderHome() { renderFest();
   const byRating = [...PRODUCTS].sort((x, y) => y.rating - x.rating);
@@ -484,7 +486,7 @@ function renderCart() {
     : `<div class="empty empty-cart"><svg class="empty-cart-art" viewBox="0 0 120 96" aria-hidden="true"><path d="M18 22h10l8 44a8 8 0 0 0 8 6h44a8 8 0 0 0 8-6l6-30H34" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="86" r="6" fill="currentColor"/><circle cx="86" cy="86" r="6" fill="currentColor"/><path d="M52 40c4-8 12-12 20-10-2 8-8 13-16 14" fill="currentColor" opacity=".55"/></svg><h3>Your cart is empty</h3><p>Add fresh groceries and they will show up here.</p></div>`;
   const left = FREE_DELIVERY_ABOVE - b.subtotal;
   $("#freeProgress").innerHTML = b.subtotal >= FREE_DELIVERY_ABOVE
-    ? `🎉 You unlocked <strong>FREE delivery</strong>.`
+    ? `${ico("check")} You unlocked <strong>FREE delivery</strong>.`
     : `Add <strong>${money(Math.max(left, 0))}</strong> more for FREE delivery (above ${money(FREE_DELIVERY_ABOVE)}).
        <span class="bar"><i style="width:${Math.min(100, b.subtotal / FREE_DELIVERY_ABOVE * 100)}%"></i></span>`;
   $("#cartBill").innerHTML = billHtml(b);
@@ -504,11 +506,11 @@ function openCart() { renderCart(); $("#overlay").hidden = false; $("#cartDrawer
 function closeCart() { $("#overlay").hidden = true; $("#cartDrawer").hidden = true; }
 /* ----- orders / tracking ----- */
 const STAGES = [
-  { key: "confirmed", label: "Order confirmed", note: "We received your order.", icon: "✓" },
-  { key: "packing", label: "Packing at the store", note: "Fresh items are being checked and packed.", icon: "🧺" },
-  { key: "rider", label: "Out for delivery soon", note: "Your order is being prepared for delivery.", icon: "🛵" },
-  { key: "out", label: "Out for delivery", note: "Your order is on the way to your door.", icon: "📍" },
-  { key: "delivered", label: "Delivered", note: "Enjoy your groceries!", icon: "🏠" },
+  { key: "confirmed", label: "Order confirmed", note: "We received your order.", icon: "check" },
+  { key: "packing", label: "Packing at the store", note: "Fresh items are being checked and packed.", icon: "basket" },
+  { key: "rider", label: "Out for delivery soon", note: "Your order is being prepared for delivery.", icon: "truck" },
+  { key: "out", label: "Out for delivery", note: "Your order is on the way to your door.", icon: "pin" },
+  { key: "delivered", label: "Delivered", note: "Enjoy your groceries!", icon: "home" },
 ];
 function stageOf(order) {
   if (order.forceStage != null) return Math.min(order.forceStage, STAGES.length - 1);
@@ -522,7 +524,7 @@ function renderOrders() {
     const st = STAGES[stageOf(o)];
     return `<article class="order-card"><div class="top">
       <div><strong>Order ${esc(o.id)}</strong><br><span class="muted small">${new Date(o.createdAt).toLocaleString("en-IN")} · ${esc(o.area)} · ${esc(o.payment)}</span></div>
-      <span class="status-pill">${st.icon} ${st.label}</span></div>
+      <span class="status-pill">${ico(st.icon,"ico-sm")} ${st.label}</span></div>
       <p>${o.items.map(i => esc(i.name) + " × " + i.qty).join(", ")}</p>
       <p><strong>${money(o.total)}</strong> <span class="muted">· saved ${money(o.savings)}</span></p>
       <button class="btn outline" data-track="${esc(o.id)}">Track order</button>
@@ -538,12 +540,12 @@ function renderTracking() {
   $("#trackBody").innerHTML = `<article class="order-card">
     <div class="top"><div><strong>${stage >= 4 ? "Delivered" : "Arriving in about " + Math.max(1, o.eta - stage * 3) + " mins"}</strong>
     <br><span class="muted small">To: ${esc(o.address.name)}, ${esc(o.address.address)} · ${esc(o.area)} · ${esc(o.payment)}</span></div>
-    <span class="status-pill">${STAGES[stage].icon} ${STAGES[stage].label}</span></div>
+    <span class="status-pill">${ico(STAGES[stage].icon,"ico-sm")} ${STAGES[stage].label}</span></div>
     <ol class="timeline">${STAGES.map((s, i) => `
       <li class="${i < stage || stage === 4 ? "done" : i === stage ? "now" : ""}">
-        <span class="dot" aria-hidden="true">${i < stage || stage === 4 ? "✓" : s.icon}</span>
+        <span class="dot" aria-hidden="true">${ico(i < stage || stage === 4 ? "check" : s.icon,"ico-sm")}</span>
         <span><strong>${s.label}</strong><small>${s.note}</small></span></li>`).join("")}</ol>
-    ${o.riderEmail ? `<p>🛵 Delivery by <strong>${esc(o.riderName || "DevapatlaOne")}</strong> · ${esc(o.deliveryStatus || "assigned")}</p>` : ""}
+    ${o.riderEmail ? `<p>${ico("truck")} Delivery by <strong>${esc(o.riderName || "DevapatlaOne")}</strong> · ${esc(o.deliveryStatus || "assigned")}</p>` : ""}
     <p>${o.items.map(i => esc(i.name) + " × " + i.qty + " — " + money(i.price * i.qty)).join("<br>")}</p>
     <p><strong>Total to pay on delivery: ${money(o.total)}</strong></p>
     ${stage < 4 ? `<button class="btn outline" data-advance="${esc(o.id)}">Refresh status</button>` : ""}
@@ -696,7 +698,7 @@ function renderRider() {
   const r = (state.user && state.user.rider) || {};
   $("#riderProfile").innerHTML = `<div class="who" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
     ${state.user.picture ? `<img class="avatar-img" src="${esc(state.user.picture)}" alt="" width="52" height="52">`
-      : `<span class="avatar" aria-hidden="true">🛵</span>`}
+      : `<span class="avatar" aria-hidden="true">${ico("truck","ico-lg")}</span>`}
     <div><strong>${esc(state.user.name || r.name || "Rider")}</strong> <span class="status-pill">${role === "admin" ? "Admin preview" : "Rider · access active"}</span><br>
     <span class="muted">${esc(state.user.email)}</span>
     ${r.phone || r.vehicle ? `<br><span class="muted small">${esc(r.phone || "")}${r.vehicle ? " · " + esc(r.vehicle) : ""}</span>` : ""}
@@ -766,13 +768,13 @@ function openProduct(id) {
   $("#pmBody").innerHTML = `
     <div class="pm-tile" style="background:${CAT_BG[p.cat]}">${imgTag(p,"pm-img",true)}</div>
     <h2 id="pmName"><span class="veg-dot ${p.veg ? "" : "nonveg"}" aria-hidden="true"></span>${esc(p.name)}</h2>
-    <p class="muted">${esc(p.unit)} · ${esc(CAT_NAME[p.cat])} · ★ ${p.rating.toFixed(1)} · ${stockOf(p) > 0 ? stockOf(p) + " in stock" : "Out of stock"}</p>
+    <p class="muted">${esc(p.unit)} · ${esc(CAT_NAME[p.cat])} · ${ico("star","ico-sm ico-fill")} ${p.rating.toFixed(1)} · ${stockOf(p) > 0 ? stockOf(p) + " in stock" : "Out of stock"}</p>
     <p>${esc(p.desc)}</p>
     <p><span class="p-price" style="font-size:1.3rem">${money(p.price)}</span> <span class="p-mrp">${money(p.mrp)}</span>
        <span class="save" style="color:var(--green-dark);font-weight:700">${discountPct(p)}% off</span></p>
-    <p class="muted small">◷ Delivery in about ${state.area.eta} mins to ${esc(state.area.name)}.</p>
+    <p class="muted small">${ico("clock","ico-sm")} Delivery in about ${state.area.eta} mins to ${esc(state.area.name)}.</p>
     <div style="display:flex;gap:12px;align-items:center">${addControl(p)}
-      <button class="btn outline" data-wish="${p.id}">${state.wishlist.includes(p.id) ? "♥ Wishlisted" : "♡ Add to wishlist"}</button></div>`;
+      <button class="btn outline" data-wish="${p.id}">${ico("heart", state.wishlist.includes(p.id) ? "ico-fill" : "")} ${state.wishlist.includes(p.id) ? "Wishlisted" : "Add to wishlist"}</button></div>`;
   $("#productModal").hidden = false;
 }
 function closeModals() { ["#productModal", "#locModal", "#infoModal", "#loginModal"].forEach(s => $(s).hidden = true); }
@@ -787,7 +789,7 @@ document.addEventListener("click", e => {
   else if (d.inc) { haptic(10); flyToCart(t); setQty(d.inc, (state.cart[d.inc] || 0) + 1); if (!$("#productModal").hidden) openProduct(d.inc); }
   else if (d.dec) { setQty(d.dec, (state.cart[d.dec] || 0) - 1); if (!$("#productModal").hidden) openProduct(d.dec); }
   else if (d.wish) { const i = state.wishlist.indexOf(d.wish);
-    if (i >= 0) { state.wishlist.splice(i, 1); toast("Removed from wishlist"); } else { state.wishlist.push(d.wish); toast("Saved to wishlist ♥"); }
+    if (i >= 0) { state.wishlist.splice(i, 1); toast("Removed from wishlist"); } else { state.wishlist.push(d.wish); toast("Saved to wishlist"); }
     refresh(); if (!$("#productModal").hidden) openProduct(d.wish); }
   else if (d.open) openProduct(d.open);
   else if (d.gotoCat) { state.cat = d.gotoCat; state.query = ""; $("#searchInput").value = ""; closeCart(); showView("catalog"); }
@@ -886,7 +888,7 @@ $("#overlay").addEventListener("click", closeCart);
 $("#checkoutBtn").addEventListener("click", () => { closeCart(); showView("checkout"); });
 $("#locBtn").addEventListener("click", () => {
   $("#locList").innerHTML = AREAS.map((a, i) =>
-    `<button class="loc-opt ${state.area.name === a.name ? "active" : ""}" data-loc="${i}"><span>📍 ${esc(a.name)}</span><span>${a.eta} mins</span></button>`).join("");
+    `<button class="loc-opt ${state.area.name === a.name ? "active" : ""}" data-loc="${i}"><span>${ico("pin")} ${esc(a.name)}</span><span>${a.eta} mins</span></button>`).join("");
   $("#locModal").hidden = false;
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape") { closeCart(); closeModals(); $("#suggestBox").hidden = true; } });
@@ -1015,7 +1017,7 @@ $("#placeOrderBtn").addEventListener("click", () => {
   items.forEach(i => { state.stockOverrides[i.product.id] = Math.max(0, stockOf(i.product) - i.qty); });
   state.orders.unshift(order); state.cart = {}; state.coupon = ""; state.trackId = order.id;
   save(); registry.upsert(order); showView("tracking");
-  toast("Order placed 🎉 " + order.id);
+  toast("Order placed · " + order.id);
 });
 /* admin rider-access API */
 async function riderAccessCall(method, body, successMsg) {
@@ -1160,7 +1162,7 @@ function clearScope(scope) {
   toast("Cleared: " + (labels[scope] || scope));
 }
 function exportMyData() {
-  const data = { app: "DevapatlaOne", version: "0.7.19", exportedAt: new Date().toISOString(),
+  const data = { app: "DevapatlaOne", version: "0.7.20", exportedAt: new Date().toISOString(),
     user: state.user ? state.user.email : null, settings: { ...settings }, profile: state.profile,
     area: state.area, cart: state.cart, wishlist: state.wishlist, orders: state.orders, addresses: state.addresses };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -1354,7 +1356,7 @@ function afterAuth(user) {
   switchUser(user.email, { mergeGuest: wasGuest, user });
   closeModals();
   const roleLabel = user.role === "admin" ? "Admin" : user.role === "rider" ? "Rider" : "Customer";
-  toast(`Logged in as ${user.email} · ${roleLabel} 🎉`);
+  toast(`Logged in as ${user.email} · ${roleLabel}`);
   if (state.afterLogin === "checkout") { state.afterLogin = null; showView("checkout"); }
   else if (user.role === "admin") showView("admin");
   else if (user.role === "rider") showView("rider");

@@ -18,5 +18,5 @@
     "index-search": "node scripts/index-search.mjs",
     "fetch-photos": "node scripts/fetch-photos.mjs"
   },
-  "version": "0.7.19"
+  "version": "0.7.20"
 }

@@ -101,7 +101,7 @@ function photoFallback(img) {
   if (fb && img.dataset.fbStage !== "cdn") { img.dataset.fbStage = "cdn"; img.src = fb; return; }
   img.dataset.fbStage = "done";
   const icon = img.dataset.icon;
-  if (icon) { const s = document.createElement("span"); s.className = img.className + " img-fallback"; s.setAttribute("aria-hidden","true"); s.textContent = icon; img.replaceWith(s); }
+  if (icon) { const s = document.createElement("span"); s.className = img.className + " img-fallback"; s.setAttribute("aria-hidden","true"); if (/^[a-z-]+$/.test(icon)) { s.innerHTML = '<svg class="ico ico-xl" aria-hidden="true"><use href="#i-' + icon + '"></use></svg>'; } else s.textContent = icon; img.replaceWith(s); }
   else img.style.display = "none";
 }
 if (typeof window !== "undefined") window.photoFallback = photoFallback;
