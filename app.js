@@ -136,7 +136,7 @@ function normalizeSettings(input, opts) {
 }
 const I18N = {
   en: { wishlist:"Wishlist",orders:"Orders",settings:"Settings",home:"Home",categories:"Categories",search:"Search",shop:"Shop",cart:"Cart",myCart:"My Cart",login:"Login",
-    searchPh:'Search "milk", "banana", "rice"…',deliveryIn:"{eta} minutes",shopByCategory:"Shop by category",
+    searchPh:'Search "milk", "rice"…',deliveryIn:"{eta} minutes",shopByCategory:"Shop by category",
     bestsellers:"Bestsellers near you",bigDiscounts:"Today's big discounts",freshRail:"Fresh fruits, veg & dairy",snackRail:"Snacks & cold drinks",
     howWorks:"How DevapatlaOne works",yourWishlist:"Your wishlist",yourOrders:"Your orders",checkout:"Checkout",accountHelp:"Account & help",
     appearance:"Display",density:"Display density",
@@ -380,7 +380,7 @@ function renderChrome() {
   $("#locText").textContent = "HOME - " + state.area.name + " ▾";
   document.body.classList.toggle("has-cart", Boolean(b.itemCount));
   const dockActive = { home:"home", catalog:"catalog", account:"account", orders:"orders", tracking:"orders",
-    wishlist:"account", settings:"account" }[state.view] || "";
+    wishlist:"", settings:"" }[state.view] || "";
   document.querySelectorAll(".bottom-nav button").forEach(btn => {
     const on = btn.dataset.nav === dockActive;
     btn.classList.toggle("active", on);
@@ -770,7 +770,7 @@ function openProduct(id) {
     <p>${esc(p.desc)}</p>
     <p><span class="p-price" style="font-size:1.3rem">${money(p.price)}</span> <span class="p-mrp">${money(p.mrp)}</span>
        <span class="save" style="color:var(--green-dark);font-weight:700">${discountPct(p)}% off</span></p>
-    <p class="muted small">◷ Delivery in about ${state.area.eta} mins to ${esc(state.area.name)} .</p>
+    <p class="muted small">◷ Delivery in about ${state.area.eta} mins to ${esc(state.area.name)}.</p>
     <div style="display:flex;gap:12px;align-items:center">${addControl(p)}
       <button class="btn outline" data-wish="${p.id}">${state.wishlist.includes(p.id) ? "♥ Wishlisted" : "♡ Add to wishlist"}</button></div>`;
   $("#productModal").hidden = false;
@@ -1160,7 +1160,7 @@ function clearScope(scope) {
   toast("Cleared: " + (labels[scope] || scope));
 }
 function exportMyData() {
-  const data = { app: "DevapatlaOne", version: "0.7.16", exportedAt: new Date().toISOString(),
+  const data = { app: "DevapatlaOne", version: "0.7.17", exportedAt: new Date().toISOString(),
     user: state.user ? state.user.email : null, settings: { ...settings }, profile: state.profile,
     area: state.area, cart: state.cart, wishlist: state.wishlist, orders: state.orders, addresses: state.addresses };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
