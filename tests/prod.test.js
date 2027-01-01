@@ -73,9 +73,12 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
   });
   await t("otp flow with resend mailer sends real code, generic response", async () => {
     const sent = [];
+    const seedStore = auth.memoryStore();
+    await seedStore.upsertCustomer({ email: "user@example.com", name: "", status: "active",
+      invitedBy: "ch4225519@gmail.com", invitedAt: 1, lastInviteSentAt: null, updatedAt: 1 });
     const svc = auth.createAuthService({
       env: { NODE_ENV: "production", AUTH_SECRET: "s".repeat(32), RESEND_API_KEY: "k" },
-      isProd: true, genOtp: () => "424242",
+      isProd: true, store: seedStore, genOtp: () => "424242",
       mailer: async (email, otp) => { sent.push([email, otp]); },
     });
     const r = await svc.requestOtp("User@Example.com", "1.2.3.4");
@@ -101,7 +104,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
       POSTGRES_URL: "postgres://u:secretpw@invalid-host.invalid/db",
       RESEND_API_KEY: "re_secretvalue", AUTH_SECRET: "topsecretvalue",
     });
-    assert.strictEqual(r.json.version, "0.7.17");
+    assert.strictEqual(r.json.version, "0.7.18");
     assert.strictEqual(r.json.databaseConfigured, true);
     assert.strictEqual(r.json.databaseEnvKey, "POSTGRES_URL");
     assert.strictEqual(r.json.databaseSchema, "devapatlaone");
@@ -118,7 +121,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     assert.strictEqual(bare.json.authSecretConfigured, false);
   });
 
-  await t("open customer login + admin customer list/invite CRUD authz (mock sender)", async () => {
+  await t("admin-added accounts only + admin customer CRUD authz (mock sender)", async () => {
     const sent = [];
     const svc = auth.createAuthService({
       env: { NODE_ENV: "production", AUTH_SECRET: "s".repeat(32),
@@ -129,8 +132,9 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
         iss: "https://accounts.google.com", aud: "cid", exp: Date.now() / 1000 + 600 }),
       googleClientId: "cid",
     });
-    assert.strictEqual(svc.inviteOnly, false);
-    assert.strictEqual(svc.config().json.customerLogin, "open");
+    assert.strictEqual(svc.inviteOnly, true);
+    assert.strictEqual(svc.config().json.customerLogin, "admin-added");
+    assert.strictEqual(svc.config().json.accountAccess, "admin-only");
     const req = email => ({ headers: { cookie: "d1_session=" +
       auth.signSession("s".repeat(32), email, Date.now(),
         { role: "customer", provider: "google" }) } });
@@ -138,18 +142,16 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     assert.strictEqual((await svc.adminListCustomers({ headers: {} })).status, 401);
     assert.ok([401, 403].includes((await svc.adminInviteCustomer(req("c@example.com"),
       { email: "x@example.com" })).status));
-    // NOT invited: customer login is open (OTP + Google both work)
-    assert.strictEqual((await svc.requestOtp("stranger@example.com", "9.9.9.9")).status, 200);
-    const strangerOtp = await svc.verifyOtp("stranger@example.com", "135790");
-    assert.strictEqual(strangerOtp.status, 200);
-    assert.strictEqual(strangerOtp.json.user.role, "customer");
+    // NOT added by admin: OTP + Google both denied with the clear message
+    const deniedOtp = await svc.requestOtp("stranger@example.com", "9.9.9.9");
+    assert.strictEqual(deniedOtp.status, 403);
+    assert.strictEqual(deniedOtp.json.error,
+      "Account not added yet. Ask admin to add your email.");
+    assert.strictEqual((await svc.verifyOtp("stranger@example.com", "135790")).status, 403);
     const strangerGoogle = await svc.googleLogin("stranger2@example.com", "9.9.9.9");
-    assert.strictEqual(strangerGoogle.status, 200);
-    assert.strictEqual(strangerGoogle.json.user.role, "customer");
-    // rider NOT granted by admin -> plain customer, no rider/admin access
-    const strangerReq = { headers: { cookie: strangerGoogle.headers["Set-Cookie"].split(";")[0] } };
-    assert.ok([401, 403].includes((await svc.adminListRiders(strangerReq)).status));
-    assert.ok([401, 403].includes((await svc.adminListCustomers(strangerReq)).status));
+    assert.strictEqual(strangerGoogle.status, 403);
+    assert.strictEqual(strangerGoogle.json.error,
+      "Account not added yet. Ask admin to add your email.");
     // admin invites -> mail sent with login link
     const adminReq = req("ch4225519@gmail.com");
     const inv = await svc.adminInviteCustomer(adminReq,
@@ -160,7 +162,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     assert.strictEqual(sent.length, 1);
     assert.strictEqual(sent[0].to, "customer@example.com");
     assert.ok(sent[0].text.includes("https://devapatlaone.vercel.app"));
-    assert.ok(sent[0].subject.includes("invited"));
+    assert.ok(sent[0].subject.includes("account is ready"));
     // invited OTP works and flips invited -> active
     assert.strictEqual((await svc.requestOtp("customer@example.com", "9.9.9.8")).status, 200);
     const login = await svc.verifyOtp("customer@example.com", "135790");
@@ -181,8 +183,13 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
       { email: "customer@example.com" })).json.mailSent, true);
     assert.strictEqual((await svc.adminRemoveCustomer(adminReq,
       { email: "customer@example.com" })).status, 200);
-    // removed from list = back to normal open customer login
-    assert.strictEqual((await svc.requestOtp("customer@example.com", "9.9.9.6")).status, 200);
+    // removed from list = account gone, login denied again immediately
+    assert.strictEqual((await svc.me({ headers: { cookie } })).json.user, null);
+    const removedOtp = await svc.requestOtp("customer@example.com", "9.9.9.6");
+    assert.strictEqual(removedOtp.status, 403);
+    assert.strictEqual(removedOtp.json.error,
+      "Account not added yet. Ask admin to add your email.");
+    assert.strictEqual((await svc.googleLogin("customer@example.com", "9.9.9.6")).status, 403);
     // admin email OTP allowed as customer, never admin
     assert.strictEqual((await svc.requestOtp("ch4225519@gmail.com", "9.9.9.5")).status, 200);
     const adminOtp = await svc.verifyOtp("ch4225519@gmail.com", "135790");
@@ -201,7 +208,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     assert.strictEqual(inv.status, 200);
     assert.strictEqual(inv.json.mailSent, false);
     assert.ok(inv.json.note.includes("NOT sent"));
-    assert.strictEqual(svc.inviteOnly, false); // customer login open everywhere
+    assert.strictEqual(svc.inviteOnly, true); // admin-added accounts everywhere
   });
   await t("api function count stays 1", () => {
     const files = fs.readdirSync(path.join(__dirname, "..", "api"));
@@ -217,7 +224,8 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     for (const bad of ["footAdminBtn", "footRiderBtn", "Admin (Google)", "Rider (Google)", "ch4225519@gmail.com"])
       assert.ok(!home.includes(bad), "guest home: " + bad);
     const login = home.slice(home.indexOf('id="loginModal"'));
-    assert.ok(!/admin|rider/i.test(login), "login modal clean");
+    assert.ok(!/rider|ch4225519/i.test(login), "login modal: no staff links/emails");
+    assert.ok(login.includes("added by admin only"), "login modal: admin-added copy");
     const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
     assert.ok(!app.includes("footAdminBtn") && !app.includes("footRiderBtn"));
     assert.ok(app.includes('state.view === "admin"'), "private demo gate");
@@ -255,10 +263,10 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     assert.ok(css.includes('body[data-view="checkout"] .bottom-nav'), "dock hides on checkout");
     const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
     assert.ok(app.includes("kb-open") && app.includes("has-cart"));
-    // live wording: no demo/invite-only customer copy
-    for (const bad of ["Demo storefront", "invite-only", "Place demo order", "no real payment"])
+    // live wording: no demo copy; admin-added account copy present
+    for (const bad of ["Demo storefront", "Place demo order", "no real payment", "no invite needed"])
       assert.ok(!home.includes(bad), "customer copy still has: " + bad);
-    assert.ok(home.includes("Cash on Delivery") && home.includes("no invite needed"));
+    assert.ok(home.includes("Cash on Delivery") && home.includes("added by admin only"));
     assert.ok(app.includes("flyToCart") && app.includes("countUp") && app.includes("empty-cart-art"), "cart animations");
     assert.ok(css.includes("fly-ghost") && css.includes("popAnim") && css.includes("drawerIn"));
     // single Market theme: no switcher, no other themes
@@ -274,7 +282,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
     assert.ok(app.includes("hashchange") && app.includes("HASH_VIEWS"), "hash routing");
     const manifest = fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8");
-    assert.ok(!/invite-only/i.test(manifest) && manifest.includes("#177245"), "manifest open login + theme");
+    assert.ok(manifest.includes("Admin-added accounts") && manifest.includes("#177245"), "manifest admin-added + theme");
     assert.ok(fs.readFileSync(path.join(root, "robots.txt"), "utf8").includes("https://devapatlaone.vercel.app/sitemap.xml"));
     assert.ok(fs.readFileSync(path.join(root, "sitemap.xml"), "utf8").includes("<loc>https://devapatlaone.vercel.app/</loc>"));
     const vercel = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
@@ -364,6 +372,22 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     assert.ok(app.includes("moveDockIndicator") && app.includes("dock-hidden") && app.includes("dock-ripple"), "dock JS: indicator, scroll hide/show, ripple");
     assert.ok(app.includes("dy > 10") && app.includes("dy < -10") && app.includes("y < 90"), "scroll hysteresis, visible near top");
     assert.ok(app.includes('haptic(8)'), "haptic tap on dock");
+  });
+  await t("admin-only accounts + organised neatly (preview)", () => {
+    const root = path.join(__dirname, "..");
+    const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
+    const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
+    const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
+    const authSrc = fs.readFileSync(path.join(root, "lib/auth.js"), "utf8");
+    assert.ok(authSrc.includes("Account not added yet. Ask admin to add your email."));
+    assert.ok(authSrc.includes("const inviteOnly = true"));
+    for (const s of ["Add a customer account","Add a rider account","Customer accounts","Rider accounts"])
+      assert.ok(home.includes(s), "admin tidy label " + s);
+    assert.ok(!home.includes("no invite needed") && !app.includes("open for everyone"));
+    assert.ok(css.includes("Organised neatly") && css.includes(".status-pill.st-active"));
+    assert.ok(css.includes(".admin-tabs{flex-wrap:nowrap"), "admin tabs one neat row");
+    // animations preview kept
+    assert.ok(css.includes("ScrollTide-inspired") && app.includes("reveal"), "animations kept");
   });
   console.log(`\n${passed} prod tests passed`);
 })().catch(e => { console.error(e); process.exit(1); });

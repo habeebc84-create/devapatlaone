@@ -4,7 +4,7 @@
   "shopping",
   "food"
  ],
- "description": "Fresh groceries, dairy, snacks and daily essentials for Devapatla. Open customer login, cash on delivery.",
+ "description": "Fresh groceries, dairy, snacks and daily essentials for Devapatla. Admin-added accounts, cash on delivery.",
  "display": "standalone",
  "icons": [
   {

@@ -1048,7 +1048,7 @@ footer a,footer button{min-height:44px;display:inline-flex;align-items:center}
 .cat-card{display:block;height:auto}
 .cat-card .cat-img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
 
-/* ===== v0.7.17 whole UI/layout/settings fix (preview) ===== */
+/* ===== v0.7.18 whole UI/layout/settings fix (preview) ===== */
 /* search: mic never clips placeholder/text */
 .search-wrap input{padding-right:52px!important;text-overflow:ellipsis}
 .mic-btn{width:44px;height:44px}
@@ -1094,3 +1094,155 @@ footer a,footer button{min-height:44px;display:inline-flex;align-items:center}
 .card-box input:not(.switch),.card-box select{min-height:46px}
 .btn{min-height:44px}
 @media(min-width:1024px){.search-wrap{flex:1 1 380px;max-width:none}.head-nav{flex:none}}
+
+/* ===== ScrollTide-inspired animations (original, preview) ===== */
+/* scroll-reveal stagger */
+.reveal{opacity:0;transform:translateY(20px) scale(.99)}
+.reveal.in{opacity:1;transform:none;transition:opacity .55s ease var(--rd,0s),transform .65s cubic-bezier(.22,1.25,.36,1) var(--rd,0s)}
+/* followspot category tabs */
+.cat-strip{position:relative}
+.cat-spot{position:absolute;top:2px;left:0;height:calc(100% - 14px);border-radius:999px;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse at 50% 0%,rgba(247,201,72,.95),rgba(247,201,72,.55) 55%,rgba(247,201,72,.12));
+  box-shadow:0 6px 18px rgba(247,201,72,.45),inset 0 1px 0 rgba(255,255,255,.7);
+  transition:transform .55s cubic-bezier(.3,1.35,.35,1),width .55s cubic-bezier(.3,1.35,.35,1),opacity .3s;opacity:0}
+.cat-strip button{position:relative;z-index:1}
+.cat-strip .cat-spot.swing{animation:spotSwing .55s cubic-bezier(.3,1.4,.4,1)}
+@keyframes spotSwing{0%{rotate:-2.5deg}55%{rotate:1.6deg}100%{rotate:0deg}}
+/* offer ticker */
+.live-strip{overflow:hidden;padding-left:0;padding-right:0}
+.ticker-track{display:flex;gap:0;width:max-content;animation:tickerMove 26s linear infinite}
+.live-strip:hover .ticker-track,.live-strip:focus-within .ticker-track{animation-play-state:paused}
+.ticker-track span{padding:0 26px;white-space:nowrap}
+.ticker-track span::after{content:"✦";margin-left:52px;color:#f7c948}
+@keyframes tickerMove{to{transform:translateX(-50%)}}
+/* magnetic / spring buttons (fine pointer only) */
+@media(hover:hover) and (pointer:fine){
+  .btn,.cart-btn,.head-btn{transition:transform .35s cubic-bezier(.25,1.5,.4,1),background .2s,box-shadow .2s}
+  .btn:hover,.cart-btn:hover{transform:translate(var(--mx,0),var(--my,0)) scale(1.03)}
+  .btn:active,.cart-btn:active,.head-btn:active{transform:scale(.95);transition-duration:.08s}
+  .fest-card,.hero,.cat-card{transition:transform .3s cubic-bezier(.25,1.2,.4,1),box-shadow .3s}
+  .fest-card:hover,.cat-card:hover{box-shadow:0 14px 30px rgba(74,14,30,.22)}
+  .p-card:hover{transform:translateY(-4px)}
+  .p-card .p-img{transition:transform .45s cubic-bezier(.25,1.2,.4,1)}
+  .p-card:hover .p-img{transform:scale(1.07) rotate(-1deg)}
+}
+.tilting{transition:transform .12s ease-out!important;will-change:transform}
+/* hero parallax */
+.hero{overflow:hidden}
+.hero-img{will-change:transform}
+/* page transition */
+.view.view-in{animation:viewIn .45s cubic-bezier(.22,1.1,.36,1) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* skeleton shimmer while photos load */
+.p-tile,.cat-card,.fest-card{position:relative}
+.p-tile::before,.cat-card::before,.fest-card::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:0;
+  background:linear-gradient(100deg,rgba(0,0,0,.05) 40%,rgba(255,255,255,.55) 50%,rgba(0,0,0,.05) 60%);background-size:220% 100%;
+  animation:shimmer 1.3s linear infinite;pointer-events:none}
+.p-tile.img-done::before,.cat-card.img-done::before,.fest-card.img-done::before{display:none}
+.p-tile img,.cat-card img,.fest-card img{position:relative;z-index:1;opacity:0;transition:opacity .4s ease}
+.p-tile.img-done img,.cat-card.img-done img,.fest-card.img-done img{opacity:1}
+@keyframes shimmer{to{background-position:-220% 0}}
+/* deal counter pop */
+.fest-off b.counted{animation:popAnim .5s cubic-bezier(.2,.9,.3,1.5)}
+/* reduced motion: everything off */
+@media(prefers-reduced-motion:reduce){
+  .reveal{opacity:1;transform:none;transition:none}
+  .ticker-track{animation:none;flex-wrap:wrap;width:auto;justify-content:center}
+  .cat-spot{transition:none;animation:none}
+  .view.view-in{animation:none}
+  .p-tile::before,.cat-card::before,.fest-card::before{animation:none;display:none}
+  .p-tile img,.cat-card img,.fest-card img{opacity:1;transition:none}
+}
+html[data-reduce-motion="true"] .reveal{opacity:1;transform:none;transition:none}
+html[data-reduce-motion="true"] .ticker-track{animation:none;flex-wrap:wrap;width:auto;justify-content:center}
+html[data-reduce-motion="true"] .cat-spot,html[data-reduce-motion="true"] .view.view-in{transition:none;animation:none}
+html[data-reduce-motion="true"] .p-tile::before,html[data-reduce-motion="true"] .cat-card::before,html[data-reduce-motion="true"] .fest-card::before{display:none}
+html[data-reduce-motion="true"] .p-tile img,html[data-reduce-motion="true"] .cat-card img,html[data-reduce-motion="true"] .fest-card img{opacity:1}
+.cat-card>*:not(img),.fest-card>*:not(img){position:relative;z-index:2}
+
+/* ===== Organised neatly: admin-only accounts + tidy layout (preview) ===== */
+/* one rhythm everywhere */
+main{padding-top:18px}
+.view>.sec-head:first-child{margin-top:6px}
+.home-sec,.how{margin-top:8px}
+.sec-head h2{display:flex;align-items:center;gap:10px}
+.card-box{padding:20px;border-radius:16px}
+.card-box>h3:first-child{margin:0 0 10px;font-size:1.08rem}
+.card-box p{margin:0 0 12px;line-height:1.55}
+/* header: aligned groups, no clutter */
+.header-in{align-items:center}
+.head-nav{align-items:center;gap:2px}
+.head-btn{display:inline-flex;align-items:center;gap:6px}
+.cat-strip{align-items:center;gap:6px}
+.cat-strip button{min-height:44px;display:inline-flex;align-items:center}
+/* settings: neat separated rows */
+.settings-grid{gap:18px}
+.set-row{padding:10px 0;border-bottom:1px solid var(--line)}
+.set-row:last-child{border-bottom:0}
+.settings-grid label>span{display:block;margin-bottom:6px;font-weight:600}
+.btn-stack{display:grid;gap:10px}
+.btn-stack .btn{text-align:center}
+/* admin: tidy tabs, forms, tables */
+.admin-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.admin-tabs::-webkit-scrollbar{display:none}
+.admin-tabs button{flex:none;min-height:44px}
+[data-admin-pane]>h3{margin:22px 0 4px;font-size:1.05rem}
+[data-admin-pane] .card-box{margin-bottom:6px}
+.form-grid{align-items:end}
+.form-grid label{display:grid;gap:6px;font-weight:600}
+.form-grid input{min-height:46px;width:100%}
+.form-grid .btn{min-height:46px;justify-self:start}
+.table-wrap{margin-top:10px}
+.table-wrap table{width:100%;border-collapse:collapse;min-width:560px}
+.table-wrap th,.table-wrap td{padding:12px 14px;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line)}
+.table-wrap th{font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.table-wrap tr:last-child td{border-bottom:0}
+.assign-ctl{display:flex;flex-wrap:wrap;gap:8px}
+.assign-ctl .btn{min-height:40px;padding:8px 12px}
+.status-pill{text-transform:capitalize;white-space:nowrap}
+.status-pill.st-active{background:#e3f4e5;border-color:#a9d8b0;color:#14532d}
+.status-pill.st-invited{background:#fff3cf;border-color:#ecd27a;color:#7a5b00}
+.status-pill.st-deactivated{background:#fdecec;border-color:#f3b8b8;color:#8c1d1d}
+.stat-grid{gap:12px}
+.gate-box{max-width:640px;margin:18px auto;text-align:left}
+/* account / login tidy */
+.who{align-items:center;gap:14px}
+.login-modal-card{padding:26px 24px}
+.login-modal-card h2{margin:8px 0 6px}
+.login-modal-card .form-error{min-height:1.2em}
+.google-btn-wrap{display:flex;justify-content:center;margin:14px 0 4px}
+.demo-google{display:grid;gap:10px;margin-top:14px;text-align:left}
+.demo-google-row{display:flex;gap:10px;align-items:end}
+.demo-google-row label{flex:1;display:grid;gap:4px;min-width:0}
+.demo-google-row small{color:var(--muted);font-weight:500}
+/* footer + dock neat */
+footer .foot-grid{align-items:start;gap:24px}
+.bottom-nav.dock button{min-height:56px}
+@media(max-width:768px){
+  main{padding-bottom:104px}
+  .card-box{padding:16px}
+  .form-grid .btn{width:100%}
+  .demo-google-row{flex-direction:column;align-items:stretch}
+  .table-wrap table{min-width:520px}
+  .sec-head{margin:24px 0 12px}
+  .assign-ctl .btn{flex:1 1 auto}
+}
+
+/* tidy: toast + login modal never cover the work */
+.toast{font-size:.92rem;line-height:1.4;padding:12px 16px;border-radius:14px;max-width:min(88vw,380px);text-align:center}
+.modal-card{max-height:92dvh;overflow-y:auto}
+.login-modal-card .demo-note{font-size:.9rem;line-height:1.45}
+@media(max-width:640px){.login-modal-card{padding:20px 18px}.demo-google-row .btn{width:100%}}
+/* header never clips on desktop: search shrinks, buttons stay whole */
+@media(min-width:769px){
+.header-in{flex-wrap:nowrap}
+.header-in>*{min-width:0}
+.search-wrap{flex:1 1 220px;min-width:150px}
+.head-nav{flex:none}
+.head-btn{padding:8px 8px}
+#accountBtnText{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cart-btn{flex:none}
+.loc{flex:none}
+}
+@media(min-width:769px) and (max-width:1180px){.head-btn span{display:none}.head-btn{font-size:1.05rem;padding:8px 10px}
+  #accountBtnText{display:inline;max-width:90px}}

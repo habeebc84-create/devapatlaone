@@ -634,11 +634,11 @@ function renderRiderAccessList() {
   box.innerHTML = state.riders.length ? `<table><thead><tr><th>Rider (Google email)</th><th>Phone</th><th>Vehicle</th><th>Access</th><th>Granted by</th><th>Actions</th></tr></thead>
     <tbody>${state.riders.map(r => `<tr><td><strong>${esc(r.name || "—")}</strong><br><span class="muted small">${esc(r.email)}</span></td>
       <td>${esc(r.phone || "—")}</td><td>${esc(r.vehicle || "—")}</td>
-      <td><span class="status-pill">${r.active ? "Active" : "Deactivated"}</span></td>
+      <td><span class="status-pill ${r.active ? "st-active" : "st-deactivated"}">${r.active ? "Active" : "Deactivated"}</span></td>
       <td>${esc(r.grantedBy || "")}<br><span class="muted small">${r.grantedAt ? new Date(r.grantedAt).toLocaleDateString("en-IN") : ""}</span></td>
       <td><span class="assign-ctl"><button class="btn outline" data-rider-toggle="${esc(r.email)}">${r.active ? "Deactivate" : "Activate"}</button>
       <button class="btn outline danger" data-rider-remove="${esc(r.email)}">Remove</button></span></td></tr>`).join("")}</tbody></table>`
-    : `<p style="padding:16px" class="muted">No riders yet. Grant access above using the rider's Google email.</p>`;
+    : `<p style="padding:16px" class="muted">No rider accounts yet. Add a rider above using their Google email.</p>`;
 }
 async function loadRiders() {
   if (roleOf() !== "admin") return;
@@ -649,15 +649,15 @@ async function loadRiders() {
 }
 function renderCustomerAccessList() {
   const box = $("#customerAccessList"); if (!box) return;
-  box.innerHTML = state.customers.length ? `<table><thead><tr><th>Customer email</th><th>Status</th><th>Invited by</th><th>Invite mail</th><th>Actions</th></tr></thead>
+  box.innerHTML = state.customers.length ? `<table><thead><tr><th>Customer email</th><th>Status</th><th>Added by</th><th>Invite mail</th><th>Actions</th></tr></thead>
     <tbody>${state.customers.map(c => `<tr><td><strong>${esc(c.name || "—")}</strong><br><span class="muted small">${esc(c.email)}</span></td>
-      <td><span class="status-pill">${esc(c.status)}</span></td>
+      <td><span class="status-pill st-${esc(c.status)}">${esc(c.status)}</span></td>
       <td>${esc(c.invitedBy || "")}<br><span class="muted small">${c.invitedAt ? new Date(c.invitedAt).toLocaleDateString("en-IN") : ""}</span></td>
       <td>${c.lastInviteSentAt ? "Sent " + new Date(c.lastInviteSentAt).toLocaleDateString("en-IN") : "Not sent"}</td>
       <td><span class="assign-ctl"><button class="btn outline" data-customer-resend="${esc(c.email)}">Resend invite</button>
       <button class="btn outline" data-customer-toggle="${esc(c.email)}">${c.status === "deactivated" ? "Reactivate" : "Deactivate"}</button>
       <button class="btn outline danger" data-customer-remove="${esc(c.email)}">Remove</button></span></td></tr>`).join("")}</tbody></table>`
-    : `<p style="padding:16px" class="muted">No customers listed yet. Customer login is open; invite by email above only if you want to send someone the login link.</p>`;
+    : `<p style="padding:16px" class="muted">No customer accounts yet. Add a customer above — only added emails can log in.</p>`;
 }
 async function loadCustomers() {
   if (roleOf() !== "admin") return;
@@ -991,7 +991,7 @@ $("#addressForm").addEventListener("submit", e => {
 });
 $("#savedAddresses").addEventListener("change", e => { state.selectedAddress = Number(e.target.value); save(); });
 $("#placeOrderBtn").addEventListener("click", () => {
-  if (!state.user) { toast("Login with email OTP to place your order"); openLogin("checkout"); return; }
+  if (!state.user) { toast("Login to place your order (accounts are added by admin only)"); openLogin("checkout"); return; }
   const items = cartItems();
   if (!items.length) { toast("Your cart is empty"); return; }
   let addr = state.addresses[state.selectedAddress];
@@ -1043,7 +1043,7 @@ $("#grantRiderForm").addEventListener("submit", async e => {
   if (body.phone && !validPhone(body.phone)) {
     $("#grantRiderError").textContent = "Enter a valid 10-digit rider phone number, or leave it blank."; return;
   }
-  const data = await riderAccessCall("POST", body, "Rider access granted to " + body.email);
+  const data = await riderAccessCall("POST", body, "Rider added: " + body.email);
   if (data) {
     $("#grantRiderMsg").textContent = "Granted. " + body.email + " can now sign in with Google and open the rider dashboard.";
     e.target.reset(); state.adminTab = "riders"; renderAdmin();
@@ -1061,7 +1061,7 @@ async function customerAccessCall(method, body, successMsg) {
     toast(data.mailSent === false ? (data.note || "Saved — mail not sent.") : successMsg);
     renderAdmin();
     return data;
-  } catch { toast("Customer invite API unavailable here. Open the site via the local server or hosted site."); return null; }
+  } catch { toast("Customer account API unavailable here. Open the site via the local server or hosted site."); return null; }
 }
 $("#inviteCustomerForm").addEventListener("submit", async e => {
   e.preventDefault();
@@ -1072,9 +1072,9 @@ $("#inviteCustomerForm").addEventListener("submit", async e => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(body.email)) {
     $("#inviteCustomerError").textContent = "Enter the customer's valid email address."; return;
   }
-  const data = await customerAccessCall("POST", body, "Customer invited: " + body.email);
+  const data = await customerAccessCall("POST", body, "Customer added: " + body.email);
   if (data) {
-    $("#inviteCustomerMsg").textContent = data.note || ("Invited " + body.email);
+    $("#inviteCustomerMsg").textContent = data.note || ("Added " + body.email);
     e.target.reset(); state.adminTab = "customers"; renderAdmin();
   }
 });
@@ -1128,7 +1128,7 @@ function renderSettings() {
       <button class="btn outline danger" id="setLogoutBtn" type="button" style="margin-left:auto">Logout</button></div>`;
     $("#setLogoutBtn").addEventListener("click", logout);
   } else {
-    box.innerHTML = `<p class="muted">You are browsing as a guest. Login with Google or email OTP to place orders.</p>
+    box.innerHTML = `<p class="muted">You are browsing as a guest. Accounts are added by admin only — login with Google or email OTP if your email is added.</p>
       <button class="btn green" id="setLoginBtn" type="button">Login</button>`;
     $("#setLoginBtn").addEventListener("click", () => openLogin());
   }
@@ -1160,7 +1160,7 @@ function clearScope(scope) {
   toast("Cleared: " + (labels[scope] || scope));
 }
 function exportMyData() {
-  const data = { app: "DevapatlaOne", version: "0.7.17", exportedAt: new Date().toISOString(),
+  const data = { app: "DevapatlaOne", version: "0.7.18", exportedAt: new Date().toISOString(),
     user: state.user ? state.user.email : null, settings: { ...settings }, profile: state.profile,
     area: state.area, cart: state.cart, wishlist: state.wishlist, orders: state.orders, addresses: state.addresses };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -1251,8 +1251,8 @@ function renderAccount() {
   } else {
     box.innerHTML = `<div class="who"><span class="avatar" aria-hidden="true">◉</span>
       <div><strong>Login</strong><br>
-      <span class="muted">Google or email OTP — open for everyone, no invite needed. Needed to place an order; browsing and cart are open to guests.</span></div>
-      <span style="margin-left:auto"><button class="btn green" id="acctLoginBtn" type="button">Login / Sign up</button></span></div>`;
+      <span class="muted">Google or email OTP — accounts are added by admin only. Needed to place an order; browsing and cart are open to guests.</span></div>
+      <span style="margin-left:auto"><button class="btn green" id="acctLoginBtn" type="button">Login</button></span></div>`;
     $("#acctLoginBtn").addEventListener("click", () => openLogin());
   }
 }
@@ -1469,8 +1469,8 @@ function demoGoogleHtml() {
   return `<div class="demo-google">
     <p class="demo-note"><strong>Demo Google sign-in (local preview only).</strong>
     Real Google needs <code>GOOGLE_CLIENT_ID</code> + authorised origins in Google Cloud Console.</p>
-    ${priv ? row("Admin", admin, "The one admin email") + row("Rider", "demo.rider@example.com", "Works after access is granted") : ""}
-    ${row("Customer", "demo.customer@example.com", "Any customer email")}
+    ${priv ? row("Admin", admin, "The one admin email") + row("Rider", "demo.rider@example.com", "Works after admin adds this email") : ""}
+    ${row("Customer", "demo.customer@example.com", "Works after admin adds this email")}
   </div>`;
 }
 function renderGoogleAreas() {
@@ -1590,4 +1590,172 @@ if (typeof navigator !== "undefined" && "serviceWorker" in navigator && (locatio
   var hide = function () { if (done) return; done = true; splash.classList.add("hide"); setTimeout(function () { splash.remove(); }, 420); };
   splash.addEventListener("click", function () { try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {} hide(); });
   setTimeout(hide, 1450);
+})();
+
+/* ===== ScrollTide-inspired animations (original implementation, preview) ===== */
+(function () {
+  if (typeof document === "undefined") return;
+  var reduce = function () {
+    return document.documentElement.dataset.reduceMotion === "true" ||
+      (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  };
+  var fine = window.matchMedia && matchMedia("(hover:hover) and (pointer:fine)").matches;
+
+  /* --- offer ticker --- */
+  var strip = document.querySelector(".live-strip");
+  if (strip && !strip.querySelector(".ticker-track")) {
+    var items = ["Cash on Delivery", "Fast delivery in Devapatla areas", "FIRST50 · ₹50 off ₹299+",
+      "FREEDEL · Free delivery ₹99+", "Fresh every morning", "FRESH20 · 20% off up to ₹80"];
+    var half = items.map(function (t) { return "<span>" + t + "</span>"; }).join("");
+    strip.innerHTML = '<div class="ticker-track">' + half + half.replace(/<span>/g, '<span aria-hidden="true">') + "</div>";
+  }
+
+  /* --- scroll reveal stagger --- */
+  var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }) : null;
+  function tagReveal(root) {
+    if (reduce() || !io) return;
+    var els = (root || document).querySelectorAll(
+      ".home-sec,.fest-card,.hero,.offer-strip button,.cat-card,.how,.grid .p-card,.settings-grid .card-box,.legal-view .card-box");
+    var perParent = {};
+    els.forEach(function (el) {
+      if (el.classList.contains("reveal")) return;
+      var key = el.parentElement ? (el.parentElement.id || el.parentElement.className) : "";
+      perParent[key] = (perParent[key] || 0) + 1;
+      el.style.setProperty("--rd", Math.min(perParent[key] - 1, 7) * 0.055 + "s");
+      el.classList.add("reveal");
+      var r = el.getBoundingClientRect();
+      if (r.top < innerHeight && r.bottom > 0) requestAnimationFrame(function () { el.classList.add("in"); });
+      else io.observe(el);
+    });
+  }
+
+  /* --- skeleton shimmer until photo loads --- */
+  function tagImages(root) {
+    (root || document).querySelectorAll(".p-tile img,.cat-card img,.fest-card img").forEach(function (img) {
+      var box = img.closest(".p-tile,.cat-card,.fest-card"); if (!box || box.classList.contains("img-done")) return;
+      var done = function () { box.classList.add("img-done"); };
+      if (img.complete && img.naturalWidth) done();
+      else { img.addEventListener("load", done, { once: true }); img.addEventListener("error", done, { once: true });
+        setTimeout(done, 3500); }
+    });
+  }
+
+  /* --- animated deal counters --- */
+  function countUp(el, target, suffix) {
+    if (reduce()) { el.textContent = target + suffix; return; }
+    var t0 = null;
+    function tick(ts) {
+      if (!t0) t0 = ts;
+      var k = Math.min((ts - t0) / 800, 1), ease = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(target * ease) + suffix;
+      if (k < 1) requestAnimationFrame(tick);
+      else el.classList.add("counted");
+    }
+    requestAnimationFrame(tick);
+  }
+  var counted = new WeakSet();
+  function tagCounters(root) {
+    (root || document).querySelectorAll(".fest-off b").forEach(function (b) {
+      if (counted.has(b)) return; counted.add(b);
+      var m = b.textContent.match(/(\d+)%/); if (!m) return;
+      var target = +m[1];
+      if (!io || reduce()) return;
+      var cio = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { countUp(b, target, "% OFF"); cio.disconnect(); } });
+      }, { threshold: 0.4 });
+      cio.observe(b);
+    });
+  }
+
+  /* --- followspot category tabs --- */
+  function moveSpot(btn) {
+    var stripEl = document.getElementById("catStrip"); if (!stripEl) return;
+    var spot = stripEl.querySelector(".cat-spot");
+    if (!spot) { spot = document.createElement("span"); spot.className = "cat-spot"; spot.setAttribute("aria-hidden", "true");
+      stripEl.prepend(spot); }
+    if (!btn) { spot.style.opacity = "0"; return; }
+    spot.style.width = btn.offsetWidth + "px";
+    spot.style.transform = "translateX(" + btn.offsetLeft + "px)";
+    spot.style.opacity = "1";
+    if (!reduce()) { spot.classList.remove("swing"); void spot.offsetWidth; spot.classList.add("swing"); }
+  }
+  function spotToActive() {
+    var stripEl = document.getElementById("catStrip"); if (!stripEl) return;
+    moveSpot(stripEl.querySelector("button.active") || stripEl.querySelector("button"));
+  }
+  document.addEventListener("pointerover", function (e) {
+    var b = e.target.closest && e.target.closest("#catStrip button");
+    if (b && fine) moveSpot(b);
+  }, { passive: true });
+  document.addEventListener("focusin", function (e) {
+    var b = e.target.closest && e.target.closest("#catStrip button"); if (b) moveSpot(b);
+  });
+  var catStripEl = document.getElementById("catStrip");
+  if (catStripEl) catStripEl.addEventListener("pointerleave", spotToActive);
+
+  /* --- magnetic buttons + card tilt (desktop fine pointer) --- */
+  if (fine && !reduce()) {
+    document.addEventListener("pointermove", function (e) {
+      var b = e.target.closest && e.target.closest(".btn,.cart-btn");
+      document.querySelectorAll(".btn,.cart-btn").forEach(function (x) {
+        if (x !== b) { x.style.removeProperty("--mx"); x.style.removeProperty("--my"); } });
+      if (b) { var r = b.getBoundingClientRect();
+        b.style.setProperty("--mx", ((e.clientX - r.left) / r.width - .5) * 7 + "px");
+        b.style.setProperty("--my", ((e.clientY - r.top) / r.height - .5) * 5 + "px"); }
+      var card = e.target.closest && e.target.closest(".fest-card,.hero,.cat-card");
+      document.querySelectorAll(".tilting").forEach(function (x) {
+        if (x !== card) { x.classList.remove("tilting"); x.style.transform = ""; } });
+      if (card && !card.classList.contains("reveal") || card && card.classList.contains("in")) {
+        var cr = card.getBoundingClientRect();
+        var rx = ((e.clientY - cr.top) / cr.height - .5) * -4;
+        var ry = ((e.clientX - cr.left) / cr.width - .5) * 5;
+        card.classList.add("tilting");
+        card.style.transform = "perspective(700px) rotateX(" + rx + "deg) rotateY(" + ry + "deg) translateY(-3px)";
+      }
+    }, { passive: true });
+  }
+
+  /* --- hero parallax (subtle) --- */
+  var ticking = false;
+  function parallax() {
+    ticking = false;
+    if (reduce()) return;
+    document.querySelectorAll(".hero-img").forEach(function (img) {
+      var r = img.parentElement.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) return;
+      var k = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
+      img.style.transform = "translateY(" + (k * -14) + "px) scale(1.06)";
+    });
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(parallax); }
+  }, { passive: true });
+
+  /* --- page transitions --- */
+  var lastView = document.body.dataset.view;
+  new MutationObserver(function () {
+    var v = document.body.dataset.view;
+    if (v === lastView) return; lastView = v;
+    var el = document.getElementById("view-" + v);
+    if (el && !reduce()) { el.classList.remove("view-in"); void el.offsetWidth; el.classList.add("view-in"); }
+    refresh();
+  }).observe(document.body, { attributes: true, attributeFilter: ["data-view"] });
+
+  /* --- re-tag after re-renders (rails/cart/catalog) --- */
+  var queued = false;
+  function refresh() {
+    if (queued) return; queued = true;
+    requestAnimationFrame(function () {
+      queued = false; tagReveal(); tagImages(); tagCounters(); spotToActive(); parallax();
+    });
+  }
+  new MutationObserver(function (muts) {
+    for (var i = 0; i < muts.length; i++) if (muts[i].addedNodes.length) { refresh(); break; }
+  }).observe(document.getElementById("main") || document.body, { childList: true, subtree: true });
+
+  window.addEventListener("resize", spotToActive, { passive: true });
+  refresh();
+  setTimeout(spotToActive, 350);
 })();

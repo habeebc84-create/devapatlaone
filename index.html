@@ -241,8 +241,8 @@ d.lang=["en","te","hi"].indexOf(st.language)>=0?st.language:"en";
   <section id="view-checkout" class="view" hidden>
     <div class="sec-head"><h2 data-i18n="checkout">Checkout</h2><span class="pill">Cash on Delivery</span></div>
     <div id="checkoutLoginBox" class="login-banner" hidden>
-      <p><strong>Login to place your order</strong><br><span class="muted">We email you a 6-digit code — no password needed. Browsing and cart stay open to guests.</span></p>
-      <button class="btn green" id="checkoutLoginBtn" type="button">Login with email OTP</button>
+      <p><strong>Login to place your order</strong><br><span class="muted">Accounts are added by admin only. If your email is added, we email you a 6-digit code — no password needed.</span></p>
+      <button class="btn green" id="checkoutLoginBtn" type="button">Login</button>
     </div>
     <div class="checkout-layout">
       <div>
@@ -300,7 +300,7 @@ d.lang=["en","te","hi"].indexOf(st.language)>=0?st.language:"en";
 
   <!-- SETTINGS -->
   <section id="view-settings" class="view" hidden>
-    <div class="sec-head"><h2 data-i18n="settings">Settings</h2><span class="pill">v0.7.17 · saved on this device</span></div>
+    <div class="sec-head"><h2 data-i18n="settings">Settings</h2><span class="pill">v0.7.18 · saved on this device</span></div>
     <div class="settings-grid">
       <div class="card-box">
         <h3 data-i18n="appearance">Display</h3>
@@ -361,7 +361,7 @@ d.lang=["en","te","hi"].indexOf(st.language)>=0?st.language:"en";
         <h3 data-i18n="about">About</h3>
         <p><img src="assets/logo.svg" alt="DevapatlaOne logo" width="220" height="47" class="about-logo about-logo-light">
            <img src="assets/logo-light.svg" alt="" width="220" height="47" class="about-logo about-logo-dark" aria-hidden="true"></p>
-        <p class="muted small">DevapatlaOne v0.7.17 — groceries delivered fast in Devapatla. Cash on Delivery; UPI/card coming later.</p>
+        <p class="muted small">DevapatlaOne v0.7.18 — groceries delivered fast in Devapatla. Cash on Delivery; UPI/card coming later.</p>
         <div class="btn-stack">
           <a class="btn outline" href="#terms">Terms &amp; Conditions</a> <a class="btn outline" href="#privacy">Privacy Policy</a>
           <a class="btn outline" href="#refunds">Refund &amp; Cancellation</a> <a class="btn outline" href="#delivery">Delivery Policy</a>
@@ -386,8 +386,8 @@ d.lang=["en","te","hi"].indexOf(st.language)>=0?st.language:"en";
     <div id="adminPanel" hidden>
       <div class="admin-tabs" role="tablist" aria-label="Admin sections">
         <button role="tab" data-admin-tab="overview" aria-selected="true">Overview &amp; orders</button>
-        <button role="tab" data-admin-tab="riders" aria-selected="false">🛵 Riders &amp; access</button>
         <button role="tab" data-admin-tab="customers" aria-selected="false">✉️ Customers</button>
+        <button role="tab" data-admin-tab="riders" aria-selected="false">🛵 Riders &amp; access</button>
         <button role="tab" data-admin-tab="inventory" aria-selected="false">Inventory</button>
         <button role="tab" data-admin-tab="system" aria-selected="false">System</button>
       </div>
@@ -399,7 +399,7 @@ d.lang=["en","te","hi"].indexOf(st.language)>=0?st.language:"en";
       </div>
       <div data-admin-pane="riders" hidden>
         <div class="card-box">
-          <h3>Give rider access</h3>
+          <h3>Add a rider account</h3>
           <p class="muted small">Enter the rider's <strong>Google email</strong>. When they sign in with Google using that email, they get the rider dashboard. Deactivate or remove access any time — it applies immediately.</p>
           <form id="grantRiderForm" class="form-grid" novalidate>
             <label>Rider Google email<input name="email" type="email" required placeholder="rider@gmail.com" autocomplete="off"></label>
@@ -408,25 +408,25 @@ d.lang=["en","te","hi"].indexOf(st.language)>=0?st.language:"en";
             <label>Vehicle<input name="vehicle" placeholder="Bike / cycle / scooter" autocomplete="off"></label>
             <p class="form-error wide" id="grantRiderError" role="alert"></p>
             <p class="muted small wide" id="grantRiderMsg" role="status"></p>
-            <button class="btn green" type="submit">Grant rider access</button>
+            <button class="btn green" type="submit">Add rider</button>
           </form>
         </div>
-        <h3>Riders with access</h3>
+        <h3>Rider accounts</h3>
         <div id="riderAccessList" class="table-wrap"></div>
       </div>
-            <div data-admin-pane="customers" hidden>
+      <div data-admin-pane="customers" hidden>
         <div class="card-box">
-          <h3>Invite a customer</h3>
-          <p class="muted small">Customer login is <strong>open</strong> — anyone can sign up with Google or email OTP. Inviting by email is optional; use it to send a customer the login link, or deactivate a customer to block them.</p>
+          <h3>Add a customer account</h3>
+          <p class="muted small">Accounts are added by <strong>admin only</strong> — there is no open sign-up. Add the customer's email here; only then can they log in with Google or email OTP. Deactivate or remove to block them immediately.</p>
           <form id="inviteCustomerForm" class="form-grid" novalidate>
             <label>Customer email<input name="email" type="email" required placeholder="customer@gmail.com" autocomplete="off"></label>
             <label>Customer name (optional)<input name="name" placeholder="Customer name" autocomplete="off"></label>
             <p class="form-error wide" id="inviteCustomerError" role="alert"></p>
             <p class="muted small wide" id="inviteCustomerMsg" role="status"></p>
-            <button class="btn green" type="submit">Invite customer</button>
+            <button class="btn green" type="submit">Add customer</button>
           </form>
         </div>
-        <h3>Invited customers</h3>
+        <h3>Customer accounts</h3>
         <div id="customerAccessList" class="table-wrap"></div>
       </div>
       <div data-admin-pane="inventory" hidden>
@@ -468,7 +468,7 @@ d.lang=["en","te","hi"].indexOf(st.language)>=0?st.language:"en";
   <section id="view-terms" class="view legal-view" hidden><article class="card-box legal">
     <h2>Terms &amp; Conditions</h2><p class="muted small">DevapatlaOne · Last updated 31 December 2026 · India</p>
     <h3>1. About DevapatlaOne</h3><p>DevapatlaOne is an online grocery ordering service for Devapatla and nearby delivery areas shown in the app. By using this website/app or placing an order, you agree to these Terms, our Privacy Policy, Refund &amp; Cancellation Policy and Delivery Policy.</p>
-    <h3>2. Eligibility &amp; account</h3><p>You must be 18 years or older, or use the service with a parent/guardian's consent. Customers may sign in normally with Google or email OTP. Keep your account and OTP confidential; you are responsible for activity under your account. Delivery riders get access only when added by the admin. We may suspend accounts used for fraud, abuse or false orders.</p>
+    <h3>2. Eligibility &amp; account</h3><p>You must be 18 years or older, or use the service with a parent/guardian's consent. Customer and rider accounts are added by the admin only; an email that has not been added cannot sign in. Added customers may sign in with Google or email OTP. Keep your account and OTP confidential; you are responsible for activity under your account. Delivery riders get access only when added by the admin. We may suspend accounts used for fraud, abuse or false orders.</p>
     <h3>3. Products, prices &amp; availability</h3><p>Prices are in Indian Rupees (₹) and include applicable taxes unless shown otherwise. Product images are illustrative; pack size, brand variant and weight shown at order time apply. Stock, prices and offers may change; if an item is unavailable we will inform you and you will not be charged for it.</p>
     <h3>4. Orders &amp; payment — Cash on Delivery only</h3><p>Payment is <strong>Cash on Delivery (COD) only</strong> at present: pay the exact order total in cash when your order arrives. Please keep change ready where possible. An order is confirmed only after we accept it; we may cancel orders for wrong address, unreachable phone, stock issues or suspected misuse, and inform you.</p>
     <h3>5. Delivery</h3><p>Delivery is available only in the areas listed in the app, during service hours, subject to weather, traffic and stock. Estimated times are indicative, not guaranteed. Please provide a correct address and reachable phone number and be available to receive the order.</p>
@@ -531,7 +531,7 @@ d.lang=["en","te","hi"].indexOf(st.language)>=0?st.language:"en";
     <nav aria-label="Footer legal"><h3>Legal</h3>
       <a class="foot-link" href="#terms">Terms &amp; Conditions</a><a class="foot-link" href="#privacy">Privacy Policy</a><a class="foot-link" href="#refunds">Refund &amp; Cancellation</a><a class="foot-link" href="#delivery">Delivery Policy</a><a class="foot-link" href="#contact">Contact &amp; Grievance</a></nav>
   </div>
-  <p class="copy">© 2027 DevapatlaOne v0.7.17. Product photos are sample photos from Pexels — see <a href="docs/IMAGE-CREDITS.md">photo credits</a>. Cash on Delivery in Devapatla areas.</p>
+  <p class="copy">© 2027 DevapatlaOne v0.7.18. Product photos are sample photos from Pexels — see <a href="docs/IMAGE-CREDITS.md">photo credits</a>. Cash on Delivery in Devapatla areas.</p>
 </footer>
 
 <nav class="bottom-nav dock" aria-label="Phone">
@@ -576,11 +576,11 @@ d.lang=["en","te","hi"].indexOf(st.language)>=0?st.language:"en";
   <div class="modal-card login-modal-card"><button class="icon-btn modal-x" data-close-modal aria-label="Close login">✕</button>
     <p class="logo login-logo"><img class="logo-mark" src="assets/logo-mark.svg" alt="" width="40" height="40"><span class="logo-word">devapatla<span>one</span></span></p>
     <h2 id="loginTitle">Login</h2>
-    <p class="muted">Login or sign up with <strong>Google</strong> or email OTP — no invite needed.</p>
+    <p class="muted">Login with <strong>Google</strong> or email OTP. Accounts are added by admin only — if your email is not added yet, ask admin to add it.</p>
     <div class="google-btn-wrap" data-google-btn></div>
     <div data-demo-google></div>
     <p class="form-error" data-google-error role="alert"></p>
-    <p class="login-divider" aria-hidden="true"><span>or email OTP (customers)</span></p>
+    <p class="login-divider" aria-hidden="true"><span>or email OTP (added customers)</span></p>
     <p class="muted small">No password. We email you a 6-digit code that expires in 5 minutes.</p>
     <p class="demo-note" id="loginDemoNote" hidden>Email sending is not configured here, so your code is shown on screen.</p>
     <form id="loginEmailForm" novalidate>

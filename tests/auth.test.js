@@ -6,9 +6,16 @@ const { createAuthService, memoryStore, hashOtp, signSession, verifySession, val
 let passed = 0;
 const t = async (name, fn) => { await fn(); passed++; console.log("ok -", name); };
 const SECRET = "test-secret-for-unit-tests-only";
+async function seedCustomers(store, emails) {
+  for (const email of emails)
+    await store.upsertCustomer({ email, name: "", status: "active",
+      invitedBy: "ch4225519@gmail.com", invitedAt: 1, lastInviteSentAt: null, updatedAt: 1 });
+}
 function demoService(extra = {}) {
   let clock = 1_700_000_000_000;
-  const svc = createAuthService({ env: {}, secret: SECRET, store: memoryStore(),
+  const store = extra.store || memoryStore();
+  seedCustomers(store, ["a@b.co", "user@example.com"]);
+  const svc = createAuthService({ env: {}, secret: SECRET, store,
     mailer: null, demoOtp: true, isProd: false, now: () => clock,
     genOtp: () => "123456", ...extra });
   return { svc, tick: ms => { clock += ms; } };
@@ -101,7 +108,9 @@ function demoService(extra = {}) {
   const reqWith = r => ({ headers: { cookie: r.headers["Set-Cookie"].split(";")[0] } });
   function googleService(extra = {}) {
     let clock = 1_700_000_000_000;
-    const svc = createAuthService({ env: {}, secret: SECRET, store: memoryStore(),
+    const store = extra.store || memoryStore();
+    seedCustomers(store, ["cust@example.com"]);
+    const svc = createAuthService({ env: {}, secret: SECRET, store,
       mailer: null, demoOtp: true, isProd: false, now: () => clock,
       googleClientId: "test-client-id",
       googleVerifier: async cred => {
@@ -132,9 +141,11 @@ function demoService(extra = {}) {
     assert.strictEqual(admin.json.user.role, "admin");
     assert.strictEqual(admin.json.user.email, "ch4225519@gmail.com");
     const cust = await svc.googleLogin("customer-token", "1.1.1.1");
-    assert.strictEqual(cust.json.user.role, "customer");
+    assert.strictEqual(cust.json.user.role, "customer"); // admin-added customer
     const riderNoGrant = await svc.googleLogin("rider-token", "1.1.1.1");
-    assert.strictEqual(riderNoGrant.json.user.role, "customer"); // no grant yet
+    assert.strictEqual(riderNoGrant.status, 403); // not added by admin
+    assert.strictEqual(riderNoGrant.json.error,
+      "Account not added yet. Ask admin to add your email.");
   });
   await t("google: tampered/unverified/expired/wrong-audience tokens rejected", async () => {
     const { svc } = googleService();
@@ -160,17 +171,17 @@ function demoService(extra = {}) {
     const rider = await svc.googleLogin("rider-token", "1.1.1.1");
     assert.strictEqual(rider.json.user.role, "rider");
     assert.strictEqual((await svc.me(reqWith(rider))).json.user.rider.vehicle, "Bike");
-    // deactivate: existing session loses rider role on next /me (fresh check)
+    // deactivate: existing session loses access immediately (fresh check)
     assert.strictEqual((await svc.adminUpdateRider(reqWith(admin),
       { email: "rider@example.com", active: false })).status, 200);
-    assert.strictEqual((await svc.me(reqWith(rider))).json.user.role, "customer");
-    assert.strictEqual((await svc.googleLogin("rider-token", "1.1.1.1")).json.user.role, "customer");
+    assert.strictEqual((await svc.me(reqWith(rider))).json.user, null);
+    assert.strictEqual((await svc.googleLogin("rider-token", "1.1.1.1")).status, 403);
     // reactivate then remove
     await svc.adminUpdateRider(reqWith(admin), { email: "rider@example.com", active: true });
     assert.strictEqual((await svc.me(reqWith(rider))).json.user.role, "rider");
     assert.strictEqual((await svc.adminRemoveRider(reqWith(admin),
       { email: "rider@example.com" })).status, 200);
-    assert.strictEqual((await svc.me(reqWith(rider))).json.user.role, "customer");
+    assert.strictEqual((await svc.me(reqWith(rider))).json.user, null);
     assert.strictEqual((await svc.adminRemoveRider(reqWith(admin),
       { email: "rider@example.com" })).status, 404);
   });
@@ -215,6 +226,11 @@ function demoService(extra = {}) {
     await svc.adminGrantRider(reqWith(admin), { email: "demo.rider@example.com", name: "Demo Rider" });
     const rider = await svc.demoGoogleLogin("demo.rider@example.com");
     assert.strictEqual(rider.json.user.role, "rider");
+    const custDenied = await svc.demoGoogleLogin("demo.customer@example.com");
+    assert.strictEqual(custDenied.status, 403); // not added yet
+    assert.strictEqual(custDenied.json.error,
+      "Account not added yet. Ask admin to add your email.");
+    await svc.adminInviteCustomer(reqWith(admin), { email: "demo.customer@example.com" });
     const cust = await svc.demoGoogleLogin("demo.customer@example.com");
     assert.strictEqual(cust.json.user.role, "customer");
     const prod = createAuthService({ env: { DEMO_OTP: "true", DEMO_GOOGLE: "true" },
@@ -224,7 +240,8 @@ function demoService(extra = {}) {
   });
   await t("ADMIN_EMAIL override: exactly one different admin, default loses access", async () => {
     const { svc } = googleService({ adminEmail: "boss@example.com" });
-    assert.strictEqual((await svc.googleLogin("admin-token", "1.1.1.1")).json.user.role, "customer");
+    // default admin email is now just an unadded account -> denied
+    assert.strictEqual((await svc.googleLogin("admin-token", "1.1.1.1")).status, 403);
     assert.strictEqual(await svc.resolveRole("boss@example.com", "google"), "admin");
     assert.strictEqual(await svc.resolveRole("boss@example.com", "otp"), "customer");
   });

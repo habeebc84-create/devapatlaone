@@ -69,6 +69,10 @@ const root = path.join(__dirname, "..");
     assert.strictEqual(guest.status, 401);
     // demo-google customer session via the real auth service (local demo)
     const svc = auth.service();
+    const adminLogin = await svc.demoGoogleLogin("ch4225519@gmail.com", "Admin");
+    await svc.adminInviteCustomer(
+      { headers: { cookie: adminLogin.headers["Set-Cookie"].split(";")[0] } },
+      { email: "demo.customer@example.com" });
     const login = await svc.demoGoogleLogin("demo.customer@example.com");
     const req = { headers: { cookie: login.headers["Set-Cookie"].split(";")[0] } };
     const badAddr = await backend.createOrder(req,

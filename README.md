@@ -235,20 +235,21 @@ but not these Node API routes as-is, so Vercel is the recommended host.
    (`smtp.resend.com:587`, user `resend`, password = Resend API key).
 Leave `DEMO_OTP` unset/false in production.
 
-**Customer login (open since v0.7.7):** any customer can log in with
-Google or email OTP — no invite needed. (v0.7.4 was invite-only; the
-admin customer list/invite mail below is now optional.) Admin → **Customers & invites**: invite by email (+name),
-resend invite, deactivate/reactivate/remove — deactivation applies
-immediately, even to live sessions. Invite email (Resend API or SMTP)
+**Accounts added by admin only:** there is no open sign-up. Admin →
+**Customers**: add a customer by email (+name), resend invite,
+deactivate/reactivate/remove — only added (invited/active) customers can
+log in with Google or email OTP, and deactivation/removal applies
+immediately, even to live sessions. Riders likewise only when admin adds
+them; admin is the one Google email. Invite email (Resend API or SMTP)
 links to `APP_URL` (default https://devapatlaone.vercel.app) and
-explains OTP login; if mail is not configured the invite still saves
-access and the panel honestly shows mail was not sent. Non-invited
-emails get a clear "not invited yet" message. The one admin email may
+explains OTP login; if mail is not configured the account still saves
+and the panel honestly shows mail was not sent. An email that has not
+been added gets: "Account not added yet. Ask admin to add your email." The one admin email may
 also shop as a customer via OTP (never admin role via OTP). Riders are
 unchanged (Google + admin-granted rider access). Resend note: the
 default `onboarding@resend.dev` sender only delivers to the Resend
 account owner's email until a domain is verified in Resend — verify a
-domain or use Gmail SMTP to invite real customers. Check
+domain or use Gmail SMTP to email real customers. Check
 `GET /api/system/status` — it reports `databaseConfigured`,
 `mailProvider` (resend/smtp/none) and `authSecretConfigured` booleans
 only, never values.
@@ -319,6 +320,7 @@ no hotlinked images.
 - **v0.7.9 error-audit fixes:** hash deep-link/back-button routing, stray header tag, manifest/robots/sitemap stale+relative URLs, API catalog/search image URLs now Pexels CDN (local jpg paths 404 live), API trailing-slash redirect, security headers.
 - **v0.7.8 single Market theme:** theme switcher and Settings theme section removed; Fresh/Dark/Sunny/Ocean/Village gone. One clean white + green Market look (reference-inspired layout only, own branding/products).
 
+- **v0.7.18 admin-only accounts + animations:** all accounts (customers + riders) added by admin only, unadded login denied, organised admin tabs/forms/tables, ScrollTide-inspired original animations (scroll-reveal stagger, followspot tabs, offer ticker, deal counters, magnetic buttons, card tilt, hero parallax, page transitions, skeleton shimmer; reduced-motion off). Preview approved by Habeeb 1 Jan 2027.
 - **v0.7.17 whole UI + layout + Settings fix:** search placeholder/mic, Settings rows/cards/toggles, dock active state, tap targets, toast overlap, modal/catalog/footer polish. Preview approved by Habeeb 1 Jan 2027.
 - **v0.7.16 UI + layout fix:** logo contrast on maroon, festive subtitle, equal-height deals/hero cards, offer strip grid/snap-scroll, consistent category/product cards, bigger tap targets, section rhythm + 1280px wrap, tablet/small-phone grids. Preview approved by Habeeb 1 Jan 2027.
 - **v0.7.15 bottom dock animation + style:** floating dark pill dock (phone only), gold active tab with measured sliding indicator, icon/label bounce on tab change, press ripple + scale, cart badge pop, entry rise-in, hide on scroll down / show on scroll up (hysteresis, always visible near top, never in checkout/modal/drawer/keyboard), cart bar + toast glide into the dock's place so nothing overlaps, safe-area aware, haptic tap, all dock animation off with reduced motion.
