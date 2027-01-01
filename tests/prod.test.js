@@ -101,7 +101,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
       POSTGRES_URL: "postgres://u:secretpw@invalid-host.invalid/db",
       RESEND_API_KEY: "re_secretvalue", AUTH_SECRET: "topsecretvalue",
     });
-    assert.strictEqual(r.json.version, "0.7.15");
+    assert.strictEqual(r.json.version, "0.7.16");
     assert.strictEqual(r.json.databaseConfigured, true);
     assert.strictEqual(r.json.databaseEnvKey, "POSTGRES_URL");
     assert.strictEqual(r.json.databaseSchema, "devapatlaone");
@@ -349,7 +349,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     assert.ok(app.includes("el.scrollLeft = x"), "rail position preserved on re-render");
     assert.ok(!app.includes('behavior: settings.reduceMotion ? "auto" : "smooth"'), "no smooth scroll fighting user");
   });
-  await t("v0.7.15: bottom dock animation + style", () => {
+  await t("v0.7.16: bottom dock animation + style", () => {
     const root = path.join(__dirname, "..");
     const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
     const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");

@@ -959,3 +959,91 @@ html[data-reduce-motion="true"] .bottom-nav.dock button span,
 html[data-reduce-motion="true"] .cart-bar,
 html[data-reduce-motion="true"] .toast{transition:none!important;animation:none!important}
 html[data-reduce-motion="true"] .dock-ripple{display:none!important}
+
+/* ===== UI + layout polish (1 Jan 2027 preview, inside festive baseline) ===== */
+:root{--wrap:1280px;--pad:20px;--radius-lg:18px}
+main,.header-in,.cat-strip{max-width:var(--wrap)}
+main{padding-left:var(--pad);padding-right:var(--pad)}
+/* logo word readable on maroon */
+.header .logo-word{color:#fff}
+.header .logo-word span{color:#c8f169}
+.header-in{gap:16px}
+.head-btn{min-height:44px}
+.cart-btn{min-height:48px}
+.search-wrap input{min-height:52px;font-size:1rem}
+/* section rhythm + type scale */
+.sec-head{margin:34px 0 16px}
+.sec-head h2{font-size:clamp(1.25rem,2.2vw,1.5rem);line-height:1.2}
+.link-btn{min-height:44px;padding:8px 4px}
+.home-sec{margin-bottom:6px}
+/* festive deals: no spark overlap, equal cards */
+.fest{padding:26px 22px 22px;border-radius:22px;overflow:hidden}
+.fest-banner{position:relative;padding:0 34px}
+.fest-banner h2{font-size:clamp(1.9rem,5.4vw,3.2rem);line-height:1.05;margin:0}
+.fest-banner p{margin:10px auto 0;max-width:34em;line-height:1.45}
+.fest-spark.s1{left:2px;top:6px}.fest-spark.s2{right:2px;bottom:2px;top:auto}
+.fest-grid{gap:14px;align-items:stretch}
+.fest-card{display:flex;flex-direction:column;height:100%}
+.fest-card img{width:100%;aspect-ratio:4/3;object-fit:cover;margin-top:auto}
+.fest-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+.launch-strip{min-height:56px}
+/* hero row: equal height, image contained */
+.hero-row{align-items:stretch}
+.hero{height:100%;align-items:stretch}
+.hero>div:first-child{display:flex;flex-direction:column;align-items:flex-start}
+.hero .btn{margin-top:auto;min-height:44px}
+.hero-img{width:42%;max-width:260px;height:100%;min-height:150px;object-fit:cover;border-radius:14px;flex:none}
+/* offers: full-width grid desktop */
+.offer-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.offer-strip button{min-height:48px;text-align:center}
+/* category grid: equal labels */
+.cat-grid{align-items:stretch}
+.cat-card{display:flex;flex-direction:column;height:100%;padding:0 0 12px;overflow:hidden}
+.cat-card .cat-img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.cat-name{min-height:2.6em;display:flex;align-items:center;justify-content:center;padding:10px 8px 2px;line-height:1.3}
+/* product cards consistent */
+.rail{grid-auto-columns:200px;gap:14px;padding:2px 2px 12px}
+.p-card{height:100%;padding:12px;gap:6px}
+.p-tile{height:112px;overflow:hidden}
+.p-tile img{width:100%;height:100%;object-fit:cover}
+.p-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.p-unit{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wish-heart{width:40px;height:40px}
+.add-btn{min-height:40px;min-width:76px}
+.stepper button{width:36px;height:40px}
+/* footer rhythm */
+footer{margin-top:48px}
+@media (max-width:900px){
+  :root{--pad:16px}
+  .hero-row{grid-template-columns:1fr 1fr}
+  .hero-a{grid-column:1/-1}
+  .offer-strip{grid-template-columns:1fr 1fr}
+  .cat-grid{grid-template-columns:repeat(4,1fr)}
+}
+@media (max-width:640px){
+  :root{--pad:14px}
+  .fest{padding:20px 14px 16px;border-radius:18px}
+  .fest-banner{padding:0 22px}
+  .fest-banner p{font-size:.95rem}
+  .hero-row{grid-template-columns:1fr}
+  .hero{min-height:0;padding:18px}
+  .hero-img{width:38%;min-height:120px}
+  .offer-strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+  .offer-strip button{flex:0 0 78%;scroll-snap-align:start}
+  .cat-grid{grid-template-columns:repeat(4,1fr);gap:10px}
+  .cat-name{font-size:.82rem;min-height:2.8em}
+  .rail{grid-auto-columns:158px;gap:12px}
+  .sec-head{margin:26px 0 12px}
+  .header-in{gap:10px;padding-left:14px;padding-right:14px}
+}
+@media (max-width:380px){
+  .cat-grid{grid-template-columns:repeat(3,1fr)}
+  .fest-banner{padding:0 14px}
+  .rail{grid-auto-columns:148px}
+}
+
+footer a,footer button{min-height:44px;display:inline-flex;align-items:center}
+.cat-card .cat-img{flex:none;height:auto}
+.cat-card small{margin-top:auto}
+.cat-card{display:block;height:auto}
+.cat-card .cat-img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
