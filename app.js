@@ -1162,7 +1162,7 @@ function clearScope(scope) {
   toast("Cleared: " + (labels[scope] || scope));
 }
 function exportMyData() {
-  const data = { app: "DevapatlaOne", version: "0.7.20", exportedAt: new Date().toISOString(),
+  const data = { app: "DevapatlaOne", version: "0.7.21", exportedAt: new Date().toISOString(),
     user: state.user ? state.user.email : null, settings: { ...settings }, profile: state.profile,
     area: state.area, cart: state.cart, wishlist: state.wishlist, orders: state.orders, addresses: state.addresses };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -1602,6 +1602,15 @@ if (typeof navigator !== "undefined" && "serviceWorker" in navigator && (locatio
       (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   };
   var fine = window.matchMedia && matchMedia("(hover:hover) and (pointer:fine)").matches;
+  /* ico/esc live inside the browser-app block above; local copies here */
+  var ico = function (n, cls) {
+    return '<svg class="ico ' + (cls || "") + '" aria-hidden="true" focusable="false"><use href="#i-' + n + '"></use></svg>';
+  };
+  var esc = function (v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
 
   /* --- offer ticker --- */
   var strip = document.querySelector(".live-strip");
@@ -1760,4 +1769,187 @@ if (typeof navigator !== "undefined" && "serviceWorker" in navigator && (locatio
   window.addEventListener("resize", spotToActive, { passive: true });
   refresh();
   setTimeout(spotToActive, 350);
+})();
+
+/* ===== v0.7.21 navigation styles (preview, reel-inspired, original) =====
+   Morphing mega menu, Dynamic-Island pill on scroll, scroll-spy tabs,
+   morphing dock indicator re-measure. No libraries; existing handlers
+   (data-goto-cat / data-nav) do the actual navigation. */
+(function () {
+  if (typeof document === "undefined") return;
+  var menu = document.getElementById("megaMenu");
+  var grid = document.getElementById("megaGrid");
+  var btns = [document.getElementById("megaBtn"), document.getElementById("islandCatBtn")]
+    .filter(Boolean);
+  if (!menu || !grid || !btns.length) return;
+  var fine = window.matchMedia && matchMedia("(hover:hover) and (pointer:fine)").matches;
+  /* ico/esc live inside the browser-app block above; local copies here */
+  var ico = function (n, cls) {
+    return '<svg class="ico ' + (cls || "") + '" aria-hidden="true" focusable="false"><use href="#i-' + n + '"></use></svg>';
+  };
+  var esc = function (v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+  var desktop = function () { return window.innerWidth >= 769; };
+
+  /* mega menu content from the real catalogue */
+  var total = (typeof PRODUCTS !== "undefined") ? PRODUCTS.length : 0;
+  grid.innerHTML = CATEGORIES.map(function (c) {
+    var n = PRODUCTS.filter(function (p) { return p.cat === c.id; }).length;
+    return '<button class="mega-card" data-goto-cat="' + c.id + '">' +
+      '<span class="mega-ico" aria-hidden="true">' + ico(c.icon, "ico-lg") + "</span>" +
+      "<span><strong>" + esc(c.name) + "</strong><small>" + n + " items</small></span></button>";
+  }).join("") +
+    '<button class="mega-card mega-all" data-goto-cat="all"><span>' +
+    "<strong>See everything</strong><small>All " + total + " products</small></span></button>";
+
+  var open = false, closeTimer = null, lastBtn = btns[0];
+  function setExpanded(v) {
+    btns.forEach(function (b) { b.setAttribute("aria-expanded", v ? "true" : "false"); });
+  }
+  function openMenu(btn) {
+    if (!desktop()) return;
+    clearTimeout(closeTimer);
+    if (btn) lastBtn = btn;
+    if (open) return;
+    open = true; setExpanded(true);
+    menu.hidden = false;
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { if (open) menu.classList.add("open"); });
+    });
+  }
+  function closeMenu() {
+    clearTimeout(closeTimer);
+    if (!open) return;
+    open = false; setExpanded(false);
+    menu.classList.remove("open");
+    var reduce = document.documentElement.dataset.reduceMotion === "true";
+    setTimeout(function () { if (!open) menu.hidden = true; }, reduce ? 0 : 430);
+  }
+  function scheduleClose() {
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(closeMenu, 260);
+  }
+  btns.forEach(function (b) {
+    b.addEventListener("click", function () { open ? closeMenu() : openMenu(b); });
+    if (fine) {
+      b.addEventListener("pointerenter", function () { openMenu(b); });
+      b.addEventListener("pointerleave", scheduleClose);
+    }
+  });
+  if (fine) {
+    menu.addEventListener("pointerenter", function () { clearTimeout(closeTimer); });
+    menu.addEventListener("pointerleave", scheduleClose);
+  }
+  document.getElementById("megaClose").addEventListener("click", function () {
+    closeMenu(); lastBtn.focus();
+  });
+  menu.addEventListener("click", function (e) {
+    if (e.target.closest("[data-goto-cat]")) closeMenu();
+  });
+  document.addEventListener("click", function (e) {
+    if (open && !menu.contains(e.target) &&
+        !btns.some(function (b) { return b.contains(e.target); })) closeMenu();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && open) { closeMenu(); lastBtn.focus(); }
+  });
+  document.addEventListener("focusout", function (e) {
+    if (!open) return;
+    var to = e.relatedTarget;
+    if (to && (menu.contains(to) || btns.some(function (b) { return b.contains(to); }))) return;
+    if (!to) return; /* focus left the page; keep state until next interaction */
+    closeMenu();
+  });
+  window.addEventListener("resize", function () { if (!desktop()) closeMenu(); },
+    { passive: true });
+
+  /* Dynamic Island pill: appears after scrolling past the header (desktop) */
+  var islandText = document.getElementById("islandCartText");
+  var cartText = document.getElementById("cartBtnText");
+  function syncIslandCart() {
+    if (islandText && cartText) islandText.textContent = cartText.textContent;
+  }
+  syncIslandCart();
+  if (cartText && "MutationObserver" in window)
+    new MutationObserver(syncIslandCart).observe(cartText,
+      { childList: true, characterData: true, subtree: true });
+  var ticking = false;
+  function islandScroll() {
+    ticking = false;
+    var y = window.scrollY || 0;
+    if (desktop() && y > 420) document.body.classList.add("island-on");
+    else if (y < 340 || !desktop()) document.body.classList.remove("island-on");
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(islandScroll); }
+  }, { passive: true });
+  islandScroll();
+
+  /* scroll-spy: highlight the category tab for the home section in view */
+  var spyMap = [
+    ["#recentSection", "all"], ["#bestHeading", "all"], ["#dealHeading", "all"],
+    ["#newHeading", "drinks"], ["#freshHeading", "fruits-veg"],
+    ["#snackHeading", "snacks"], ["#drinkHeading", "drinks"],
+    ["#dairyHeading", "dairy-bakery"], ["#stapleHeading", "staples"],
+    ["#homeBeautyHeading", "household"]
+  ];
+  var spyCat = null;
+  function applySpy() {
+    var strip = document.getElementById("catStrip"); if (!strip) return;
+    strip.querySelectorAll("button.spy").forEach(function (b) {
+      b.classList.remove("spy"); b.removeAttribute("aria-current");
+    });
+    if (!spyCat || document.body.dataset.view !== "home") return;
+    var btn = strip.querySelector('button[data-goto-cat="' + spyCat + '"]');
+    if (!btn) return;
+    btn.classList.add("spy");
+    btn.setAttribute("aria-current", "true");
+    var left = btn.offsetLeft, right = left + btn.offsetWidth;
+    if (left < strip.scrollLeft + 8 || right > strip.scrollLeft + strip.clientWidth - 8)
+      strip.scrollTo({ left: Math.max(0, left - 16), behavior: "auto" });
+  }
+  if ("IntersectionObserver" in window) {
+    var spyIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        spyCat = en.target.dataset.spyCat;
+        applySpy();
+      });
+    }, { rootMargin: "-36% 0px -56% 0px" });
+    spyMap.forEach(function (pair) {
+      var el = document.querySelector(pair[0]); if (!el) return;
+      var sec = el.closest("section") || el;
+      sec.dataset.spyCat = pair[1];
+      spyIO.observe(sec);
+    });
+    /* renderCats() rewrites the strip; re-apply the spy highlight after */
+    var stripEl = document.getElementById("catStrip");
+    if (stripEl) new MutationObserver(function () { applySpy(); })
+      .observe(stripEl, { childList: true });
+    new MutationObserver(applySpy).observe(document.body,
+      { attributes: true, attributeFilter: ["data-view"] });
+  }
+
+  /* morphing dock: sliding indicator follows the expanding active tab */
+  var dock = document.querySelector(".bottom-nav.dock");
+  function moveDockIndicator() {
+    if (!dock) return;
+    var btn = dock.querySelector("button.active");
+    dock.classList.toggle("no-active", !btn);
+    if (!btn) return;
+    dock.style.setProperty("--dock-ind-x", btn.offsetLeft + "px");
+    dock.style.setProperty("--dock-ind-w", btn.offsetWidth + "px");
+  }
+  if (dock) {
+    dock.addEventListener("transitionend", function (e) {
+      if (e.propertyName === "flex-grow") moveDockIndicator();
+    });
+    dock.addEventListener("click", function () {
+      [120, 300, 460].forEach(function (ms) { setTimeout(moveDockIndicator, ms); });
+    });
+    window.addEventListener("resize", moveDockIndicator, { passive: true });
+  }
 })();

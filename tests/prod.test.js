@@ -104,7 +104,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
       POSTGRES_URL: "postgres://u:secretpw@invalid-host.invalid/db",
       RESEND_API_KEY: "re_secretvalue", AUTH_SECRET: "topsecretvalue",
     });
-    assert.strictEqual(r.json.version, "0.7.20");
+    assert.strictEqual(r.json.version, "0.7.21");
     assert.strictEqual(r.json.databaseConfigured, true);
     assert.strictEqual(r.json.databaseEnvKey, "POSTGRES_URL");
     assert.strictEqual(r.json.databaseSchema, "devapatlaone");
@@ -282,7 +282,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
     assert.ok(app.includes("hashchange") && app.includes("HASH_VIEWS"), "hash routing");
     const manifest = fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8");
-    assert.ok(manifest.includes("Admin-added accounts") && manifest.includes("#177245"), "manifest admin-added + theme");
+    assert.ok(manifest.includes("Admin-added accounts") && manifest.includes("#143c2a"), "manifest admin-added + theme");
     assert.ok(fs.readFileSync(path.join(root, "robots.txt"), "utf8").includes("https://devapatlaone.vercel.app/sitemap.xml"));
     assert.ok(fs.readFileSync(path.join(root, "sitemap.xml"), "utf8").includes("<loc>https://devapatlaone.vercel.app/</loc>"));
     const vercel = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
@@ -388,6 +388,34 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     assert.ok(css.includes(".admin-tabs{flex-wrap:nowrap"), "admin tabs one neat row");
     // animations preview kept
     assert.ok(css.includes("ScrollTide-inspired") && app.includes("reveal"), "animations kept");
+  });
+  await t("preview error audit fixes (1 Jan 2027)", () => {
+    const root = path.join(__dirname, "..");
+    const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
+    const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
+    const vercel = fs.readFileSync(path.join(root, "vercel.json"), "utf8");
+    assert.ok(vercel.includes("microphone=(self)"), "voice search mic allowed for self");
+    assert.ok(home.includes('id="wishBtn" class="head-btn" aria-label="Wishlist"'), "wishlist labelled icon-only");
+    assert.ok(home.includes('id="ordersBtn" class="head-btn" aria-label="Orders"'), "orders labelled icon-only");
+    assert.ok(css.includes("preview error-audit fixes"), "audit css present");
+    assert.ok(fs.readFileSync(path.join(root, "404.html"), "utf8").includes("#143c2a"), "404 premium theme");
+  });
+  await t("v0.7.21 navigation styles (mega menu, island, split underline, morphing dock, scroll-spy)", () => {
+    const root = path.join(__dirname, "..");
+    const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
+    const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
+    const js = fs.readFileSync(path.join(root, "app.js"), "utf8");
+    assert.ok(home.includes('id="megaBtn"') && home.includes('aria-controls="megaMenu"'), "mega button wired");
+    assert.ok(home.includes('id="megaMenu"') && home.includes('id="megaGrid"'), "mega menu present");
+    assert.ok(home.includes('id="islandNav"') && home.includes('id="islandCatBtn"'), "island nav present");
+    assert.ok(home.includes("v0.7.21"), "version bumped in page");
+    assert.ok(css.includes("v0.7.21 NAVIGATION STYLES"), "nav css present");
+    assert.ok(css.includes(".head-btn::before") && css.includes(".island-nav"), "split underline + island css");
+    assert.ok(css.includes("flex-grow:1.75"), "morphing dock active expands");
+    assert.ok(css.includes("button.spy"), "scroll-spy highlight css");
+    assert.ok(js.includes("v0.7.21 navigation styles"), "nav js present");
+    assert.ok(js.includes("island-on") && js.includes("spyCat"), "island + scroll-spy logic");
+    assert.ok(css.includes("preview error-audit fixes"), "error-fix preview preserved");
   });
   console.log(`\n${passed} prod tests passed`);
 })().catch(e => { console.error(e); process.exit(1); });

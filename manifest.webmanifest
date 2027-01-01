@@ -1,5 +1,5 @@
 {
- "background_color": "#fbfbf8",
+ "background_color": "#faf5ea",
  "categories": [
   "shopping",
   "food"
@@ -51,5 +51,5 @@
   }
  ],
  "start_url": "/",
- "theme_color": "#177245"
+ "theme_color": "#143c2a"
 }

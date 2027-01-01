@@ -1649,3 +1649,172 @@ th{background:var(--p-cream-2);color:#55614d}
 .loc-opt .ico{color:#b8860b;margin-right:6px}
 .avatar .ico{color:#143c2a}
 @media (prefers-reduced-motion:reduce){.tab-ico{transition:none}}
+
+/* ===== preview error-audit fixes (1 Jan 2027, unpushed) ===== */
+/* desktop: search placeholder was clipped by mic button */
+@media(min-width:1101px){
+  .search-wrap{flex:1 1 300px;min-width:250px}
+  .header-in{gap:10px}
+  .loc{min-width:0}
+}
+/* phone: cart pill wrapped to its own row once items were added */
+@media(max-width:768px){
+  .header .logo-mark{width:34px;height:34px}
+  .header .logo-word{font-size:.92rem}
+  .acct-circle{width:40px;height:40px}
+  .cart-btn{padding:9px 11px;font-size:.86rem;white-space:nowrap}
+  .header-in{gap:7px}
+}
+@media(max-width:360px){
+  .header .logo-word{font-size:.86rem}
+  .cart-btn{padding:8px 9px;font-size:.8rem}
+}
+/* legal cross-links: 22px tap targets -> comfortable */
+.legal-links{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.legal-links a{display:inline-flex;align-items:center;min-height:40px;padding:4px 2px}
+/* toast: keep clear of cart bar + dock on phone */
+@media(max-width:768px){
+  .toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+  body.dock-hidden .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  body.dock-hidden.has-cart .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+
+/* ===== v0.7.21 NAVIGATION STYLES (preview, reel-inspired, original) =====
+   Morphing mega menu + Dynamic-Island pill + split underline (desktop),
+   morphing dock (phone), scroll-spy category tabs. Premium theme kept:
+   deep green / cream / gold, solid colours, no glass, no glow. */
+
+/* --- split underline on desktop header links --- */
+@media(min-width:769px){
+  .head-btn{position:relative}
+  .head-btn::before,.head-btn::after{
+    content:"";position:absolute;bottom:5px;height:2.5px;width:calc(50% - 14px);
+    background:var(--p-gold);border-radius:2px;transform:scaleX(0);
+    transition:transform .32s cubic-bezier(.22,1,.36,1);pointer-events:none}
+  .head-btn::before{right:50%;transform-origin:right center}
+  .head-btn::after{left:50%;transform-origin:left center}
+  .head-btn:hover::before,.head-btn:hover::after,
+  .head-btn:focus-visible::before,.head-btn:focus-visible::after{transform:scaleX(1)}
+  .mega-chev{transition:transform .3s ease}
+  .mega-btn[aria-expanded="true"] .mega-chev,
+  #islandCatBtn[aria-expanded="true"] .mega-chev{transform:rotate(180deg)}
+}
+
+/* --- morphing mega menu (desktop) --- */
+.mega-menu{display:none}
+@media(min-width:769px){
+  .mega-menu{
+    display:block;position:absolute;top:calc(100% + 10px);left:50%;z-index:60;
+    width:min(940px,94vw);color:var(--p-ink);
+    background:var(--p-paper);border:1px solid var(--p-line-2);
+    border-radius:999px;opacity:0;visibility:hidden;pointer-events:none;
+    transform:translate(-50%,-14px) scale(.72,.55);
+    transform-origin:50% 0;
+    box-shadow:var(--p-shadow-lg);
+    transition:transform .42s cubic-bezier(.22,1.12,.36,1),opacity .26s ease,
+      border-radius .42s cubic-bezier(.22,1.12,.36,1),visibility 0s linear .42s}
+  .mega-menu[hidden]{display:none}
+  .mega-menu.open{
+    border-radius:26px;opacity:1;visibility:visible;pointer-events:auto;
+    transform:translate(-50%,0) scale(1,1);
+    transition:transform .42s cubic-bezier(.22,1.12,.36,1),opacity .26s ease,
+      border-radius .42s cubic-bezier(.22,1.12,.36,1),visibility 0s}
+  .mega-in{padding:22px 24px 18px;opacity:0;transform:translateY(8px);
+    transition:opacity .3s ease .08s,transform .3s ease .08s}
+  .mega-menu.open .mega-in{opacity:1;transform:none}
+  .mega-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .mega-head h2{font-family:var(--p-serif);font-size:1.3rem;color:var(--p-green);margin:0}
+  .mega-head h2::after{content:"";display:block;width:34px;height:3px;background:var(--p-gold);border-radius:2px;margin-top:6px}
+  .mega-close{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+    background:var(--p-cream-2);border:1px solid var(--p-line);color:var(--p-green);cursor:pointer}
+  .mega-close:hover{background:var(--p-gold-soft)}
+  .mega-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .mega-card{display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;
+    background:var(--p-cream);border:1px solid var(--p-line);border-radius:16px;
+    padding:14px;font:inherit;color:var(--p-ink);
+    transition:transform .22s ease,border-color .22s ease,background .22s ease}
+  .mega-card:hover,.mega-card:focus-visible{background:#fff;border-color:var(--p-gold);transform:translateY(-2px)}
+  .mega-ico{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;
+    background:#fff8ec;border:1px solid #ead9b8;color:#7a4b12}
+  .mega-card:hover .mega-ico{background:var(--p-green);color:#f3c969;border-color:var(--p-green)}
+  .mega-card strong{display:block;font-family:var(--p-serif);font-size:1rem;color:var(--p-green);line-height:1.2}
+  .mega-card small{color:var(--p-muted);font-weight:600}
+  .mega-foot{margin:16px 2px 0;color:var(--p-muted);font-size:.85rem;font-weight:600}
+  .mega-all{grid-column:1/-1;justify-content:center;background:var(--p-green);border-color:var(--p-green)}
+  .mega-all strong{color:#faf5ea}
+  .mega-all small{color:#d8cdb2}
+  .mega-all:hover{background:var(--p-green-2)}
+}
+
+/* --- Dynamic Island-style compact pill on scroll (desktop) --- */
+.island-nav{display:none}
+@media(min-width:769px){
+  .island-nav{
+    display:flex;align-items:center;gap:4px;
+    position:fixed;top:14px;left:50%;z-index:70;
+    padding:6px;background:var(--p-green);color:#faf5ea;
+    border:1px solid rgba(243,234,215,.28);border-radius:999px;
+    box-shadow:0 18px 42px rgba(20,60,42,.34),0 3px 10px rgba(20,60,42,.2);
+    opacity:0;visibility:hidden;pointer-events:none;
+    transform:translate(-50%,-160%) scale(.86);
+    transition:transform .45s cubic-bezier(.22,1.18,.36,1),opacity .28s ease,visibility 0s linear .45s}
+  body.island-on .island-nav{
+    opacity:1;visibility:visible;pointer-events:auto;
+    transform:translate(-50%,0) scale(1);
+    transition:transform .45s cubic-bezier(.22,1.18,.36,1),opacity .28s ease,visibility 0s}
+  body:has(.drawer:not([hidden])) .island-nav,
+  body:has(.modal:not([hidden])) .island-nav{opacity:0;visibility:hidden;pointer-events:none}
+  .island-logo{flex:none;width:42px;height:42px;border:0;border-radius:50%;cursor:pointer;
+    display:grid;place-items:center;background:rgba(250,245,234,.12);padding:5px}
+  .island-logo img{width:30px;height:30px;border-radius:9px}
+  .island-btn{display:inline-flex;align-items:center;gap:6px;min-height:42px;
+    border:0;border-radius:999px;background:transparent;color:#f3ead7;cursor:pointer;
+    font:inherit;font-weight:700;font-size:.92rem;padding:9px 16px;white-space:nowrap;
+    transition:background .2s ease,color .2s ease}
+  .island-btn:hover,.island-btn:focus-visible{background:rgba(250,245,234,.14);color:#fff}
+  .island-cart{background:var(--p-gold);color:#2a1d05}
+  .island-cart:hover,.island-cart:focus-visible{background:#d9a441;color:#2a1d05}
+  /* mega menu drops below the island when opened from it */
+  body.island-on .mega-menu{position:fixed;top:78px}
+}
+
+/* --- scroll-spy highlight on category tabs --- */
+.cat-strip button.spy .tab-ico{background:var(--p-gold-soft);border-color:var(--p-gold);color:#7a4b12}
+.cat-strip button.spy .tab-name{color:var(--p-green)}
+.cat-strip button.spy{box-shadow:inset 0 0 0 1.5px var(--p-gold)}
+
+/* --- morphing dock (phone): active tab expands with its label --- */
+@media(max-width:768px){
+  .bottom-nav.dock button{
+    flex:1 1 0;
+    transition:flex-grow .42s cubic-bezier(.22,1.18,.36,1),color .25s ease,transform .16s ease}
+  .bottom-nav.dock button.active{flex-grow:1.75}
+  .bottom-nav.dock button span{
+    max-width:44px;opacity:.72;
+    transition:max-width .42s cubic-bezier(.22,1.18,.36,1),opacity .25s ease,transform .25s ease,color .25s ease}
+  .bottom-nav.dock button.active span{max-width:110px;opacity:1}
+}
+
+/* --- reduced motion: nav styles become instant --- */
+@media(prefers-reduced-motion:reduce){
+  .head-btn::before,.head-btn::after,.mega-chev,.mega-menu,.mega-in,
+  .mega-card,.island-nav,.island-btn,
+  .bottom-nav.dock button,.bottom-nav.dock button span{
+    transition:none!important;animation:none!important}
+}
+html[data-reduce-motion="true"] .head-btn::before,
+html[data-reduce-motion="true"] .head-btn::after,
+html[data-reduce-motion="true"] .mega-chev,
+html[data-reduce-motion="true"] .mega-menu,
+html[data-reduce-motion="true"] .mega-in,
+html[data-reduce-motion="true"] .mega-card,
+html[data-reduce-motion="true"] .island-nav,
+html[data-reduce-motion="true"] .island-btn,
+html[data-reduce-motion="true"] .bottom-nav.dock button,
+html[data-reduce-motion="true"] .bottom-nav.dock button span{
+  transition:none!important;animation:none!important}
+/* v0.7.21: keep header inside the viewport with the Categories button */
+@media(min-width:769px) and (max-width:1520px){
+  #wishBtn span,#ordersBtn span{display:none}
+  .header-in{gap:8px}
+}
