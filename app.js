@@ -136,7 +136,7 @@ function normalizeSettings(input, opts) {
 }
 const I18N = {
   en: { wishlist:"Wishlist",orders:"Orders",settings:"Settings",home:"Home",categories:"Categories",search:"Search",shop:"Shop",cart:"Cart",myCart:"My Cart",login:"Login",
-    searchPh:'Search "milk", "rice"…',deliveryIn:"{eta} minutes",shopByCategory:"Shop by category",
+    searchPh:'Search milk, rice…',deliveryIn:"{eta} minutes",shopByCategory:"Shop by category",
     bestsellers:"Bestsellers near you",bigDiscounts:"Today's big discounts",freshRail:"Fresh fruits, veg & dairy",snackRail:"Snacks & cold drinks",
     howWorks:"How DevapatlaOne works",yourWishlist:"Your wishlist",yourOrders:"Your orders",checkout:"Checkout",accountHelp:"Account & help",
     appearance:"Display",density:"Display density",
@@ -1160,7 +1160,7 @@ function clearScope(scope) {
   toast("Cleared: " + (labels[scope] || scope));
 }
 function exportMyData() {
-  const data = { app: "DevapatlaOne", version: "0.7.18", exportedAt: new Date().toISOString(),
+  const data = { app: "DevapatlaOne", version: "0.7.19", exportedAt: new Date().toISOString(),
     user: state.user ? state.user.email : null, settings: { ...settings }, profile: state.profile,
     area: state.area, cart: state.cart, wishlist: state.wishlist, orders: state.orders, addresses: state.addresses };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
