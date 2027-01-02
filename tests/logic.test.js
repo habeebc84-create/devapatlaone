@@ -1,7 +1,7 @@
 "use strict";
 const assert = require("node:assert");
 const fs=require("node:fs"),path=require("node:path");
-const { PRODUCTS, CATEGORIES, PRODUCT_IMG, computeBill, clampQty, discountPct, validPhone, validPincode, THEMES, LANGUAGES, I18N, normalizeSettings } = require("../app.js");
+const { PRODUCTS, CATEGORIES, PRODUCT_IMG, computeBill, clampQty, discountPct, validPhone, validPincode, THEMES, LANGUAGES, I18N, normalizeSettings, nextSuggestIndex, barWidths } = require("../app.js");
 
 let passed = 0;
 const t = (name, fn) => { fn(); passed++; console.log("ok -", name); };
@@ -112,6 +112,16 @@ t("photo fallback: every local photo has a Pexels CDN fallback entry", () => {
     assert.match(PHOTO_FALLBACK[p], /^https:\/\/images\.pexels\.com\/photos\/\d+\//);
   }
   assert.strictEqual(Object.keys(PHOTO_FALLBACK).length, 79);
+});
+
+t("v0.7.23 patterns: suggestion cursor wraps, chart bars scale", () => {
+  assert.strictEqual(nextSuggestIndex(-1, 1, 6), 0);
+  assert.strictEqual(nextSuggestIndex(-1, -1, 6), 5);
+  assert.strictEqual(nextSuggestIndex(5, 1, 6), 0);
+  assert.strictEqual(nextSuggestIndex(0, -1, 6), 5);
+  assert.strictEqual(nextSuggestIndex(0, 1, 0), -1);
+  assert.deepStrictEqual(barWidths([10, 5, 0]), [100, 50, 0]);
+  assert.deepStrictEqual(barWidths([0, 0]), [0, 0]);
 });
 
 console.log(`\n${passed} tests passed`);

@@ -117,7 +117,7 @@ function validPincode(v) { return /^\d{6}$/.test(String(v || "").trim()); }
 
 
 /* ----- v4 themes, settings, i18n (pure, unit-tested) ----- */
-const THEMES = [{ id: "market", name: "Market", desc: "Clean white + green market", colors: ["#177245", "#ffffff", "#f59e0b"], meta: "#177245" }];
+const THEMES = [{ id: "market", name: "Market", desc: "Clean white + green market", colors: ["#177245", "#ffffff", "#f59e0b"], meta: "#143c2a" }];
 const LANGUAGES = ["en", "te", "hi"];
 function normalizeSettings(input, opts) {
   const o = (input && typeof input === "object") ? input : {};
@@ -182,8 +182,14 @@ const I18N = {
     clearAll:"मेरा सारा स्थानीय डेटा साफ़ करें",about:"बारे में",help:"मदद" },
 };
 
+/* v0.7.23 patterns (original): keyboard suggestion cursor + chart bars */
+const nextSuggestIndex = (cur, dir, count) => count <= 0 ? -1
+  : cur < 0 ? (dir > 0 ? 0 : count - 1) : (cur + dir + count) % count;
+const barWidths = values => { const max = Math.max(0, ...values);
+  return values.map(v => max > 0 ? Math.round((v / max) * 100) : 0); };
+
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { PRODUCTS, CATEGORIES, PRODUCT_IMG, COUPONS, AREAS, computeBill, clampQty, discountPct, validPhone, validPincode, money, THEMES, LANGUAGES, I18N, normalizeSettings };
+  module.exports = { PRODUCTS, CATEGORIES, PRODUCT_IMG, COUPONS, AREAS, computeBill, clampQty, discountPct, validPhone, validPincode, money, THEMES, LANGUAGES, I18N, normalizeSettings, nextSuggestIndex, barWidths };
 }
 
 /* ---------------- Browser app ---------------- */
@@ -209,7 +215,7 @@ const store = {
   key(k) { return USER_KEYS.includes(k) && currentUserEmail
     ? "d1_u_" + encodeURIComponent(currentUserEmail) + "_" + k : "d1_" + k; },
   get(k, d) { try { const v = JSON.parse(localStorage.getItem(store.key(k))); return v == null ? d : v; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem(store.key(k), JSON.stringify(v)); } catch {} },
+  set(k, v) { try { localStorage.setItem(store.key(k), JSON.stringify(v)); return true; } catch { return false; } },
 };
 let savedSettings = {};
 try { savedSettings = JSON.parse(localStorage.getItem("d1_settings") || "{}") || {}; } catch {}
@@ -281,10 +287,10 @@ const bill = () => computeBill(cartItems().map(i => ({ price: i.product.price, m
 let toastTimer;
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 2600); }
 function save() {
-  store.set("cart", state.cart); store.set("wishlist", state.wishlist); store.set("orders", state.orders);
-  store.set("addresses", state.addresses); store.set("recent", state.recent); store.set("stock", state.stockOverrides);
-  store.set("coupon", state.coupon); store.set("area", state.area); store.set("selAddr", state.selectedAddress);
-  store.set("profile", state.profile);
+  return [store.set("cart", state.cart), store.set("wishlist", state.wishlist), store.set("orders", state.orders),
+    store.set("addresses", state.addresses), store.set("recent", state.recent), store.set("stock", state.stockOverrides),
+    store.set("coupon", state.coupon), store.set("area", state.area), store.set("selAddr", state.selectedAddress),
+    store.set("profile", state.profile)].every(Boolean);
 }
 function pushRecent(id) { state.recent = [id, ...state.recent.filter(x => x !== id)].slice(0, 10); }
 
@@ -609,6 +615,7 @@ function renderAdmin() {
     [money(revenue), "Order value"], [activeRiders, "Active riders"],
     [low, "Low / out-of-stock items"],
   ].map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+  renderAdminCharts(orders);
   const riderOptions = sel => `<option value="">— no rider —</option>` +
     state.riders.filter(r => r.active).map(r =>
       `<option value="${esc(r.email)}" ${sel === r.email ? "selected" : ""}>${esc(r.name || r.email)}</option>`).join("");
@@ -630,6 +637,27 @@ function renderAdmin() {
       <td><span class="stock-ctl"><button data-stock-dec="${p.id}" aria-label="Reduce stock of ${esc(p.name)}">−</button><strong>${s}</strong>
       <button data-stock-inc="${p.id}" aria-label="Increase stock of ${esc(p.name)}">+</button></span></td>
       <td><button class="btn outline" data-stock-toggle="${p.id}">${s > 0 ? "Mark out of stock" : "Restock to 20"}</button></td></tr>`; }).join("")}</tbody></table>`;
+}
+/* Admin charts (original SVG/CSS bars) from data actually stored here:
+   demo orders on this device + catalogue stock. No invented revenue —
+   order value is the sum of the stored demo orders, labelled as such. */
+function renderAdminCharts(orders) {
+  const box = $("#adminCharts"); if (!box) return;
+  const byCat = CATEGORIES.map(c => ({ label: c.name,
+    value: PRODUCTS.filter(p => p.cat === c.id).reduce((n, p) => n + stockOf(p), 0) }));
+  const byStage = STAGES.map((st, i) => ({ label: st.label,
+    value: orders.filter(o => stageOf(o) === i).length }));
+  const chart = (title, rows, unit) => {
+    const widths = barWidths(rows.map(r => r.value));
+    return `<div class="chart-card"><h4>${title}</h4>` + rows.map((r, i) =>
+      `<div class="chart-row"><span class="chart-label">${esc(r.label)}</span>
+       <span class="chart-track"><span class="chart-bar" style="width:${widths[i]}%"></span></span>
+       <span class="chart-value">${r.value}${unit}</span></div>`).join("") + `</div>`;
+  };
+  box.innerHTML =
+    chart("Stock by category (units in catalogue)", byCat, "") +
+    chart("Demo orders by stage (this device)", byStage, "") +
+    `<p class="muted small chart-note">Charts use only data stored on this device (demo orders + catalogue stock). Order value above is the sum of those stored demo orders — not live revenue.</p>`;
 }
 function renderRiderAccessList() {
   const box = $("#riderAccessList"); if (!box) return;
@@ -748,18 +776,26 @@ function showView(view) {
   renderCats(); renderChrome();
   window.scrollTo({ top: 0, behavior: "auto" }); /* instant: smooth fought user scroll */
 }
-function refresh() { save(); renderChrome(); renderCats();
+function refresh() { const saved = save(); renderChrome(); renderCats();
   if (state.view === "home") renderHome(); if (state.view === "catalog") renderCatalog();
   if (state.view === "wishlist") renderWishlist(); if (!$("#cartDrawer").hidden) renderCart();
   if (state.view === "checkout") renderCart(); if (state.view === "admin") renderAdmin();
   if (state.view === "rider") renderRider();
   if (state.view === "settings") renderSettings();
+  return saved;
 }
+/* Optimistic cart: quantity + cart bar update instantly (fly-to-cart kept
+   by callers); the cart is local, so the only save that can fail is
+   localStorage — if it does, revert visibly instead of faking success. */
 function setQty(id, qty) {
-  const p = BY_ID[id]; if (!p) return;
+  const p = BY_ID[id]; if (!p) return false;
+  const prev = { ...state.cart };
   const q = clampQty(qty, stockOf(p));
   if (q <= 0) delete state.cart[id]; else state.cart[id] = q;
-  refresh();
+  if (refresh()) return true;
+  state.cart = prev; refresh();
+  toast("Could not save your cart on this device — change reverted");
+  return false;
 }
 /* ----- product modal ----- */
 function openProduct(id) {
@@ -785,7 +821,7 @@ document.addEventListener("click", e => {
   const t = e.target.closest("[data-add],[data-inc],[data-dec],[data-wish],[data-open],[data-goto-cat],[data-coupon],[data-nav],[data-help],[data-remove],[data-track],[data-reorder],[data-advance],[data-loc],[data-stock-inc],[data-stock-dec],[data-stock-toggle],[data-close-modal],[data-admin-tab],[data-assign],[data-rider-toggle],[data-rider-remove],[data-rider-act],[data-customer-toggle],[data-customer-remove],[data-customer-resend]");
   if (!t) return;
   const d = t.dataset;
-  if (d.add) { haptic([12, 40, 18]); flyToCart(t); setQty(d.add, (state.cart[d.add] || 0) + 1); pushRecent(d.add); save(); toast(BY_ID[d.add].name + " added to cart"); if (!$("#productModal").hidden) openProduct(d.add); }
+  if (d.add) { haptic([12, 40, 18]); flyToCart(t); if (setQty(d.add, (state.cart[d.add] || 0) + 1)) { pushRecent(d.add); save(); toast(BY_ID[d.add].name + " added to cart"); } if (!$("#productModal").hidden) openProduct(d.add); }
   else if (d.inc) { haptic(10); flyToCart(t); setQty(d.inc, (state.cart[d.inc] || 0) + 1); if (!$("#productModal").hidden) openProduct(d.inc); }
   else if (d.dec) { setQty(d.dec, (state.cart[d.dec] || 0) - 1); if (!$("#productModal").hidden) openProduct(d.dec); }
   else if (d.wish) { const i = state.wishlist.indexOf(d.wish);
@@ -954,17 +990,51 @@ if (micBtn) micBtn.addEventListener("click", () => {
   rec.onend = () => micBtn.classList.remove("listening");
   try { rec.start(); } catch { micBtn.classList.remove("listening"); }
 });
+let suggestIndex = -1;
+function paintSuggest() {
+  suggestBox.querySelectorAll("[data-open]").forEach((b, i) => {
+    b.classList.toggle("sug-active", i === suggestIndex);
+    b.setAttribute("aria-selected", String(i === suggestIndex));
+    if (i === suggestIndex) b.scrollIntoView({ block: "nearest" });
+  });
+  const active = suggestBox.querySelectorAll("[data-open]")[suggestIndex];
+  if (active) searchInput.setAttribute("aria-activedescendant", active.id);
+  else searchInput.removeAttribute("aria-activedescendant");
+}
 searchInput.addEventListener("input", () => {
   const q = searchInput.value.trim().toLowerCase();
+  suggestIndex = -1;
   if (!q) { suggestBox.hidden = true; searchInput.setAttribute("aria-expanded", "false"); return; }
   const hits = PRODUCTS.filter(p => (p.name + " " + CAT_NAME[p.cat]).toLowerCase().includes(q)).slice(0, 6);
-  suggestBox.innerHTML = hits.length ? hits.map(p =>
-    `<button role="option" data-open="${p.id}"><span class="sug-name">${imgTag(p,"sug-img")} ${esc(p.name)}</span><span>${money(p.price)}</span></button>`).join("")
+  suggestBox.innerHTML = hits.length ? hits.map((p, i) =>
+    `<button role="option" id="sug-${i}" aria-selected="false" data-open="${p.id}"><span class="sug-name">${imgTag(p,"sug-img")} ${esc(p.name)}</span><span>${money(p.price)}</span></button>`).join("")
     : `<button role="option" disabled>No matches for "${esc(searchInput.value)}"</button>`;
   suggestBox.hidden = false; searchInput.setAttribute("aria-expanded", "true");
 });
 searchInput.addEventListener("keydown", e => {
-  if (e.key === "Enter") { state.query = searchInput.value.trim(); state.cat = "all"; suggestBox.hidden = true; showView("catalog"); }
+  const options = suggestBox.querySelectorAll("[data-open]");
+  if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !suggestBox.hidden && options.length) {
+    e.preventDefault();
+    suggestIndex = nextSuggestIndex(suggestIndex, e.key === "ArrowDown" ? 1 : -1, options.length);
+    paintSuggest();
+  } else if (e.key === "Enter") {
+    const active = options[suggestIndex];
+    suggestBox.hidden = true; suggestIndex = -1;
+    if (active) openProduct(active.dataset.open);
+    else { state.query = searchInput.value.trim(); state.cat = "all"; showView("catalog"); }
+  } else if (e.key === "Escape") {
+    suggestBox.hidden = true; suggestIndex = -1;
+    searchInput.setAttribute("aria-expanded", "false");
+  }
+});
+/* Command-style search: Ctrl/Cmd+K focuses search from anywhere */
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    if (state.view !== "home" && state.view !== "catalog") showView("home");
+    window.scrollTo({ top: 0, behavior: "auto" });
+    setTimeout(() => { searchInput.focus({ preventScroll: true }); searchInput.select(); }, 60);
+  }
 });
 document.addEventListener("click", e => { if (!e.target.closest(".search-wrap")) suggestBox.hidden = true; });
 
@@ -1162,7 +1232,7 @@ function clearScope(scope) {
   toast("Cleared: " + (labels[scope] || scope));
 }
 function exportMyData() {
-  const data = { app: "DevapatlaOne", version: "0.7.22", exportedAt: new Date().toISOString(),
+  const data = { app: "DevapatlaOne", version: "0.7.23", exportedAt: new Date().toISOString(),
     user: state.user ? state.user.email : null, settings: { ...settings }, profile: state.profile,
     area: state.area, cart: state.cart, wishlist: state.wishlist, orders: state.orders, addresses: state.addresses };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });

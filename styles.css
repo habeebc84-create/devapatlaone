@@ -1888,3 +1888,90 @@ html[data-reduce-motion="true"] .reveal,html[data-reduce-motion="true"] .view.vi
 html[data-reduce-motion="true"] .cat-spot{transition:none!important;animation:none!important;transform:none!important;opacity:1!important}
 @media(max-width:768px){.loc .brand-in{display:none}}
 @media(min-width:1024px){.cat-strip{justify-content:center}}
+
+/* ===== v0.7.23 layout fix: one section/card system for ALL home sections
+   (Fresh Picks, Daily Essentials/Dairy, every rail, deals, categories) ===== */
+/* uniform section rhythm: every head the same height, even Order Again
+   when its Clear button is hidden; spacing lives in the head, not margins */
+#view-home .sec-head{min-height:76px;align-items:center;flex-wrap:nowrap;
+  padding:20px 2px 12px;margin:0}
+#view-home .sec-head h2{min-width:0}
+#view-home .link-btn{flex:none;white-space:nowrap}
+.home-sec{margin:0}
+.rail{scroll-padding-inline:2px;padding:2px 2px 8px}
+/* product card: fixed row system so name/unit/rating/price/ADD line up
+   in every section; low-stock shares the rating row instead of pushing
+   the price row down; name is exactly two lines at every width */
+.p-card{display:grid;grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:auto 2.6em auto auto auto;row-gap:6px;height:100%}
+.p-tile{grid-column:1/-1;grid-row:1;height:120px}
+.p-name{grid-column:1/-1;grid-row:2;display:block;height:2.6em;min-height:0;
+  line-height:1.3;overflow:hidden;padding-left:18px;text-indent:-18px}
+.p-unit{grid-column:1/-1;grid-row:3}
+.p-rating{grid-column:1;grid-row:4;align-self:center}
+.low-stock{grid-column:2;grid-row:4;align-self:center;justify-self:end;
+  white-space:nowrap;font-size:.78rem}
+.p-foot{grid-column:1/-1;grid-row:5;margin-top:0;gap:8px;align-items:center;min-height:41px}
+.p-foot>span{min-width:0;white-space:nowrap}
+.add-btn{flex:none;min-width:76px;padding:8px 18px}
+.stepper{flex:none}
+.oos{flex:none;white-space:nowrap;text-align:right}
+/* category cards: label block same height, count pinned to card bottom */
+.cat-card{display:flex;flex-direction:column;height:100%}
+.cat-name{min-height:2.6em;align-items:flex-start}
+.cat-card small{margin-top:auto}
+/* fest/deals cards: labels same two-line block, images pinned bottom */
+@media(max-width:900px){
+  .offer-strip{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:768px){
+  #view-home .sec-head{min-height:72px;padding:18px 2px 10px}
+  .p-tile{height:98px}
+  /* price over MRP on phone so ADD never overflows the card edge */
+  .p-foot{align-items:flex-end}
+  .p-mrp{display:block;margin:1px 0 0;font-size:.78rem}
+  .add-btn{min-width:68px;padding:8px 14px}
+  .stepper button{width:30px}
+  .oos{font-size:.78rem}
+  .how{padding:22px 18px;margin-top:36px}
+  .how li{padding:14px 16px}
+}
+@media(max-width:640px){
+  /* hero: fresh banner full width, the two offer heroes side by side
+     instead of three tall stacked blocks */
+  .hero-row{grid-template-columns:1fr 1fr;gap:12px}
+  .hero-a{grid-column:1/-1}
+  .hero-b,.hero-c{flex-direction:column}
+  .hero>div:first-child{padding:16px 16px 12px}
+  .hero h2{font-size:1.22rem}
+  .hero p{font-size:.88rem}
+  .hero .btn{padding:9px 14px}
+  .hero-b .hero-img,.hero-c .hero-img{width:calc(100% - 24px);max-width:none;
+    height:80px;min-height:0;margin:0 12px 12px}
+  /* offers: one swipeable row, no wrapped tall stack */
+  .offer-strip{display:flex;flex-wrap:nowrap;overflow-x:auto;
+    scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
+  .offer-strip::-webkit-scrollbar{display:none}
+  .offer-strip button{flex:0 0 82%;font-size:.92rem;padding:12px 14px;scroll-snap-align:start;text-align:left;
+    justify-content:flex-start;min-height:52px}
+}
+@media(max-width:380px){
+  .add-btn{min-width:62px;padding:8px 10px}
+  .hero h2{font-size:1.12rem}
+}
+@media(max-width:900px){.offer-strip button{font-size:.9rem;padding:12px 10px}}
+/* v0.7.23 patterns: keyboard search highlight + admin charts */
+.suggest button.sug-active{background:var(--p-cream-2,#f3ead7);outline:2px solid var(--p-gold,#c9a227);outline-offset:-2px}
+.admin-charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0 8px}
+.chart-card{background:var(--p-paper);border:1px solid var(--p-line);border-radius:16px;padding:16px 18px}
+.chart-card h4{margin:0 0 12px;font-family:var(--p-serif);color:var(--p-green);font-size:1rem}
+.chart-row{display:grid;grid-template-columns:minmax(96px,1.1fr) 2fr 44px;align-items:center;gap:10px;padding:4px 0;font-size:.86rem}
+.chart-label{color:#46523f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chart-track{background:var(--p-cream-2,#f3ead7);border-radius:999px;height:12px;overflow:hidden}
+.chart-bar{display:block;height:100%;background:var(--p-green-2,#1c5a3c);border-radius:999px;min-width:0}
+.chart-value{text-align:right;font-weight:700;color:var(--p-green)}
+.chart-note{grid-column:1/-1;margin:0}
+@media(max-width:768px){.admin-charts{grid-template-columns:1fr}
+  .chart-row{grid-template-columns:minmax(84px,1fr) 1.6fr 40px}}
+@media(max-width:640px){.hero .btn{white-space:normal;text-align:center;max-width:100%}
+  .hero-kicker{letter-spacing:.08em}}

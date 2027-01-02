@@ -13,7 +13,7 @@
 <meta property="og:description" content="Fresh groceries, dairy, snacks and daily essentials delivered in Devapatla. Cash on Delivery — cart, coupons, checkout and order tracking.">
 <meta property="og:image" content="https://devapatlaone.vercel.app/assets/og-image.png">
 <meta name="twitter:image" content="https://devapatlaone.vercel.app/assets/og-image.png">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -115,7 +115,7 @@ d.lang=["en","te","hi"].indexOf(st.language)>=0?st.language:"en";
     <div class="search-wrap">
       <label class="sr" for="searchInput">Search products</label>
       <span class="search-ico" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg></span>
-      <input id="searchInput" type="search" placeholder='Search milk, rice…' data-i18n-ph="searchPh" autocomplete="off" aria-expanded="false" aria-controls="suggestBox">
+      <input id="searchInput" type="search" placeholder='Search milk, rice…' data-i18n-ph="searchPh" autocomplete="off" aria-expanded="false" aria-controls="suggestBox" aria-autocomplete="list" title="Search (Ctrl+K)">
       <button id="micBtn" class="mic-btn" type="button" aria-label="Voice search" title="Voice search"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic"></use></svg></button>
       <div id="suggestBox" class="suggest" role="listbox" hidden></div>
     </div>
@@ -360,7 +360,7 @@ d.lang=["en","te","hi"].indexOf(st.language)>=0?st.language:"en";
 
   <!-- SETTINGS -->
   <section id="view-settings" class="view" hidden>
-    <div class="sec-head"><h2 data-i18n="settings">Settings</h2><span class="pill">v0.7.22 · saved on this device</span></div>
+    <div class="sec-head"><h2 data-i18n="settings">Settings</h2><span class="pill">v0.7.23 · saved on this device</span></div>
     <div class="settings-grid">
       <div class="card-box">
         <h3><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-sliders"></use></svg> <span data-i18n="appearance">Display</span></h3>
@@ -421,7 +421,7 @@ d.lang=["en","te","hi"].indexOf(st.language)>=0?st.language:"en";
         <h3><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-help"></use></svg> <span data-i18n="about">About</span></h3>
         <p><img src="assets/logo.svg" alt="DevapatlaOne logo" width="220" height="47" class="about-logo about-logo-light">
            <img src="assets/logo-light.svg" alt="" width="220" height="47" class="about-logo about-logo-dark" aria-hidden="true"></p>
-        <p class="muted small">DevapatlaOne v0.7.22 — groceries delivered fast in Devapatla. Cash on Delivery; UPI/card coming later.</p>
+        <p class="muted small">DevapatlaOne v0.7.23 — groceries delivered fast in Devapatla. Cash on Delivery; UPI/card coming later.</p>
         <div class="btn-stack">
           <a class="btn outline" href="#terms">Terms &amp; Conditions</a> <a class="btn outline" href="#privacy">Privacy Policy</a>
           <a class="btn outline" href="#refunds">Refund &amp; Cancellation</a> <a class="btn outline" href="#delivery">Delivery Policy</a>
@@ -453,6 +453,7 @@ d.lang=["en","te","hi"].indexOf(st.language)>=0?st.language:"en";
       </div>
       <div data-admin-pane="overview">
         <div class="stat-grid" id="adminStats"></div>
+        <div class="admin-charts" id="adminCharts" aria-label="Admin charts"></div>
         <h3>Orders</h3>
         <p class="muted small">Assign an active rider to an order; the rider sees it in their dashboard. Riders are added only by admin.</p>
         <div id="adminOrders" class="table-wrap"></div>
@@ -591,7 +592,7 @@ d.lang=["en","te","hi"].indexOf(st.language)>=0?st.language:"en";
     <nav aria-label="Footer legal"><h3><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-shield"></use></svg> Legal</h3>
       <a class="foot-link" href="#terms">Terms &amp; Conditions</a><a class="foot-link" href="#privacy">Privacy Policy</a><a class="foot-link" href="#refunds">Refund &amp; Cancellation</a><a class="foot-link" href="#delivery">Delivery Policy</a><a class="foot-link" href="#contact">Contact &amp; Grievance</a></nav>
   </div>
-  <p class="copy">© 2027 DevapatlaOne v0.7.22. Product photos are sample photos from Pexels — see <a href="docs/IMAGE-CREDITS.md">photo credits</a>. Cash on Delivery in Devapatla areas.</p>
+  <p class="copy">© 2027 DevapatlaOne v0.7.23. Product photos are sample photos from Pexels — see <a href="docs/IMAGE-CREDITS.md">photo credits</a>. Cash on Delivery in Devapatla areas.</p>
 </footer>
 
 <nav class="bottom-nav dock" aria-label="Phone">

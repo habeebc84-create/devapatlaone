@@ -104,7 +104,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
       POSTGRES_URL: "postgres://u:secretpw@invalid-host.invalid/db",
       RESEND_API_KEY: "re_secretvalue", AUTH_SECRET: "topsecretvalue",
     });
-    assert.strictEqual(r.json.version, "0.7.22");
+    assert.strictEqual(r.json.version, "0.7.23");
     assert.strictEqual(r.json.databaseConfigured, true);
     assert.strictEqual(r.json.databaseEnvKey, "POSTGRES_URL");
     assert.strictEqual(r.json.databaseSchema, "devapatlaone");
@@ -408,7 +408,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     assert.ok(home.includes('id="megaBtn"') && home.includes('aria-controls="megaMenu"'), "mega button wired");
     assert.ok(home.includes('id="megaMenu"') && home.includes('id="megaGrid"'), "mega menu present");
     assert.ok(home.includes('id="islandNav"') && home.includes('id="islandCatBtn"'), "island nav present");
-    assert.ok(home.includes("v0.7.22"), "version bumped in page");
+    assert.ok(home.includes("v0.7.23"), "version bumped in page");
     assert.ok(css.includes("v0.7.21 NAVIGATION STYLES"), "nav css present");
     assert.ok(css.includes(".head-btn::before") && css.includes(".island-nav"), "split underline + island css");
     assert.ok(css.includes("flex-grow:1.75"), "morphing dock active expands");
@@ -416,6 +416,37 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     assert.ok(js.includes("v0.7.21 navigation styles"), "nav js present");
     assert.ok(js.includes("island-on") && js.includes("spyCat"), "island + scroll-spy logic");
     assert.ok(css.includes("preview error-audit fixes"), "error-fix preview preserved");
+  });
+  await t("v0.7.23 fix audit (CSP header, theme-color, twitter card)", () => {
+    const root = path.join(__dirname, "..");
+    const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
+    const js = fs.readFileSync(path.join(root, "app.js"), "utf8");
+    const vercel = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
+    const headers = vercel.headers.find(h => h.source === "/(.*)").headers;
+    const csp = (headers.find(h => h.key === "Content-Security-Policy") || {}).value || "";
+    assert.ok(csp.includes("default-src 'self'"), "CSP default-src self");
+    assert.ok(csp.includes("https://accounts.google.com"), "CSP allows Google sign-in");
+    assert.ok(csp.includes("https://images.pexels.com"), "CSP allows Pexels photos");
+    assert.ok(csp.includes("object-src 'none'") && csp.includes("frame-ancestors 'self'"), "CSP hardening");
+    assert.ok(js.includes('meta: "#143c2a"'), "theme-color matches premium green");
+    assert.ok(home.includes('content="#143c2a"'), "theme-color meta premium green");
+    assert.ok(home.includes('name="twitter:card" content="summary_large_image"'), "twitter large card");
+  });
+  await t("v0.7.23 layout system + patterns (optimistic cart, Ctrl+K search, admin charts, CI)", () => {
+    const root = path.join(__dirname, "..");
+    const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
+    const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
+    const js = fs.readFileSync(path.join(root, "app.js"), "utf8");
+    assert.ok(css.includes("v0.7.23 layout fix: one section/card system"), "layout layer present");
+    assert.ok(css.includes("#view-home .sec-head{min-height:76px"), "uniform section heads");
+    assert.ok(css.includes("grid-template-rows:auto 2.6em auto auto auto"), "fixed card rows");
+    assert.ok(js.includes("Optimistic cart") && js.includes("change reverted"), "optimistic cart revert path");
+    assert.ok(js.includes('e.key.toLowerCase() === "k"'), "Ctrl/Cmd+K search");
+    assert.ok(js.includes("nextSuggestIndex") && js.includes("aria-activedescendant"), "arrow-key suggestions");
+    assert.ok(home.includes('id="adminCharts"') && js.includes("renderAdminCharts"), "admin charts wired");
+    assert.ok(js.includes("not live revenue"), "charts labelled honestly");
+    const ci = fs.readFileSync(path.join(root, ".github/workflows/ci.yml"), "utf8");
+    assert.ok(ci.includes("npm test") && ci.includes("pull_request"), "CI runs test suite");
   });
   console.log(`\n${passed} prod tests passed`);
 })().catch(e => { console.error(e); process.exit(1); });
