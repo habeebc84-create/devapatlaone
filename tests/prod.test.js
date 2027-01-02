@@ -104,7 +104,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
       POSTGRES_URL: "postgres://u:secretpw@invalid-host.invalid/db",
       RESEND_API_KEY: "re_secretvalue", AUTH_SECRET: "topsecretvalue",
     });
-    assert.strictEqual(r.json.version, "0.7.21");
+    assert.strictEqual(r.json.version, "0.7.22");
     assert.strictEqual(r.json.databaseConfigured, true);
     assert.strictEqual(r.json.databaseEnvKey, "POSTGRES_URL");
     assert.strictEqual(r.json.databaseSchema, "devapatlaone");
@@ -408,7 +408,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
     assert.ok(home.includes('id="megaBtn"') && home.includes('aria-controls="megaMenu"'), "mega button wired");
     assert.ok(home.includes('id="megaMenu"') && home.includes('id="megaGrid"'), "mega menu present");
     assert.ok(home.includes('id="islandNav"') && home.includes('id="islandCatBtn"'), "island nav present");
-    assert.ok(home.includes("v0.7.21"), "version bumped in page");
+    assert.ok(home.includes("v0.7.22"), "version bumped in page");
     assert.ok(css.includes("v0.7.21 NAVIGATION STYLES"), "nav css present");
     assert.ok(css.includes(".head-btn::before") && css.includes(".island-nav"), "split underline + island css");
     assert.ok(css.includes("flex-grow:1.75"), "morphing dock active expands");

@@ -1,7 +1,7 @@
 "use strict";
 /* DevapatlaOne service worker: app-shell cache for installable PWA.
    HTML + API always go to network first (fresh prices/auth); static assets cache-first. */
-const CACHE = "devapatlaone-v0.7.21";
+const CACHE = "devapatlaone-v0.7.22";
 const SHELL = ["./", "index.html", "styles.css", "app.js", "photo-fallback.js",
   "manifest.webmanifest", "favicon.svg", "assets/logo-mark.svg", "404.html"];
 self.addEventListener("install", e => {

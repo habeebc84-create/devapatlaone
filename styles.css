@@ -1818,3 +1818,73 @@ html[data-reduce-motion="true"] .bottom-nav.dock button span{
   #wishBtn span,#ordersBtn span{display:none}
   .header-in{gap:8px}
 }
+
+/* ===== Declutter + smooth animation (preview 2 Jan 2027) ===== */
+/* static ticker: no clipped marquee */
+.ticker-track.ticker-static{animation:none;width:auto;justify-content:center;flex-wrap:nowrap}
+.ticker-track.ticker-static span{padding:0 14px}
+.ticker-track.ticker-static span::after{margin-left:28px}
+.ticker-track.ticker-static span:last-child::after{content:"";margin:0}
+@media(max-width:640px){.ticker-track.ticker-static span:nth-child(3){display:none}.live-strip{font-size:.72rem}}
+/* compact header */
+@media(max-width:768px){
+  .brand-in{display:none}
+  .fest-banner{padding:0 14px}
+  .fest-banner h2{font-size:1.45rem}
+  .fest-banner p{margin-top:4px;font-size:.9rem}
+  .fest-banner p::after{margin-top:8px}
+}
+.fest-spark,.fest-foot{display:none}
+.fest{padding-top:18px;padding-bottom:18px}
+/* section titles no longer stack/stick over each other */
+#view-home .sec-head{position:static;padding:18px 2px 10px}
+.sec-head h2{font-size:clamp(1.2rem,2vw,1.45rem)}
+/* calmer reveal: fade+small rise, transform/opacity only */
+.reveal{transform:translateY(10px)}
+.reveal.in{transition:opacity .35s ease var(--rd,0s),transform .4s ease-out var(--rd,0s)}
+.view.view-in{animation:viewInCalm .25s ease-out both}
+@keyframes viewInCalm{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* no tilt/magnetic/parallax leftovers */
+.tilting{transform:none!important}
+.hero-img{transform:none!important;will-change:auto}
+@media(hover:hover) and (pointer:fine){
+  .btn:hover,.cart-btn:hover{transform:none}
+  .p-card:hover{transform:translateY(-2px)}
+  .p-card:hover .p-img{transform:scale(1.03)}
+  .fest-card:hover,.cat-card:hover{box-shadow:0 8px 20px rgba(20,60,42,.16)}
+}
+/* followspot calmer + hidden while scroll-spy highlights a tab */
+.cat-spot{background:rgba(243,201,105,.35);box-shadow:none;transition:transform .3s ease-out,width .3s ease-out,opacity .2s}
+.cat-strip:has(button.spy) .cat-spot{opacity:0!important}
+/* scroll-spy: clear green highlight, same language as active tab */
+.cat-strip button.spy{box-shadow:none;background:var(--p-cream-2,#f3ead7)}
+.cat-strip button.spy .tab-ico{background:var(--p-green);border-color:var(--p-green);color:#f3c969}
+.cat-strip button.spy .tab-name{color:var(--p-green);font-weight:800}
+/* dock: equal tabs, full labels, indicator transform only (no flex-grow jank) */
+@media(max-width:768px){
+  .bottom-nav.dock button{flex:1 1 0;transition:color .2s ease}
+  .bottom-nav.dock button.active{flex-grow:1}
+  .bottom-nav.dock button span{max-width:none;opacity:.85;font-size:.66rem;white-space:nowrap;transition:opacity .2s ease,color .2s ease}
+  .bottom-nav.dock button.active span{max-width:none;opacity:1}
+}
+/* product cards: drop repeated ETA chip clutter */
+.p-card .p-time{display:none}
+/* toast never covers cart bill / modal content */
+body:has(.drawer:not([hidden])) .toast,body:has(.modal:not([hidden])) .toast{display:none}
+/* cart bar only where shopping happens */
+body[data-view="settings"] .cart-bar,body[data-view="orders"] .cart-bar,
+body[data-view="wishlist"] .cart-bar,body[data-view="terms"] .cart-bar,
+body[data-view="privacy"] .cart-bar,body[data-view="refunds"] .cart-bar,
+body[data-view="delivery"] .cart-bar,body[data-view="contact"] .cart-bar,
+body[data-view="admin"] .cart-bar,body[data-view="rider"] .cart-bar{display:none!important}
+/* category tabs a touch smaller = less header height */
+.cat-strip button{min-width:76px}
+@media(max-width:768px){.cat-strip button{min-width:68px;padding:5px 5px}}
+/* reduced motion: declutter layer fully still */
+@media(prefers-reduced-motion:reduce){
+  .reveal,.view.view-in,.cat-spot{transition:none!important;animation:none!important;transform:none!important;opacity:1!important}
+}
+html[data-reduce-motion="true"] .reveal,html[data-reduce-motion="true"] .view.view-in,
+html[data-reduce-motion="true"] .cat-spot{transition:none!important;animation:none!important;transform:none!important;opacity:1!important}
+@media(max-width:768px){.loc .brand-in{display:none}}
+@media(min-width:1024px){.cat-strip{justify-content:center}}

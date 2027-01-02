@@ -1162,7 +1162,7 @@ function clearScope(scope) {
   toast("Cleared: " + (labels[scope] || scope));
 }
 function exportMyData() {
-  const data = { app: "DevapatlaOne", version: "0.7.21", exportedAt: new Date().toISOString(),
+  const data = { app: "DevapatlaOne", version: "0.7.22", exportedAt: new Date().toISOString(),
     user: state.user ? state.user.email : null, settings: { ...settings }, profile: state.profile,
     area: state.area, cart: state.cart, wishlist: state.wishlist, orders: state.orders, addresses: state.addresses };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -1615,10 +1615,9 @@ if (typeof navigator !== "undefined" && "serviceWorker" in navigator && (locatio
   /* --- offer ticker --- */
   var strip = document.querySelector(".live-strip");
   if (strip && !strip.querySelector(".ticker-track")) {
-    var items = ["Cash on Delivery", "Fast delivery in Devapatla areas", "FIRST50 · ₹50 off ₹299+",
-      "FREEDEL · Free delivery ₹99+", "Fresh every morning", "FRESH20 · 20% off up to ₹80"];
-    var half = items.map(function (t) { return "<span>" + t + "</span>"; }).join("");
-    strip.innerHTML = '<div class="ticker-track">' + half + half.replace(/<span>/g, '<span aria-hidden="true">') + "</div>";
+    var items = ["Cash on Delivery", "FIRST50 · ₹50 off ₹299+", "FREEDEL · Free delivery ₹99+"];
+    strip.innerHTML = '<div class="ticker-track ticker-static">' +
+      items.map(function (t) { return "<span>" + t + "</span>"; }).join("") + "</div>";
   }
 
   /* --- scroll reveal stagger --- */
@@ -1628,13 +1627,13 @@ if (typeof navigator !== "undefined" && "serviceWorker" in navigator && (locatio
   function tagReveal(root) {
     if (reduce() || !io) return;
     var els = (root || document).querySelectorAll(
-      ".home-sec,.fest-card,.hero,.offer-strip button,.cat-card,.how,.grid .p-card,.settings-grid .card-box,.legal-view .card-box");
+      ".home-sec,.how,.settings-grid .card-box,.legal-view .card-box");
     var perParent = {};
     els.forEach(function (el) {
       if (el.classList.contains("reveal")) return;
       var key = el.parentElement ? (el.parentElement.id || el.parentElement.className) : "";
       perParent[key] = (perParent[key] || 0) + 1;
-      el.style.setProperty("--rd", Math.min(perParent[key] - 1, 7) * 0.055 + "s");
+      el.style.setProperty("--rd", Math.min(perParent[key] - 1, 2) * 0.04 + "s");
       el.classList.add("reveal");
       var r = el.getBoundingClientRect();
       if (r.top < innerHeight && r.bottom > 0) requestAnimationFrame(function () { el.classList.add("in"); });
@@ -1667,7 +1666,7 @@ if (typeof navigator !== "undefined" && "serviceWorker" in navigator && (locatio
     requestAnimationFrame(tick);
   }
   var counted = new WeakSet();
-  function tagCounters(root) {
+  function tagCounters(root) { return; /* declutter: % OFF shown instantly, no count-up pop */
     (root || document).querySelectorAll(".fest-off b").forEach(function (b) {
       if (counted.has(b)) return; counted.add(b);
       var m = b.textContent.match(/(\d+)%/); if (!m) return;
@@ -1690,7 +1689,7 @@ if (typeof navigator !== "undefined" && "serviceWorker" in navigator && (locatio
     spot.style.width = btn.offsetWidth + "px";
     spot.style.transform = "translateX(" + btn.offsetLeft + "px)";
     spot.style.opacity = "1";
-    if (!reduce()) { spot.classList.remove("swing"); void spot.offsetWidth; spot.classList.add("swing"); }
+    /* declutter: spot glides only, no swing */
   }
   function spotToActive() {
     var stripEl = document.getElementById("catStrip"); if (!stripEl) return;
@@ -1707,7 +1706,7 @@ if (typeof navigator !== "undefined" && "serviceWorker" in navigator && (locatio
   if (catStripEl) catStripEl.addEventListener("pointerleave", spotToActive);
 
   /* --- magnetic buttons + card tilt (desktop fine pointer) --- */
-  if (fine && !reduce()) {
+  if (false && fine && !reduce()) { /* declutter: magnetic/tilt removed for smooth 60fps */
     document.addEventListener("pointermove", function (e) {
       var b = e.target.closest && e.target.closest(".btn,.cart-btn");
       document.querySelectorAll(".btn,.cart-btn").forEach(function (x) {
@@ -1740,9 +1739,7 @@ if (typeof navigator !== "undefined" && "serviceWorker" in navigator && (locatio
       img.style.transform = "translateY(" + (k * -14) + "px) scale(1.06)";
     });
   }
-  window.addEventListener("scroll", function () {
-    if (!ticking) { ticking = true; requestAnimationFrame(parallax); }
-  }, { passive: true });
+  /* declutter: hero parallax removed (scroll jank); refresh() no longer calls it */
 
   /* --- page transitions --- */
   var lastView = document.body.dataset.view;
@@ -1759,7 +1756,7 @@ if (typeof navigator !== "undefined" && "serviceWorker" in navigator && (locatio
   function refresh() {
     if (queued) return; queued = true;
     requestAnimationFrame(function () {
-      queued = false; tagReveal(); tagImages(); tagCounters(); spotToActive(); parallax();
+      queued = false; tagReveal(); tagImages(); spotToActive();
     });
   }
   new MutationObserver(function (muts) {
@@ -1911,27 +1908,34 @@ if (typeof navigator !== "undefined" && "serviceWorker" in navigator && (locatio
     if (left < strip.scrollLeft + 8 || right > strip.scrollLeft + strip.clientWidth - 8)
       strip.scrollTo({ left: Math.max(0, left - 16), behavior: "auto" });
   }
-  if ("IntersectionObserver" in window) {
-    var spyIO = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        spyCat = en.target.dataset.spyCat;
-        applySpy();
-      });
-    }, { rootMargin: "-36% 0px -56% 0px" });
-    spyMap.forEach(function (pair) {
-      var el = document.querySelector(pair[0]); if (!el) return;
-      var sec = el.closest("section") || el;
-      sec.dataset.spyCat = pair[1];
-      spyIO.observe(sec);
-    });
-    /* renderCats() rewrites the strip; re-apply the spy highlight after */
-    var stripEl = document.getElementById("catStrip");
-    if (stripEl) new MutationObserver(function () { applySpy(); })
-      .observe(stripEl, { childList: true });
-    new MutationObserver(applySpy).observe(document.body,
-      { attributes: true, attributeFilter: ["data-view"] });
+  /* deterministic scroll-spy: section whose top last passed the tab bar */
+  var spySecs = spyMap.map(function (pair) {
+    var el = document.querySelector(pair[0]); if (!el) return null;
+    var sec = el.closest("section") || el;
+    sec.dataset.spyCat = pair[1];
+    return sec;
+  }).filter(Boolean);
+  var spyTick = false;
+  function spyScroll() {
+    spyTick = false;
+    if (document.body.dataset.view !== "home") { if (spyCat) { spyCat = null; applySpy(); } return; }
+    var line = window.scrollY + 180, current = null;
+    spySecs.forEach(function (sec) { var top = sec.getBoundingClientRect().top + window.scrollY; if (top <= line) current = sec.dataset.spyCat; });
+    if (current !== spyCat) { spyCat = current; applySpy(); }
   }
+  window.addEventListener("scroll", function () {
+    if (!spyTick) { spyTick = true; requestAnimationFrame(spyScroll); }
+  }, { passive: true });
+  var stripEl2 = document.getElementById("catStrip");
+  if (stripEl2) new MutationObserver(function () { applySpy(); })
+    .observe(stripEl2, { childList: true });
+  new MutationObserver(function () {
+    if (document.body.dataset.view !== "home") {
+      spyCat = null; applySpy();
+      var st = document.getElementById("catStrip"); if (st) st.scrollLeft = 0;
+    } else spyScroll();
+  }).observe(document.body, { attributes: true, attributeFilter: ["data-view"] });
+  spyScroll();
 
   /* morphing dock: sliding indicator follows the expanding active tab */
   var dock = document.querySelector(".bottom-nav.dock");
